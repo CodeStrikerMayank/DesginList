@@ -51,3 +51,4 @@ export function clamp(val: number, min: number, max: number): number {
   if (isNaN(val)) return min;
   return Math.min(Math.max(val, min), max);
 }
+
