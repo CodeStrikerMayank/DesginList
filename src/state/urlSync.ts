@@ -63,8 +63,9 @@ export function parseThemeFromUrl(fallbackTheme: Theme): Theme {
     let validRadius = fallbackTheme.geometry.radius;
     if (r !== null) {
       const parsedRadius = parseInt(r, 10);
-      if (!isNaN(parsedRadius) && parsedRadius >= 0) {
-        validRadius = parsedRadius;
+      if (!isNaN(parsedRadius)) {
+        // Enforce safe boundary limits (0px to 64px radius)
+        validRadius = Math.min(Math.max(0, parsedRadius), 64);
       }
     }
 

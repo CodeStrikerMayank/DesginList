@@ -5,7 +5,7 @@ import { ThemeScope } from '@/theme/ThemeScope';
 import { Specimen } from '@/components/Specimen';
 import { BlueprintRenderer } from '@/components/blueprints/BlueprintRenderer';
 import { loadFontPair } from '@/data/fonts';
-import { ArrowRight, Bookmark, Wand2, Trash2 } from 'lucide-react';
+import { ArrowRight, Wand2, Trash2 } from 'lucide-react';
 
 interface StyleCardProps {
   styleDef: StyleDef;
@@ -14,7 +14,7 @@ interface StyleCardProps {
   offsetX: number; // pixel offset from center
   onSelect: () => void;
   onCommit: () => void;
-  onSaveToBucket: () => void;
+  onSaveToBucket?: () => void;
   onCopyPrompt: () => void;
   onDeleteCustom?: () => void;
   motionSetting: Theme['motion'];
@@ -28,7 +28,7 @@ export const StyleCard: React.FC<StyleCardProps> = ({
   offsetX,
   onSelect,
   onCommit,
-  onSaveToBucket,
+  onSaveToBucket: _onSaveToBucket,
   onCopyPrompt,
   onDeleteCustom,
   motionSetting,
@@ -175,7 +175,7 @@ export const StyleCard: React.FC<StyleCardProps> = ({
             />
           )}
 
-          {/* Top Header: Massive Style Name + Tagline */}
+          {/* Top Header: Style Name + Category */}
           <div className="p-4 sm:p-6 md:p-8 z-20 space-y-1 sm:space-y-1.5 relative">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -188,45 +188,21 @@ export const StyleCard: React.FC<StyleCardProps> = ({
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-1 sm:gap-1.5">
-                {styleDef.isCustom && onDeleteCustom && (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (window.confirm(`Delete custom design "${styleDef.name}"?`)) {
-                        onDeleteCustom();
-                      }
-                    }}
-                    className="p-1.5 rounded-full hover:bg-rose-500/20 text-rose-400 hover:text-rose-300 transition-colors"
-                    title="Delete custom design"
-                    aria-label="Delete custom design"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                )}
+              {styleDef.isCustom && onDeleteCustom && (
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
-                    onSaveToBucket();
+                    if (window.confirm(`Delete custom design "${styleDef.name}"?`)) {
+                      onDeleteCustom();
+                    }
                   }}
-                  className="p-1.5 rounded-full hover:bg-[var(--surface2)] text-[var(--muted)] hover:text-[var(--text)] transition-colors"
-                  title="Save style to bucket"
-                  aria-label="Save style to bucket"
+                  className="p-1.5 rounded-full hover:bg-rose-500/20 text-rose-400 hover:text-rose-300 transition-colors"
+                  title="Delete custom design"
+                  aria-label="Delete custom design"
                 >
-                  <Bookmark className="w-4 h-4" />
+                  <Trash2 className="w-4 h-4" />
                 </button>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onCopyPrompt();
-                  }}
-                  className="p-1.5 rounded-full hover:bg-[var(--surface2)] text-[var(--muted)] hover:text-[var(--text)] transition-colors"
-                  title="Copy AI prompt"
-                  aria-label="Copy AI prompt"
-                >
-                  <Wand2 className="w-4 h-4" />
-                </button>
-              </div>
+              )}
             </div>
 
             <h2 className="text-2xl sm:text-4xl md:text-5xl font-black text-[var(--text)] tracking-[var(--tracking)] leading-none pt-1">
@@ -255,22 +231,22 @@ export const StyleCard: React.FC<StyleCardProps> = ({
                   e.stopPropagation();
                   onCommit();
                 }}
-                className="btn-primary flex-1 py-3 px-6 text-xs sm:text-sm font-bold tracking-wide shadow-lg"
+                className="btn-primary flex-1 py-3 px-5 text-xs sm:text-sm font-bold tracking-wide shadow-lg flex items-center justify-center gap-2"
               >
-                <span>Use this style</span>
+                <span>Customize Style</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
 
               <button
                 onClick={(e) => {
                   e.stopPropagation();
-                  onSaveToBucket();
+                  onCopyPrompt();
                 }}
-                className="btn-secondary py-3 px-4 text-xs font-semibold"
-                title="Add to saved bucket"
+                className="btn-secondary py-3 px-4 text-xs font-semibold flex items-center gap-1.5"
+                title="Copy AI Prompt directly"
               >
-                <Bookmark className="w-4 h-4 text-[var(--muted)]" />
-                <span className="hidden sm:inline">Save</span>
+                <Wand2 className="w-4 h-4 text-[var(--accent)]" />
+                <span>Prompt</span>
               </button>
             </div>
           )}

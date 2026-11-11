@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Theme } from '@/types';
 import { getResolvedTheme, getThemeVariables } from './applyTheme';
 import { loadFontPair } from '@/data/fonts';
+import { sanitizeCss } from './sanitize';
 
 interface ThemeScopeProps {
   theme: Theme;
@@ -37,6 +38,12 @@ export const ThemeScope: React.FC<ThemeScopeProps> = ({
     };
   }, [theme.fontId]);
 
+  // Sanitize any custom CSS rules to prevent XSS / style injection
+  const safeCustomCss = useMemo(
+    () => sanitizeCss(styleDef.customCss),
+    [styleDef.customCss]
+  );
+
   return (
     <Component
       data-style={styleDef.variant}
@@ -51,8 +58,8 @@ export const ThemeScope: React.FC<ThemeScopeProps> = ({
           : 'background-color .3s ease, color .3s ease, border-color .3s ease, border-radius .3s ease, box-shadow .3s ease, opacity .2s ease',
       }}
     >
-      {styleDef.customCss && (
-        <style dangerouslySetInnerHTML={{ __html: styleDef.customCss }} />
+      {safeCustomCss && (
+        <style dangerouslySetInnerHTML={{ __html: safeCustomCss }} />
       )}
       {children}
     </Component>

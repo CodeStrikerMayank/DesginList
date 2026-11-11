@@ -2,6 +2,7 @@ import { StyleDef } from '@/types';
 import { STYLES as BUILTIN_STYLES } from './styles';
 import { CODE_CUSTOM_STYLES } from './customStyles';
 import { getBlueprintsAsStyles } from './blueprints';
+import { sanitizeCss } from '@/theme/sanitize';
 
 export const CUSTOM_STYLES_STORAGE_KEY = 'stylelab_custom_designs_v1';
 
@@ -79,7 +80,16 @@ export function loadCustomStylesFromStorage(): StyleDef[] {
     const raw = localStorage.getItem(CUSTOM_STYLES_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.map(s => ({ ...s, isCustom: true })) : [];
+    if (!Array.isArray(parsed)) return [];
+    
+    // Strict schema validation + sanitization to prevent XSS and malformed structures
+    return parsed
+      .filter(isValidStyleDef)
+      .map(s => ({
+        ...s,
+        isCustom: true,
+        customCss: typeof s.customCss === 'string' ? sanitizeCss(s.customCss) : undefined,
+      }));
   } catch (err) {
     console.warn('Failed to load custom styles from localStorage:', err);
     return [];
