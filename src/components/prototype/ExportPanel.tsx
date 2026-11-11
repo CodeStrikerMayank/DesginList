@@ -101,23 +101,23 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
   return (
     <AnimatePresence>
       {isOpen && (
-        <>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50"
+            className="fixed inset-0 bg-black/80 backdrop-blur-sm z-0"
           />
 
           {/* Modal Container */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            initial={{ opacity: 0, scale: 0.95, y: 15 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[95vw] sm:w-[92vw] max-w-2xl bg-[#12141c] border border-white/15 rounded-2xl shadow-2xl z-50 overflow-hidden text-white flex flex-col max-h-[90vh] sm:max-h-[85vh]"
+            exit={{ opacity: 0, scale: 0.95, y: 15 }}
+            transition={{ type: 'spring', damping: 28, stiffness: 300 }}
+            className="relative w-full max-w-2xl bg-[#12141c] border border-white/15 rounded-2xl sm:rounded-3xl shadow-2xl z-10 overflow-hidden text-white flex flex-col max-h-[88vh] sm:max-h-[85vh]"
           >
             {/* Header */}
             <div className="flex items-center justify-between p-3.5 sm:p-5 border-b border-white/10">
@@ -347,7 +347,7 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
               )}
             </div>
           </motion.div>
-        </>
+        </div>
       )}
     </AnimatePresence>
   );
