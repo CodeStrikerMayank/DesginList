@@ -14,6 +14,7 @@ import { ChipPalette } from './ChipPalette';
 import { ChipGeometry } from './ChipGeometry';
 import { ViewportToggle } from './ViewportToggle';
 import { AdvancedDrawer } from './AdvancedDrawer';
+import { ExportPanel } from '@/components/prototype/ExportPanel';
 import { AddDesignModal } from '@/components/styles/AddDesignModal';
 import { getResolvedTheme } from '@/theme/applyTheme';
 import { 
@@ -23,7 +24,8 @@ import {
   Bookmark, 
   GitCompare, 
   ArrowLeft,
-  Plus
+  Plus,
+  Sparkles
 } from 'lucide-react';
 
 export const MixStage: React.FC = () => {
@@ -49,6 +51,7 @@ export const MixStage: React.FC = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isShuffling, setIsShuffling] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isExportOpen, setIsExportOpen] = useState(false);
 
   // Active theme (either hovered or committed)
   const activeTheme = hoverPreviewTheme || theme;
@@ -95,7 +98,18 @@ export const MixStage: React.FC = () => {
         <ViewportToggle />
 
         {/* Right Stage Actions */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <button
+            onClick={() => setIsExportOpen(true)}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-500/30 text-indigo-200 text-xs font-bold transition-all shadow-sm active:scale-95"
+            title="Export Theme Spec, Tailwind & AI Prompt"
+            aria-label="Export Prompt and Code"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
+            <span className="hidden sm:inline">Prompt &amp; Spec</span>
+            <span className="sm:hidden">Prompt</span>
+          </button>
+
           <button
             onClick={() => setIsDrawerOpen(true)}
             className="p-2 rounded-full bg-white/5 hover:bg-white/10 text-white/70 hover:text-white transition-colors"
@@ -276,6 +290,13 @@ export const MixStage: React.FC = () => {
 
       {/* Add Design Modal */}
       <AddDesignModal isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)} />
+
+      {/* Export Theme, Tailwind & AI Prompt Modal */}
+      <ExportPanel
+        isOpen={isExportOpen}
+        onClose={() => setIsExportOpen(false)}
+        theme={activeTheme}
+      />
     </div>
   );
 };

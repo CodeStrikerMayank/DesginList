@@ -117,62 +117,63 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[92vw] max-w-2xl bg-[#12141c] border border-white/15 rounded-2xl shadow-2xl z-50 overflow-hidden text-white flex flex-col max-h-[85vh]"
+            className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[95vw] sm:w-[92vw] max-w-2xl bg-[#12141c] border border-white/15 rounded-2xl shadow-2xl z-50 overflow-hidden text-white flex flex-col max-h-[90vh] sm:max-h-[85vh]"
           >
             {/* Header */}
-            <div className="flex items-center justify-between p-5 border-b border-white/10">
+            <div className="flex items-center justify-between p-3.5 sm:p-5 border-b border-white/10">
               <div className="flex items-center gap-2">
-                <Code className="w-5 h-5 text-indigo-400" />
-                <h3 className="text-base font-bold">Export Theme Specs &amp; Code</h3>
+                <Code className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-400 shrink-0" />
+                <h3 className="text-sm sm:text-base font-bold truncate">Export Theme Specs &amp; Code</h3>
               </div>
               <button
                 onClick={onClose}
-                className="p-1.5 rounded-full hover:bg-white/10 text-white/60 hover:text-white transition-colors"
+                className="p-1.5 rounded-full hover:bg-white/10 text-white/60 hover:text-white transition-colors shrink-0"
                 aria-label="Close export dialog"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
             </div>
 
             {/* Tab Navigation */}
-            <div className="flex items-center gap-1.5 px-5 pt-3 overflow-x-auto border-b border-white/10 text-xs">
+            <div className="flex items-center gap-1 sm:gap-1.5 px-3 sm:px-5 pt-2.5 sm:pt-3 overflow-x-auto border-b border-white/10 text-xs scrollbar-none">
               {[
-                { id: 'css', label: 'CSS Variables', icon: Code },
-                { id: 'tailwind', label: 'Tailwind Config', icon: Palette },
-                { id: 'json', label: 'Theme JSON', icon: FileJson },
-                { id: 'prompt', label: 'AI Prompt', icon: Sparkles },
-                { id: 'share', label: 'Share Link', icon: Share2 },
-              ].map(({ id, label, icon: Icon }) => (
+                { id: 'css', label: 'CSS', fullLabel: 'CSS Variables', icon: Code },
+                { id: 'tailwind', label: 'Tailwind', fullLabel: 'Tailwind Config', icon: Palette },
+                { id: 'json', label: 'JSON', fullLabel: 'Theme JSON', icon: FileJson },
+                { id: 'prompt', label: 'AI Prompt', fullLabel: 'AI Prompt', icon: Sparkles },
+                { id: 'share', label: 'Share', fullLabel: 'Share Link', icon: Share2 },
+              ].map(({ id, label, fullLabel, icon: Icon }) => (
                 <button
                   key={id}
                   onClick={() => setActiveTab(id as any)}
-                  className={`flex items-center gap-1.5 px-3 py-2 border-b-2 font-medium transition-colors whitespace-nowrap ${
+                  className={`shrink-0 flex items-center gap-1.5 px-2.5 sm:px-3 py-2 border-b-2 font-medium transition-colors whitespace-nowrap ${
                     activeTab === id
                       ? 'border-indigo-500 text-white font-bold'
                       : 'border-transparent text-white/50 hover:text-white/80'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
-                  <span>{label}</span>
+                  <span className="sm:hidden">{label}</span>
+                  <span className="hidden sm:inline">{fullLabel}</span>
                 </button>
               ))}
             </div>
 
             {/* Content Body */}
-            <div className="p-5 flex-1 overflow-y-auto space-y-4">
+            <div className="p-3.5 sm:p-5 flex-1 overflow-y-auto space-y-4">
               {activeTab === 'css' && (
                 <div className="space-y-3">
-                  <div className="flex justify-between items-center text-xs text-white/60">
-                    <span>Pure CSS Custom Properties (zero framework dependency)</span>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-white/60">
+                    <span className="break-words">Pure CSS Custom Properties (zero framework dependency)</span>
                     <button
                       onClick={() => handleCopy(cssCode)}
-                      className="btn-primary py-1 px-3 text-xs"
+                      className="btn-primary py-1.5 px-3.5 text-xs w-full sm:w-auto justify-center shrink-0"
                     >
                       {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                       <span>{copied ? 'Copied!' : 'Copy CSS'}</span>
                     </button>
                   </div>
-                  <pre className="p-4 rounded-xl bg-black/60 border border-white/10 text-xs font-mono text-emerald-400 overflow-x-auto max-h-72">
+                  <pre className="p-3 sm:p-4 rounded-xl bg-black/60 border border-white/10 text-xs font-mono text-emerald-400 overflow-x-auto max-h-64 sm:max-h-72">
                     {cssCode}
                   </pre>
                 </div>
@@ -180,17 +181,17 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
 
               {activeTab === 'tailwind' && (
                 <div className="space-y-3">
-                  <div className="flex justify-between items-center text-xs text-white/60">
-                    <span>tailwind.config.js extend tokens snippet</span>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-white/60">
+                    <span className="break-words">tailwind.config.js extend tokens snippet</span>
                     <button
                       onClick={() => handleCopy(tailwindCode)}
-                      className="btn-primary py-1 px-3 text-xs"
+                      className="btn-primary py-1.5 px-3.5 text-xs w-full sm:w-auto justify-center shrink-0"
                     >
                       {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                       <span>{copied ? 'Copied!' : 'Copy Tailwind'}</span>
                     </button>
                   </div>
-                  <pre className="p-4 rounded-xl bg-black/60 border border-white/10 text-xs font-mono text-indigo-300 overflow-x-auto max-h-72">
+                  <pre className="p-3 sm:p-4 rounded-xl bg-black/60 border border-white/10 text-xs font-mono text-indigo-300 overflow-x-auto max-h-64 sm:max-h-72">
                     {tailwindCode}
                   </pre>
                 </div>
@@ -198,55 +199,55 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
 
               {activeTab === 'json' && (
                 <div className="space-y-3">
-                  <div className="flex justify-between items-center text-xs text-white/60">
-                    <span>Comprehensive JSON theme representation</span>
-                    <div className="flex items-center gap-2">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-white/60">
+                    <span className="break-words">Comprehensive JSON theme representation</span>
+                    <div className="flex items-center gap-2 w-full sm:w-auto">
                       <button
                         onClick={handleDownloadJson}
-                        className="btn-secondary py-1 px-3 text-xs"
+                        className="btn-secondary py-1.5 px-3 text-xs flex-1 sm:flex-initial justify-center shrink-0"
                       >
                         <Download className="w-3.5 h-3.5" />
                         <span>Download</span>
                       </button>
                       <button
                         onClick={() => handleCopy(jsonCode)}
-                        className="btn-primary py-1 px-3 text-xs"
+                        className="btn-primary py-1.5 px-3.5 text-xs flex-1 sm:flex-initial justify-center shrink-0"
                       >
                         {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                         <span>{copied ? 'Copied!' : 'Copy JSON'}</span>
                       </button>
                     </div>
                   </div>
-                  <pre className="p-4 rounded-xl bg-black/60 border border-white/10 text-xs font-mono text-amber-300 overflow-x-auto max-h-72">
+                  <pre className="p-3 sm:p-4 rounded-xl bg-black/60 border border-white/10 text-xs font-mono text-amber-300 overflow-x-auto max-h-64 sm:max-h-72">
                     {jsonCode}
                   </pre>
                 </div>
               )}
 
               {activeTab === 'prompt' && (
-                <div className="space-y-4">
-                  <div className="flex justify-between items-center text-xs text-white/60">
-                    <div>
-                      <span className="font-bold text-white">
+                <div className="space-y-3.5">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 text-xs text-white/60">
+                    <div className="min-w-0 flex-1">
+                      <span className="font-bold text-white text-xs sm:text-sm block break-words">
                         {currentBlueprint ? `Ready-to-Paste Blueprint Build Prompt: ${currentBlueprint.name}` : 'Theme Spec AI Prompt'}
                       </span>
-                      <div className="text-[11px] text-white/40">Paste directly into Claude, Cursor, v0, ChatGPT, or Antigravity</div>
+                      <div className="text-[11px] text-white/50 pt-0.5">Paste directly into Claude, Cursor, v0, ChatGPT, or Antigravity</div>
                     </div>
                     <button
                       onClick={() => handleCopy(promptCode)}
-                      className="btn-primary py-1.5 px-4 text-xs font-bold shadow-md"
+                      className="btn-primary py-2 px-4 text-xs font-bold shadow-md w-full sm:w-auto justify-center shrink-0 active:scale-95 transition-all"
                     >
-                      {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                      <span>{copied ? 'Copied!' : 'Copy Build Prompt'}</span>
+                      {copied ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>{copied ? 'Copied Prompt!' : 'Copy Build Prompt'}</span>
                     </button>
                   </div>
 
                   {/* Blueprint Inputs (Placeholders) */}
                   {currentBlueprint && (
-                    <div className="p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-3">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-bold font-mono text-[11px] text-indigo-300 uppercase tracking-wider">
-                          Prompt Variables (Optional · Leave empty to keep bracketed placeholders)
+                    <div className="p-3 sm:p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-3">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                        <span className="font-bold font-mono text-[10px] sm:text-[11px] text-indigo-300 uppercase tracking-wider">
+                          Prompt Variables (Optional)
                         </span>
                         <label className="flex items-center gap-2 cursor-pointer select-none">
                           <input
@@ -255,11 +256,11 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
                             onChange={e => setHasReferenceImage(e.target.checked)}
                             className="rounded accent-indigo-500"
                           />
-                          <span className="text-[11px] text-white/70">I have a reference image (Adds Blocks C & E)</span>
+                          <span className="text-[11px] text-white/70">I have a reference image (Adds Blocks C &amp; E)</span>
                         </label>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                         <div>
                           <label className="text-[10px] font-mono text-white/50 block pb-0.5">[PROJECT] Name</label>
                           <input
@@ -304,27 +305,36 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
                     </div>
                   )}
 
-                  <pre className="p-4 rounded-xl bg-black/70 border border-white/10 text-xs text-indigo-100 leading-relaxed font-mono whitespace-pre-wrap max-h-80 overflow-y-auto">
+                  <pre className="p-3 sm:p-4 rounded-xl bg-black/70 border border-white/10 text-[11px] sm:text-xs text-indigo-100 leading-relaxed font-mono whitespace-pre-wrap break-words max-h-64 sm:max-h-80 overflow-y-auto overflow-x-hidden">
                     {promptCode}
                   </pre>
+
+                  {/* Quick Bottom Copy button for mobile convenience */}
+                  <button
+                    onClick={() => handleCopy(promptCode)}
+                    className="sm:hidden btn-primary py-2 px-4 text-xs font-bold w-full justify-center shadow-md active:scale-95 transition-all"
+                  >
+                    {copied ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copied ? 'Copied Prompt!' : 'Copy Full AI Prompt'}</span>
+                  </button>
                 </div>
               )}
 
               {activeTab === 'share' && (
                 <div className="space-y-3">
-                  <span className="text-xs text-white/60">
+                  <span className="text-xs text-white/60 block break-words">
                     Instant shareable URL encoded with your exact design combination:
                   </span>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                     <input
                       type="text"
                       readOnly
                       value={shareUrl}
-                      className="flex-1 px-3.5 py-2 rounded-xl bg-black/60 border border-white/10 text-xs font-mono text-white/90 focus:outline-none"
+                      className="flex-1 min-w-0 px-3.5 py-2 rounded-xl bg-black/60 border border-white/10 text-xs font-mono text-white/90 focus:outline-none truncate"
                     />
                     <button
                       onClick={() => handleCopy(shareUrl)}
-                      className="btn-primary py-2 px-4 text-xs font-semibold"
+                      className="btn-primary py-2 px-4 text-xs font-semibold justify-center shrink-0"
                     >
                       {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                       <span>{copied ? 'Copied!' : 'Copy URL'}</span>
