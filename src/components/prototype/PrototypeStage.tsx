@@ -15,9 +15,9 @@ export const PrototypeStage: React.FC = () => {
 
   const viewportWidth = 
     viewport === 'mobile' 
-      ? '385px' 
+      ? 'min(385px, 100%)' 
       : viewport === 'tablet' 
-      ? '780px' 
+      ? 'min(780px, 100%)' 
       : '100%';
 
   const currentBlueprint = BLUEPRINTS.find(b => b.id === blueprintId);

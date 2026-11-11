@@ -76,11 +76,11 @@ export const App: React.FC = () => {
 
       {/* Top Application Header (Hidden in full-screen Prototype mode for immersion) */}
       {stage !== 'prototype' && (
-        <header className="sticky top-0 z-40 w-full px-4 sm:px-8 py-3 bg-[#0b0c10]/80 backdrop-blur-xl border-b border-white/10 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-40 w-full px-3 sm:px-8 py-2.5 sm:py-3 bg-[#0b0c10]/80 backdrop-blur-xl border-b border-white/10 flex items-center justify-between gap-2 sm:gap-4">
           {/* Logo & Brand */}
-          <div className="flex items-center gap-2.5 cursor-pointer" onClick={() => setStage('pick')}>
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25">
-              <Sparkles className="w-4 h-4 text-white" />
+          <div className="flex items-center gap-2 cursor-pointer" onClick={() => setStage('pick')}>
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25 shrink-0">
+              <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
             </div>
             <div>
               <span className="font-extrabold text-sm sm:text-base tracking-tight bg-gradient-to-r from-white via-white/90 to-white/60 bg-clip-text text-transparent">
@@ -93,7 +93,7 @@ export const App: React.FC = () => {
           </div>
 
           {/* Center Stage Navigation Tabs */}
-          <nav className="flex items-center gap-1 p-1 rounded-full bg-white/5 border border-white/10 text-xs">
+          <nav className="flex items-center gap-0.5 sm:gap-1 p-0.5 sm:p-1 rounded-full bg-white/5 border border-white/10 text-xs">
             {[
               { id: 'pick', label: '1. Pick', icon: Layers },
               { id: 'mix', label: '2. Mix', icon: Sliders },
@@ -103,24 +103,24 @@ export const App: React.FC = () => {
               <button
                 key={id}
                 onClick={() => setStage(id as any)}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-medium transition-all ${stage === id
+                className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full font-medium transition-all ${stage === id
                     ? 'bg-white text-black font-bold shadow-md'
                     : 'text-white/60 hover:text-white hover:bg-white/5'
                   }`}
               >
                 <Icon className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{label}</span>
+                <span className="hidden md:inline">{label}</span>
               </button>
             ))}
           </nav>
 
           {/* Right Header Actions: Saved Bucket & Share */}
-          <div className="flex items-center gap-2 relative">
+          <div className="flex items-center gap-1.5 sm:gap-2 relative">
             {/* Saved Bucket Dropdown */}
             <div className="relative">
               <button
                 onClick={() => setShowBucketMenu(!showBucketMenu)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-white/80 hover:text-white text-xs font-semibold transition-all border border-white/10"
+                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-white/80 hover:text-white text-xs font-semibold transition-all border border-white/10"
                 title="Saved combo bucket"
               >
                 <Bookmark className="w-3.5 h-3.5" />
@@ -133,7 +133,7 @@ export const App: React.FC = () => {
               </button>
 
               {showBucketMenu && (
-                <div className="absolute right-0 mt-2 w-64 p-3 rounded-2xl bg-[#151724] border border-white/15 shadow-2xl z-50 space-y-2">
+                <div className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-24px)] p-3 rounded-2xl bg-[#151724] border border-white/15 shadow-2xl z-50 space-y-2">
                   <div className="text-xs font-bold text-white/70 uppercase tracking-wider pb-1 border-b border-white/10">
                     Saved Combos ({bucket.length})
                   </div>

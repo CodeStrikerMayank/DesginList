@@ -33,9 +33,9 @@ float noise(vec2 p){
 
 float fbm(vec2 p){
   float v = 0.0, a = 0.5;
-  for (int i = 0; i < 5; i++){ 
+  for (int i = 0; i < 3; i++){ 
     v += a * noise(p); 
-    p = p * 2.02 + vec2(1.7, 9.2); 
+    p = p * 2.04 + vec2(1.7, 9.2); 
     a *= 0.5; 
   }
   return v;
@@ -43,18 +43,16 @@ float fbm(vec2 p){
 
 void main(){
   vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
-  float t = uTime * (uLayer > 0.5 ? 0.06 : 0.04);
+  float t = uTime * (uLayer > 0.5 ? 0.07 : 0.045);
   
-  vec2 q = vec2(fbm(uv * 2.2 + t), fbm(uv * 2.2 + vec2(5.2, 1.3) - t * 0.8));
-  vec2 r = vec2(fbm(uv * 2.2 + 3.0 * q + vec2(1.7, 9.2) + t * 1.2),
-                fbm(uv * 2.2 + 3.0 * q + vec2(8.3, 2.8) - t));
-  float f = fbm(uv * 2.4 + 3.0 * r);
+  vec2 q = vec2(fbm(uv * 1.8 + t), fbm(uv * 1.8 + vec2(5.2, 1.3) - t * 0.7));
+  float f = fbm(uv * 2.1 + 2.2 * q);
   float d = length(uv);
 
   // uCondense: 0 = drifting in from edges, 1 = gathered at center
   float mask = mix(smoothstep(0.20, 0.95, d), 1.0 - smoothstep(0.02, 0.58, d), uCondense);
-  float edgeCut = uLayer > 0.5 ? 0.48 : 0.42;
-  float a = smoothstep(edgeCut, 0.84, f) * mask * uAlpha * (uLayer > 0.5 ? 0.65 : 1.0);
+  float edgeCut = uLayer > 0.5 ? 0.46 : 0.40;
+  float a = smoothstep(edgeCut, 0.82, f) * mask * uAlpha * (uLayer > 0.5 ? 0.65 : 1.0);
 
   // Graphite / deep silver smoke hue (strictly monochrome)
   vec3 smokeColor = vec3(0.05, 0.055, 0.07);
@@ -70,10 +68,15 @@ export const SmokeShader: React.FC<SmokeShaderProps> = ({
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animRef = useRef<number | null>(null);
+  const condenseRef = useRef(condense);
+  const alphaRef = useRef(alpha);
+
+  condenseRef.current = condense;
+  alphaRef.current = alpha;
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || stopped || alpha <= 0.001) return;
+    if (!canvas || stopped) return;
 
     let gl: WebGLRenderingContext | null = null;
     try {
@@ -147,15 +150,15 @@ export const SmokeShader: React.FC<SmokeShaderProps> = ({
         const time = (now - startTime) / 1000;
         gl!.uniform2f(uResLoc, canvas.width, canvas.height);
         gl!.uniform1f(uTimeLoc, time);
-        gl!.uniform1f(uCondenseLoc, condense);
-        gl!.uniform1f(uAlphaLoc, alpha);
+        gl!.uniform1f(uCondenseLoc, condenseRef.current);
+        gl!.uniform1f(uAlphaLoc, alphaRef.current);
         gl!.uniform1f(uLayerLoc, layer === 'front' ? 1.0 : 0.0);
 
         gl!.clearColor(0, 0, 0, 0);
         gl!.clear(gl.COLOR_BUFFER_BIT);
         gl!.drawArrays(gl.TRIANGLES, 0, 6);
 
-        if (!stopped && alpha > 0.001) {
+        if (!stopped && alphaRef.current > 0.001) {
           animRef.current = requestAnimationFrame(render);
         }
       };
@@ -195,16 +198,16 @@ export const SmokeShader: React.FC<SmokeShaderProps> = ({
         const cy = h / 2;
 
         particles.forEach((p) => {
-          if (condense > 0) {
-            p.x += (cx - p.x) * (condense * 0.03);
-            p.y += (cy - p.y) * (condense * 0.03);
+          if (condenseRef.current > 0) {
+            p.x += (cx - p.x) * (condenseRef.current * 0.03);
+            p.y += (cy - p.y) * (condenseRef.current * 0.03);
           }
           p.x += p.vx;
           p.y += p.vy;
 
           const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
-          grad.addColorStop(0, `rgba(15, 18, 26, ${0.08 * alpha})`);
-          grad.addColorStop(0.6, `rgba(15, 18, 26, ${0.03 * alpha})`);
+          grad.addColorStop(0, `rgba(15, 18, 26, ${0.08 * alphaRef.current})`);
+          grad.addColorStop(0.6, `rgba(15, 18, 26, ${0.03 * alphaRef.current})`);
           grad.addColorStop(1, 'rgba(15, 18, 26, 0)');
           ctx.fillStyle = grad;
           ctx.beginPath();
@@ -212,7 +215,7 @@ export const SmokeShader: React.FC<SmokeShaderProps> = ({
           ctx.fill();
         });
 
-        if (!stopped && alpha > 0.001) {
+        if (!stopped && alphaRef.current > 0.001) {
           animRef.current = requestAnimationFrame(loop2d);
         }
       };
@@ -222,7 +225,7 @@ export const SmokeShader: React.FC<SmokeShaderProps> = ({
         if (animRef.current) cancelAnimationFrame(animRef.current);
       };
     }
-  }, [condense, alpha, layer, stopped]);
+  }, [layer, stopped]);
 
   return (
     <canvas

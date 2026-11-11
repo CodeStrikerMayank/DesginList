@@ -30,10 +30,20 @@ export const HeroCarousel: React.FC = () => {
   const [copiedPrompt, setCopiedPrompt] = useState(false);
   const [hasEntered, setHasEntered] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [windowWidth, setWindowWidth] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth : 1200
+  );
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Dynamic Categories derived from all current styles (built-in + custom)
   const categories = useMemo(() => getCategoriesFromStyles(styles), [styles]);
+
+  // Window resize listener for responsive card layout
+  useEffect(() => {
+    const handleResize = () => setWindowWidth(window.innerWidth);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   // Trigger entrance animation after mount
   useEffect(() => {
@@ -138,19 +148,19 @@ export const HeroCarousel: React.FC = () => {
   };
 
   // Compute the pixel offset for each card so the hero is always centered.
-  // Card width varies by breakpoint but we use the md width as reference (540px).
-  // The actual card sets its own width via classes; we just position using offsets.
+  // Card width dynamically adjusts to match mobile / tablet / desktop breakpoints.
   const getCardOffset = (idx: number): number => {
     const diff = idx - safeActiveIndex;
-    // Space between card centers
-    const cardWidth = 540;
-    const spacing = cardWidth + CARD_GAP;
+    const isMobile = windowWidth < 640;
+    const isTablet = windowWidth >= 640 && windowWidth < 768;
+    const cardWidth = isMobile ? Math.min(340, windowWidth - 36) : isTablet ? 460 : 540;
+    const spacing = cardWidth + (isMobile ? 18 : CARD_GAP);
     return diff * spacing;
   };
 
   return (
     <motion.div 
-      className="w-full min-h-[calc(100vh-80px)] flex flex-col justify-between py-6 px-4 sm:px-8 relative overflow-hidden"
+      className="w-full min-h-[calc(100vh-80px)] flex flex-col justify-between py-4 sm:py-6 px-3 sm:px-8 relative overflow-hidden"
       onWheel={handleWheel}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -277,23 +287,23 @@ export const HeroCarousel: React.FC = () => {
         <motion.button
           onClick={goToPrev}
           disabled={safeActiveIndex === 0}
-          className="absolute left-2 sm:left-6 z-30 p-3 rounded-full bg-black/40 hover:bg-black/70 border border-white/10 text-white disabled:opacity-20 disabled:pointer-events-none backdrop-blur-md transition-all shadow-xl"
+          className="absolute left-1 sm:left-6 z-30 p-2 sm:p-3 rounded-full bg-black/50 hover:bg-black/75 border border-white/10 text-white disabled:opacity-20 disabled:pointer-events-none backdrop-blur-md transition-all shadow-xl"
           aria-label="Previous style"
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
         >
-          <ChevronLeft className="w-5 h-5" />
+          <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
         </motion.button>
 
         <motion.button
           onClick={goToNext}
           disabled={safeActiveIndex >= total - 1}
-          className="absolute right-2 sm:right-6 z-30 p-3 rounded-full bg-black/40 hover:bg-black/70 border border-white/10 text-white disabled:opacity-20 disabled:pointer-events-none backdrop-blur-md transition-all shadow-xl"
+          className="absolute right-1 sm:right-6 z-30 p-2 sm:p-3 rounded-full bg-black/50 hover:bg-black/75 border border-white/10 text-white disabled:opacity-20 disabled:pointer-events-none backdrop-blur-md transition-all shadow-xl"
           aria-label="Next style"
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
         >
-          <ChevronRight className="w-5 h-5" />
+          <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
         </motion.button>
       </div>
 
@@ -304,7 +314,7 @@ export const HeroCarousel: React.FC = () => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 200, damping: 25, delay: 0.25 }}
       >
-        <div className="flex items-center gap-4 w-full">
+        <div className="flex items-center gap-2.5 sm:gap-4 w-full">
           <Counter current={safeActiveIndex} total={total} />
 
           {/* Slider synced with activeIndex */}
@@ -329,7 +339,7 @@ export const HeroCarousel: React.FC = () => {
               setStyle(currentStyle.id);
               setStage('mix');
             }}
-            className="px-4 py-1.5 rounded-full bg-white text-black font-bold text-xs hover:bg-white/90 transition-all flex items-center gap-1.5 shadow-md"
+            className="px-3.5 sm:px-4 py-1.5 rounded-full bg-white text-black font-bold text-xs hover:bg-white/90 transition-all flex items-center gap-1.5 shadow-md shrink-0"
           >
             <span>Mix</span>
             <Sliders className="w-3.5 h-3.5" />

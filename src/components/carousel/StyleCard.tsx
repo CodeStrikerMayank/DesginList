@@ -96,24 +96,25 @@ export const StyleCard: React.FC<StyleCardProps> = ({
     locks: { style: false, palette: false, font: false, geometry: false },
   };
 
-  // Visual scaling based on distance
+  // Visual scaling based on distance - responsive for mobile devices
+  const isMobileScreen = typeof window !== 'undefined' && window.innerWidth < 640;
   let scale = 1.0;
   let cardOpacity = 1.0;
   let blurAmount = 0;
   let zIndex = 1;
 
   if (isHero) {
-    scale = 1.08;
+    scale = isMobileScreen ? 1.02 : 1.06;
     cardOpacity = 1.0;
     blurAmount = 0;
     zIndex = 10;
   } else if (distance === 1) {
-    scale = 0.85;
+    scale = isMobileScreen ? 0.88 : 0.85;
     cardOpacity = 0.6;
     blurAmount = 2;
     zIndex = 5;
   } else {
-    scale = 0.7;
+    scale = isMobileScreen ? 0.76 : 0.7;
     cardOpacity = 0.35;
     blurAmount = 4;
     zIndex = 1;
@@ -161,7 +162,7 @@ export const StyleCard: React.FC<StyleCardProps> = ({
           transformStyle: 'preserve-3d',
           willChange: isHero ? 'transform' : 'auto',
         }}
-        className={`relative w-[340px] sm:w-[460px] md:w-[540px] h-[480px] sm:h-[540px] rounded-[28px] overflow-hidden cursor-pointer transition-shadow duration-300 ${
+        className={`relative w-[calc(100vw-36px)] max-w-[340px] sm:max-w-[460px] md:max-w-[540px] sm:w-[460px] md:w-[540px] h-[460px] sm:h-[540px] rounded-[24px] sm:rounded-[28px] overflow-hidden cursor-pointer transition-shadow duration-300 ${
           isHero ? 'shadow-2xl shadow-black/80 ring-1 ring-white/10' : 'hover:opacity-80'
         }`}
       >
@@ -175,7 +176,7 @@ export const StyleCard: React.FC<StyleCardProps> = ({
           )}
 
           {/* Top Header: Massive Style Name + Tagline */}
-          <div className="p-6 sm:p-8 z-20 space-y-1.5 relative">
+          <div className="p-4 sm:p-6 md:p-8 z-20 space-y-1 sm:space-y-1.5 relative">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="text-[10px] sm:text-xs font-mono uppercase tracking-widest text-[var(--accent)] font-bold">
@@ -187,7 +188,7 @@ export const StyleCard: React.FC<StyleCardProps> = ({
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1 sm:gap-1.5">
                 {styleDef.isCustom && onDeleteCustom && (
                   <button
                     onClick={(e) => {
@@ -228,7 +229,7 @@ export const StyleCard: React.FC<StyleCardProps> = ({
               </div>
             </div>
 
-            <h2 className="text-3xl sm:text-5xl font-black text-[var(--text)] tracking-[var(--tracking)] leading-none pt-1">
+            <h2 className="text-2xl sm:text-4xl md:text-5xl font-black text-[var(--text)] tracking-[var(--tracking)] leading-none pt-1">
               {styleDef.name}
             </h2>
 
@@ -238,7 +239,7 @@ export const StyleCard: React.FC<StyleCardProps> = ({
           </div>
 
           {/* Live Mini Preview */}
-          <div className="flex-1 mx-6 sm:mx-8 mb-6 rounded-[var(--radius)] overflow-hidden border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow)] relative z-10">
+          <div className="flex-1 mx-4 sm:mx-6 md:mx-8 mb-4 sm:mb-6 rounded-[var(--radius)] overflow-hidden border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow)] relative z-10">
             {styleDef.category === 'Real-World Blueprints' ? (
               <BlueprintRenderer blueprintId={styleDef.id.replace('bp-', '')} compact={true} />
             ) : (
@@ -248,7 +249,7 @@ export const StyleCard: React.FC<StyleCardProps> = ({
 
           {/* Hero Actions Bar */}
           {isHero && (
-            <div className="p-4 sm:p-6 pt-0 z-20 flex items-center justify-between gap-3">
+            <div className="p-3 sm:p-5 md:p-6 pt-0 z-20 flex items-center justify-between gap-2 sm:gap-3">
               <button
                 onClick={(e) => {
                   e.stopPropagation();

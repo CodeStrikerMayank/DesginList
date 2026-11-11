@@ -19,6 +19,10 @@ Thumbs.db
 *.tmp
 *.log
 
+# Archives
+*.zip
+*.tar.gz
+
 # IDE
 .vscode/
 .idea/

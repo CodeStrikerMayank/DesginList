@@ -107,12 +107,9 @@ export function useFlapEngine(refs: EmblemRefs, options: UseFlapEngineOptions) {
       let featherTorsionY = 1.0;
       let featherShadowOpacity = 0.85;
 
-      // Camera coordinates & zoom
-      let cameraScale = 1.0;
+      // Camera coordinates & micro-shake (steady framing, no zoom-in)
       let cameraShakeX = 0;
       let cameraShakeY = 0;
-      let cameraOriginX = '50%';
-      let cameraOriginY = '50%';
 
       if (currentPhase === 'smoke') {
         if (refs.emblemGroupRef.current) {
@@ -156,30 +153,9 @@ export function useFlapEngine(refs: EmblemRefs, options: UseFlapEngineOptions) {
         const flapIdx =
           currentPhase === 'flap1' ? 0 : currentPhase === 'flap2' ? 1 : 2;
 
-        // Section 6.1: Camera push-in (1.00 -> 1.06)
-        cameraScale = 1.0 + (flapIdx * 0.025);
-
-        // Section 6.2: Hero close-up on left wing tips during Flap 2 downstroke
-        if (flapIdx === 1) {
-          const flapDur2 = cfg.cycle * (1 - cfg.jitter.dur);
-          const p2 = flapTime / flapDur2;
-          if (p2 < 0.65) {
-            const zoomT = Math.sin((p2 / 0.65) * Math.PI);
-            cameraScale = lerp(1.025, 1.48, zoomT);
-            cameraOriginX = '32%';
-            cameraOriginY = '38%';
-
-            // Depth of field blur on background elements during macro zoom
-            if (refs.wingRRef.current) refs.wingRRef.current.style.filter = `blur(${zoomT * 3}px) opacity(${lerp(1, 0.68, zoomT)})`;
-            if (refs.bodyRef.current) refs.bodyRef.current.style.filter = `blur(${zoomT * 1.5}px) opacity(${lerp(1, 0.85, zoomT)})`;
-          } else {
-            if (refs.wingRRef.current) refs.wingRRef.current.style.filter = 'none';
-            if (refs.bodyRef.current) refs.bodyRef.current.style.filter = 'none';
-          }
-        } else {
-          if (refs.wingRRef.current) refs.wingRRef.current.style.filter = 'none';
-          if (refs.bodyRef.current) refs.bodyRef.current.style.filter = 'none';
-        }
+        // Keep both wings and body sharp and fully visible (no disorienting zoom or blur)
+        if (refs.wingRRef.current) refs.wingRRef.current.style.filter = 'none';
+        if (refs.bodyRef.current) refs.bodyRef.current.style.filter = 'none';
 
         const flapDur = cfg.cycle * (1 + (flapIdx === 1 ? -cfg.jitter.dur : cfg.jitter.dur));
         flapTime += dt;
@@ -205,10 +181,10 @@ export function useFlapEngine(refs: EmblemRefs, options: UseFlapEngineOptions) {
           const upT = (p - cfg.down) / (cfg.upEnd - cfg.down);
           const archCurve = Math.sin(upT * Math.PI);
           // Forewing flexes inward during upstroke recovery
-          forewingAngleL = (cfg.elbowBend || 8) * archCurve;
-          forewingAngleR = (cfg.elbowBend || 8) * archCurve;
+          forewingAngleL = (cfg.elbowBend || 11) * archCurve;
+          forewingAngleR = (cfg.elbowBend || 11) * archCurve;
           // Venetian blind torsion (feathers thin edge-on to vent air)
-          featherTorsionY = 1.0 - 0.14 * archCurve;
+          featherTorsionY = 1.0 - 0.16 * archCurve;
           featherShadowOpacity = 0.85 - 0.45 * archCurve;
         } else {
           forewingAngleL = 0;
@@ -217,42 +193,42 @@ export function useFlapEngine(refs: EmblemRefs, options: UseFlapEngineOptions) {
           featherShadowOpacity = 0.85;
         }
 
-        // Flap 3 Aerodynamic Power Camera Shake
+        // Flap 3 Aerodynamic Power Micro-Impulse Shake
         if (flapIdx === 2 && Math.abs(p - 0.28) < 0.05) {
           const shakeIntensity = 1.0 - Math.abs(p - 0.28) / 0.05;
-          cameraShakeY = (Math.random() - 0.5) * 5.0 * shakeIntensity;
-          cameraShakeX = (Math.random() - 0.5) * 2.5 * shakeIntensity;
+          cameraShakeY = (Math.random() - 0.5) * 3.0 * shakeIntensity;
+          cameraShakeX = (Math.random() - 0.5) * 1.5 * shakeIntensity;
         }
 
         // 3D Foreshortening on downstroke
         if (p < cfg.down) {
           const midT = Math.sin((p / cfg.down) * Math.PI);
-          foreshorteningScaleY = 1 - 0.08 * midT;
-          foreshorteningSkew = 3 * midT;
+          foreshorteningScaleY = 1 - 0.10 * midT;
+          foreshorteningSkew = 3.5 * midT;
         }
 
-        // Body lift (Flap 3 surges with lift3 = 30px)
+        // Body lift (Flap 3 surges with lift3 = 32px)
         const liftMax = flapIdx === 2 ? cfg.lift3 : cfg.lift;
         const liftP = wrap(p - 0.05);
         bodyLift = -liftMax * calcC(liftP, cfg.down, cfg.upEnd);
-        bodyRoll = 0.6 * Math.sin(p * Math.PI * 2);
+        bodyRoll = 0.5 * Math.sin(p * Math.PI * 2);
 
         crestTargetAngle = -bodyLift * 0.28;
-        tailTargetAngle = bodyLift * 0.48;
+        tailTargetAngle = bodyLift * 0.45;
 
         // Specular sweep streak across feathers on downstroke
         if (p < cfg.down) {
-          specularSweep = Math.sin((p / cfg.down) * Math.PI) * 28;
-          rimGlowOpacity = lerp(0.4, 0.9, p / cfg.down);
+          specularSweep = Math.sin((p / cfg.down) * Math.PI) * 32;
+          rimGlowOpacity = lerp(0.4, 0.95, p / cfg.down);
           rimColor = '#BFE3FF'; // Ice-blue specular sheen
         } else {
-          rimGlowOpacity = lerp(0.9, 0.35, (p - cfg.down) / (cfg.upEnd - cfg.down));
+          rimGlowOpacity = lerp(0.95, 0.35, (p - cfg.down) / (cfg.upEnd - cfg.down));
           rimColor = '#ffffff';
         }
 
         // Glints flash at peak downstroke (p ~ 0.28)
         const isNearDownstrokePeak = Math.abs(p - 0.28) < 0.07;
-        const glintScale = isNearDownstrokePeak ? (flapIdx === 2 ? 1.5 : 1.15) : 0.45;
+        const glintScale = isNearDownstrokePeak ? (flapIdx === 2 ? 1.6 : 1.25) : 0.45;
         const glintOpacity = isNearDownstrokePeak ? 1.0 : 0.25;
 
         for (let g = 0; g < 4; g++) {
@@ -280,8 +256,7 @@ export function useFlapEngine(refs: EmblemRefs, options: UseFlapEngineOptions) {
           }
         }
       } else if (currentPhase === 'charge') {
-        // Section 5.1: Charge (0.25s) - Inhale (scale 0.98), rim light brightens
-        cameraScale = 1.12;
+        // Section 5.1: Charge (0.25s) - Wings hold high glide pose, rim light brightens
         wingAngleL = cfg.top + 3;
         wingAngleR = cfg.top + 3;
         bodyLift = -cfg.lift3 * 0.7;
@@ -338,10 +313,14 @@ export function useFlapEngine(refs: EmblemRefs, options: UseFlapEngineOptions) {
       const tailAngle = tailSpring.update(dt, tailTargetAngle);
 
       // Direct DOM transforms
-      // Stage Camera Push-in / Close-up + Flap 3 Impact Shake
+      // Stage framing: steady and centered throughout (no zooming in like bird flying towards camera)
       if (options.stageContainerRef?.current) {
-        options.stageContainerRef.current.style.transform = `scale(${cameraScale}) translate(${cameraShakeX}px, ${cameraShakeY}px)`;
-        options.stageContainerRef.current.style.transformOrigin = `${cameraOriginX} ${cameraOriginY}`;
+        if (cameraShakeX !== 0 || cameraShakeY !== 0) {
+          options.stageContainerRef.current.style.transform = `translate(${cameraShakeX}px, ${cameraShakeY}px)`;
+        } else {
+          options.stageContainerRef.current.style.transform = 'none';
+        }
+        options.stageContainerRef.current.style.transformOrigin = '50% 50%';
       }
 
       // Master Emblem float & lift
@@ -428,12 +407,35 @@ export function useFlapEngine(refs: EmblemRefs, options: UseFlapEngineOptions) {
         refs.tailRef.current.style.transform = `rotate(${tailAngle}deg)`;
       }
 
-      // Contact Shadow
+      // Cinematic Multi-Tier Ground Shadow Animation
+      const flightRatio = Math.min(1.0, Math.max(0.0, Math.abs(bodyLift) / (cfg.lift3 || 32)));
+
+      // 1. Core Contact Shadow (tightens on ground, shrinks and softens when lifting)
       if (refs.shadowRef.current) {
-        const shadowScale = 1 - 0.12 * Math.abs(bodyLift / (cfg.lift3 || 30));
-        const shadowOpacity = Math.max(0.15, 0.65 - 0.25 * Math.abs(bodyLift / (cfg.lift3 || 30)));
-        refs.shadowRef.current.style.transform = `scale(${shadowScale})`;
-        refs.shadowRef.current.style.opacity = `${shadowOpacity}`;
+        const coreScale = 1 - 0.22 * flightRatio;
+        const coreOpacity = Math.max(0.15, 0.75 - 0.35 * flightRatio);
+        refs.shadowRef.current.style.transform = `scale(${coreScale})`;
+        refs.shadowRef.current.style.opacity = `${coreOpacity}`;
+      }
+
+      // 2. Ambient Occlusion Floor Shadow (broad, soft ambient pool that diffuses with height)
+      if (refs.shadowAmbientRef?.current) {
+        const ambientScaleX = 1 + 0.12 * (1 - flightRatio);
+        const ambientOpacity = Math.max(0.18, 0.50 - 0.22 * flightRatio);
+        refs.shadowAmbientRef.current.style.transform = `scale(${ambientScaleX}, 1)`;
+        refs.shadowAmbientRef.current.style.opacity = `${ambientOpacity}`;
+      }
+
+      // 3. Dynamic Wing Projection Shadows (expand when wings flap down towards floor)
+      if (refs.shadowWingLRef?.current && refs.shadowWingRRef?.current) {
+        const downstrokeFactor = Math.max(0, -wingAngleL / Math.abs(cfg.bottom || 32));
+        const wingShadowScale = 0.82 + 0.38 * downstrokeFactor;
+        const wingShadowOpacity = Math.max(0.08, 0.18 + 0.32 * downstrokeFactor * (1 - flightRatio * 0.45));
+        
+        refs.shadowWingLRef.current.style.transform = `scale(${wingShadowScale})`;
+        refs.shadowWingLRef.current.style.opacity = `${wingShadowOpacity}`;
+        refs.shadowWingRRef.current.style.transform = `scale(${wingShadowScale})`;
+        refs.shadowWingRRef.current.style.opacity = `${wingShadowOpacity}`;
       }
 
       // Counter-rotating Gradients & Specular Sweep

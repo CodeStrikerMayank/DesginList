@@ -6,6 +6,9 @@ export interface EmblemRefs {
   rootRef: React.RefObject<SVGSVGElement>;
   emblemGroupRef: React.RefObject<SVGGElement>;
   shadowRef: React.RefObject<SVGEllipseElement>;
+  shadowAmbientRef?: React.RefObject<SVGEllipseElement>;
+  shadowWingLRef?: React.RefObject<SVGEllipseElement>;
+  shadowWingRRef?: React.RefObject<SVGEllipseElement>;
   wingLRef: React.RefObject<SVGGElement>;
   wingRRef: React.RefObject<SVGGElement>;
   forewingLRef?: React.RefObject<SVGGElement>;
@@ -37,7 +40,7 @@ export const Emblem: React.FC<EmblemProps> = ({
   refs,
   className = '',
   materializeProgress = 1.0,
-  showWordmark = false,
+  showWordmark: _showWordmark = false,
 }) => {
   return (
     <svg
@@ -144,11 +147,15 @@ export const Emblem: React.FC<EmblemProps> = ({
         >
           <stop offset="0%" stopColor="#ffffff" />
           <stop
-            offset={`${Math.max(0, Math.min(100, materializeProgress * 100))}%`}
+            offset={`${Math.max(0, Math.min(100, (materializeProgress - 0.04) * 100))}%`}
             stopColor="#ffffff"
           />
           <stop
-            offset={`${Math.max(0, Math.min(100, (materializeProgress + 0.05) * 100))}%`}
+            offset={`${Math.max(0, Math.min(100, materializeProgress * 100))}%`}
+            stopColor="#cbd5e1"
+          />
+          <stop
+            offset={`${Math.max(0, Math.min(100, (materializeProgress + 0.12) * 100))}%`}
             stopColor="#000000"
           />
           <stop offset="100%" stopColor="#000000" />
@@ -164,27 +171,105 @@ export const Emblem: React.FC<EmblemProps> = ({
           />
         </mask>
 
-        {/* Soft shadow blur filter */}
-        <filter id="shadow-blur" x="-20%" y="-50%" width="140%" height="200%">
-          <feGaussianBlur stdDeviation="10" />
+        {/* Soft shadow blur filters for multi-tiered depth */}
+        <filter id="shadow-ambient-blur" x="-30%" y="-70%" width="160%" height="240%">
+          <feGaussianBlur stdDeviation="22" />
         </filter>
+        <filter id="shadow-wing-blur" x="-30%" y="-60%" width="160%" height="220%">
+          <feGaussianBlur stdDeviation="15" />
+        </filter>
+        <filter id="shadow-contact-blur" x="-20%" y="-50%" width="140%" height="200%">
+          <feGaussianBlur stdDeviation="8" />
+        </filter>
+
+        {/* Ambient Floor Shadow Gradients */}
+        <radialGradient id="ambient-shadow-grad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#020408" stopOpacity="0.50" />
+          <stop offset="60%" stopColor="#0f172a" stopOpacity="0.20" />
+          <stop offset="100%" stopColor="#0f172a" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="wing-shadow-grad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#020408" stopOpacity="0.40" />
+          <stop offset="65%" stopColor="#1e293b" stopOpacity="0.14" />
+          <stop offset="100%" stopColor="#1e293b" stopOpacity="0" />
+        </radialGradient>
       </defs>
 
-      {/* #shadow: Soft contact ground shadow under emblem */}
-      <ellipse
-        ref={refs.shadowRef}
-        id="shadow"
-        cx={PIVOTS.shadow.x}
-        cy={PIVOTS.shadow.y}
-        rx="260"
-        ry="18"
-        fill="rgba(2, 4, 8, 0.6)"
-        filter="url(#shadow-blur)"
-        style={{
-          transformOrigin: `${PIVOTS.shadow.x}px ${PIVOTS.shadow.y}px`,
-          transformBox: 'view-box',
-        }}
-      />
+      {/* Cinematic Multi-Layered Ground Studio Shadows (Replaces static wordmark with rich physical depth) */}
+      <g id="ground-shadows" className="pointer-events-none select-none">
+        {/* Tier 1: Wide Ambient Floor Occlusion Pool */}
+        <ellipse
+          ref={refs.shadowAmbientRef}
+          id="shadow-ambient"
+          cx="500"
+          cy="492"
+          rx="340"
+          ry="30"
+          fill="url(#ambient-shadow-grad)"
+          filter="url(#shadow-ambient-blur)"
+          style={{
+            transformOrigin: '500px 492px',
+            transformBox: 'view-box',
+          }}
+        />
+
+        {/* Tier 2: Dynamic Wing Shadows (Left and Right) */}
+        <ellipse
+          ref={refs.shadowWingLRef}
+          id="shadow-wing-l"
+          cx="330"
+          cy="488"
+          rx="170"
+          ry="18"
+          fill="url(#wing-shadow-grad)"
+          filter="url(#shadow-wing-blur)"
+          style={{
+            transformOrigin: '330px 488px',
+            transformBox: 'view-box',
+          }}
+        />
+        <ellipse
+          ref={refs.shadowWingRRef}
+          id="shadow-wing-r"
+          cx="670"
+          cy="488"
+          rx="170"
+          ry="18"
+          fill="url(#wing-shadow-grad)"
+          filter="url(#shadow-wing-blur)"
+          style={{
+            transformOrigin: '670px 488px',
+            transformBox: 'view-box',
+          }}
+        />
+
+        {/* Tier 3: Core Contact Shadow under Torso & Tail */}
+        <ellipse
+          ref={refs.shadowRef}
+          id="shadow-core"
+          cx="500"
+          cy="486"
+          rx="155"
+          ry="13"
+          fill="rgba(2, 4, 8, 0.75)"
+          filter="url(#shadow-contact-blur)"
+          style={{
+            transformOrigin: '500px 486px',
+            transformBox: 'view-box',
+          }}
+        />
+
+        {/* Tier 4: Subtle Lacquered Studio Floor Chrome Reflection Rim */}
+        <ellipse
+          id="shadow-sheen-rim"
+          cx="500"
+          cy="490"
+          rx="210"
+          ry="6"
+          fill="rgba(191, 227, 255, 0.16)"
+          filter="url(#shadow-contact-blur)"
+        />
+      </g>
 
       {/* Master Emblem Group (Under bottom-up materialize mask during Scene 2) */}
       <g
@@ -391,23 +476,6 @@ export const Emblem: React.FC<EmblemProps> = ({
           <circle cx="500" cy="235" r="4" fill="#ffffff" stroke="#1e293b" strokeWidth="1" />
           <circle cx="500" cy="235" r="1.5" fill="#f8fafc" />
         </g>
-
-        {/* Section 6.6 Wordmark: Fades in under emblem at Flap 3 */}
-        {showWordmark && (
-          <text
-            ref={refs.wordmarkRef}
-            x="500"
-            y="525"
-            textAnchor="middle"
-            fill="url(#chrome-vert)"
-            stroke="#0a0f1d"
-            strokeWidth="0.6"
-            className="font-black tracking-[0.2em] uppercase select-none transition-all duration-700"
-            style={{ fontSize: '20px', letterSpacing: '0.14em' }}
-          >
-            StyleLab
-          </text>
-        )}
       </g>
     </svg>
   );

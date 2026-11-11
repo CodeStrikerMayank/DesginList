@@ -31,9 +31,9 @@ export const EmblemLoader: React.FC<EmblemLoaderProps> = ({
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [isSkipping, setIsSkipping] = useState(false);
   const config = FLAP;
-  const [wipePercent, setWipePercent] = useState(-15);
   const [showRays, setShowRays] = useState(false);
   const [showWordmark, setShowWordmark] = useState(false);
+  const [containerOpacity, setContainerOpacity] = useState(1);
 
   const stageContainerRef = useRef<HTMLDivElement>(null);
 
@@ -41,6 +41,9 @@ export const EmblemLoader: React.FC<EmblemLoaderProps> = ({
     rootRef: useRef<SVGSVGElement>(null),
     emblemGroupRef: useRef<SVGGElement>(null),
     shadowRef: useRef<SVGEllipseElement>(null),
+    shadowAmbientRef: useRef<SVGEllipseElement>(null),
+    shadowWingLRef: useRef<SVGEllipseElement>(null),
+    shadowWingRRef: useRef<SVGEllipseElement>(null),
     wingLRef: useRef<SVGGElement>(null),
     wingRRef: useRef<SVGGElement>(null),
     forewingLRef: useRef<SVGGElement>(null),
@@ -104,25 +107,25 @@ export const EmblemLoader: React.FC<EmblemLoaderProps> = ({
     const timeline = (now: number) => {
       const elapsed = (now - startTime) / 1000;
 
-      if (elapsed < 1.0) {
-        // 0.0 - 1.0s: Smoke In (Ribbons in from edges)
+      if (elapsed < 0.3) {
+        // 0.0 - 0.3s: Atmospheric entrance mist sweeps in
         if (phase !== 'smoke') setPhase('smoke');
-      } else if (elapsed < 2.4) {
-        // 1.0 - 2.4s: Condense + Chrome Materialize (bottom-up upward traveling mask)
+      } else if (elapsed < 1.1) {
+        // 0.3 - 1.1s: Swift, radiant condensation of the chrome bird
         if (phase !== 'materialize') setPhase('materialize');
-        const p = (elapsed - 1.0) / 1.4;
+        const p = (elapsed - 0.3) / 0.8;
         setMaterializeProgress(p);
       } else {
-        // 2.4s: Condensation complete, start Unfurl
+        // 1.1s: Condensation complete, immediately begin majestic wing unfurl
         setMaterializeProgress(1.0);
-        setSmokeAlpha(0.2);
+        setSmokeAlpha(0.15);
         setSmokeStopped(true);
         if (phase === 'materialize' || phase === 'smoke') {
           setPhase('unfurl');
         }
       }
 
-      if (elapsed < 2.6) {
+      if (elapsed < 1.3) {
         frameId = requestAnimationFrame(timeline);
       }
     };
@@ -146,47 +149,43 @@ export const EmblemLoader: React.FC<EmblemLoaderProps> = ({
   };
 
   const executeBurstAndReveal = () => {
-    if (burstMode === 'dissolve') {
-      // Mode A: Dissolve silver dust + Chrome Sheen Wipe
-      // 1. SVG fades to 0 over 0.35s
-      if (emblemRefs.emblemGroupRef.current) {
-        emblemRefs.emblemGroupRef.current.style.transition = 'opacity 0.35s ease-out';
-        emblemRefs.emblemGroupRef.current.style.opacity = '0';
-      }
-
-      // 2. Sheen Wipe across screen (-15% to 115% over 0.8s)
-      const wipeStart = performance.now();
-      const wipeDuration = 800;
-
-      const animateWipe = (now: number) => {
-        const wipeP = Math.min((now - wipeStart) / wipeDuration, 1.0);
-        // Cubic bezier (.76, 0, .24, 1)
-        const t = wipeP;
-        const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-        const currentWipe = -15 + ease * 130;
-        setWipePercent(currentWipe);
-
-        if (wipeP < 1.0) {
-          requestAnimationFrame(animateWipe);
-        } else {
-          setPhase('reveal');
-          setTimeout(() => {
-            finishIntro();
-          }, 600);
-        }
-      };
-
-      requestAnimationFrame(animateWipe);
-    } else {
-      // Mode B: Rays burst (Tasteful silver-white, ice-blue, soft violet)
+    if (burstMode === 'rays') {
       setShowRays(true);
-      setTimeout(() => {
-        setPhase('reveal');
-        setTimeout(() => {
-          finishIntro();
-        }, 550);
-      }, 900);
     }
+
+    // 1. Bird emblem ascends gracefully into the light while dissolving
+    if (emblemRefs.emblemGroupRef.current) {
+      emblemRefs.emblemGroupRef.current.style.transition = 'transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.75s ease-out';
+      emblemRefs.emblemGroupRef.current.style.transform = 'translate(0px, -65px)';
+      emblemRefs.emblemGroupRef.current.style.opacity = '0';
+    }
+
+    // 2. Multi-tier shadow softly diffuses and fades as bird elevates
+    const fadeShadow = (ref?: React.RefObject<SVGEllipseElement>) => {
+      if (ref?.current) {
+        ref.current.style.transition = 'opacity 0.65s ease-out, transform 0.65s ease-out';
+        ref.current.style.opacity = '0';
+        ref.current.style.transform = 'scale(0.85)';
+      }
+    };
+    fadeShadow(emblemRefs.shadowRef);
+    fadeShadow(emblemRefs.shadowAmbientRef);
+    fadeShadow(emblemRefs.shadowWingLRef);
+    fadeShadow(emblemRefs.shadowWingRRef);
+
+    // 3. Smoke wisps fade out gently
+    setSmokeAlpha(0);
+    setSmokeStopped(true);
+
+    // 4. Smooth cinematic cross-fade of the entire intro into the dark app
+    setTimeout(() => {
+      setContainerOpacity(0);
+    }, 180);
+
+    setTimeout(() => {
+      setPhase('reveal');
+      finishIntro();
+    }, 950);
   };
 
   useFlapEngine(emblemRefs, {
@@ -253,6 +252,10 @@ export const EmblemLoader: React.FC<EmblemLoaderProps> = ({
       role="status"
       aria-live="polite"
       className="fixed inset-0 z-[9999] overflow-hidden select-none pointer-events-auto"
+      style={{
+        opacity: containerOpacity,
+        transition: 'opacity 0.75s cubic-bezier(0.4, 0, 0.2, 1)',
+      }}
     >
       {/* Skip Button (44px touch target, accessible, responsive positioning) */}
       <button
@@ -266,18 +269,8 @@ export const EmblemLoader: React.FC<EmblemLoaderProps> = ({
         </kbd>
       </button>
 
-      {/* Mode A: Chrome Sheen Wipe Mask Container */}
-      <div
-        className="relative w-full h-full bg-white flex flex-col items-center justify-center overflow-hidden"
-        style={
-          burstMode === 'dissolve' && wipePercent > -15
-            ? {
-                WebkitMaskImage: `linear-gradient(105deg, transparent ${wipePercent}%, #000 ${wipePercent + 6}%)`,
-                maskImage: `linear-gradient(105deg, transparent ${wipePercent}%, #000 ${wipePercent + 6}%)`,
-              }
-            : undefined
-        }
-      >
+      {/* Cinematic White Studio Canvas */}
+      <div className="relative w-full h-full bg-white flex flex-col items-center justify-center overflow-hidden">
         {/* Photographic Light Vignette on White Canvas */}
         <div
           className="absolute inset-0 pointer-events-none z-0"
@@ -303,10 +296,10 @@ export const EmblemLoader: React.FC<EmblemLoaderProps> = ({
           stopped={smokeStopped}
         />
 
-        {/* Stage Container: Receives Camera Push-in and Hero Close-up (Section 6.1 & 6.2) */}
+        {/* Stage Container: Stable and centered presentation of the chrome bird */}
         <div
           ref={stageContainerRef}
-          className="relative z-10 w-full max-w-[920px] px-6 flex items-center justify-center will-change-transform transition-[transform-origin] duration-500 ease-out"
+          className="relative z-10 w-full max-w-[920px] px-3 sm:px-6 flex items-center justify-center will-change-transform"
         >
           <Emblem
             refs={emblemRefs}
@@ -326,17 +319,13 @@ export const EmblemLoader: React.FC<EmblemLoaderProps> = ({
         {/* Mode A: Silver Dust Dissolve Particles (Section 5.2) */}
         <DissolveCanvas active={phase === 'burst' && burstMode === 'dissolve'} />
 
-        {/* Mode A: Diagonal Chrome Sheen Band (Section 5.3) */}
-        {burstMode === 'dissolve' && wipePercent > -15 && wipePercent < 115 && (
+        {/* Cinematic Luminous Flare Bloom during Dissolve */}
+        {phase === 'burst' && (
           <div
-            className="absolute inset-0 z-40 pointer-events-none"
+            className="absolute inset-0 z-30 pointer-events-none transition-opacity duration-700 ease-out"
             style={{
-              left: `${wipePercent}%`,
-              width: '120px',
-              transform: 'skewX(-15deg) translateX(-50%)',
               background:
-                'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.85) 35%, #BFE3FF 50%, rgba(255,255,255,0.85) 65%, transparent 100%)',
-              boxShadow: '0 0 40px rgba(191, 227, 255, 0.6)',
+                'radial-gradient(circle at 50% 50%, rgba(255,255,255,0.90) 0%, rgba(191,227,255,0.40) 45%, transparent 75%)',
             }}
           />
         )}

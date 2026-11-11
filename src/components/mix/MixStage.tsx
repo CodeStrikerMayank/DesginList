@@ -54,12 +54,12 @@ export const MixStage: React.FC = () => {
   const activeTheme = hoverPreviewTheme || theme;
   const { style, palette, font } = getResolvedTheme(activeTheme);
 
-  // Container width based on viewport toggle
+  // Container width based on viewport toggle (clamped to prevent horizontal mobile overflow)
   const viewportWidth = 
     viewport === 'mobile' 
-      ? '375px' 
+      ? 'min(375px, 100%)' 
       : viewport === 'tablet' 
-      ? '768px' 
+      ? 'min(768px, 100%)' 
       : '100%';
 
   const handleShuffle = () => {
