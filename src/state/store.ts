@@ -16,6 +16,12 @@ import { GEOMETRY_PRESETS } from '@/data/geometry';
 import { contrast } from '@/theme/contrast';
 import { syncThemeToUrl, parseThemeFromUrl, parseBlueprintFromUrl } from './urlSync';
 import { getBlueprintById } from '@/data/blueprints';
+import {
+  DEFAULT_MOTION_PROFILE,
+  getRecommendedMotionForStyle,
+  MotionSlotKey,
+  MotionSlotProfile,
+} from '@/data/motionPlaybook';
 
 const STORAGE_BUCKET_KEY = 'stylelab_saved_bucket_v1';
 const MAX_BUCKET_BYTES = 64 * 1024;
@@ -84,9 +90,17 @@ export interface StyleLabState {
   viewport: 'desktop' | 'tablet' | 'mobile';
   styles: StyleDef[];
   blueprintId: string | null;
+  motionProfile: MotionSlotProfile;
+  motionReplayKey: number;
 
   // Blueprint action
   setBlueprint: (blueprintId: string | null) => void;
+
+  // Tuned Motion Profile Actions
+  setMotionSlot: <K extends MotionSlotKey>(slot: K, value: MotionSlotProfile[K]) => void;
+  setMotionProfile: (profile: MotionSlotProfile) => void;
+  syncMotionToStyle: () => void;
+  triggerMotionReplay: () => void;
 
   // Style Registry actions (for easy extensibility)
   addCustomStyle: (newStyle: StyleDef) => void;
@@ -126,6 +140,33 @@ export const useStore = create<StyleLabState>((set, get) => ({
   viewport: 'desktop',
   styles: INITIAL_STYLES,
   blueprintId: parseBlueprintFromUrl(),
+  motionProfile: getRecommendedMotionForStyle(INITIAL_THEME.styleId) ?? DEFAULT_MOTION_PROFILE,
+  motionReplayKey: 1,
+
+  setMotionSlot: (slot, value) => {
+    set(state => ({
+      motionProfile: { ...state.motionProfile, [slot]: value },
+      motionReplayKey: slot === 'entrance' ? state.motionReplayKey + 1 : state.motionReplayKey,
+    }));
+  },
+
+  setMotionProfile: (profile) => {
+    set(state => ({
+      motionProfile: { ...profile },
+      motionReplayKey: state.motionReplayKey + 1,
+    }));
+  },
+
+  syncMotionToStyle: () => {
+    set(state => ({
+      motionProfile: getRecommendedMotionForStyle(state.theme.styleId),
+      motionReplayKey: state.motionReplayKey + 1,
+    }));
+  },
+
+  triggerMotionReplay: () => {
+    set(state => ({ motionReplayKey: state.motionReplayKey + 1 }));
+  },
 
   setBlueprint: (blueprintId: string | null) => {
     if (!blueprintId) {
@@ -265,6 +306,7 @@ export const useStore = create<StyleLabState>((set, get) => ({
       return {
         theme: nextTheme,
         activeIndex: styleIdx !== -1 ? styleIdx : state.activeIndex,
+        motionProfile: getRecommendedMotionForStyle(style.id),
       };
     });
   },
@@ -380,6 +422,7 @@ export const useStore = create<StyleLabState>((set, get) => ({
       return {
         theme: nextTheme,
         activeIndex: styleIdx !== -1 ? styleIdx : state.activeIndex,
+        motionProfile: getRecommendedMotionForStyle(nextTheme.styleId),
       };
     });
   },

@@ -10,6 +10,7 @@ import {
 import { generateAiPrompt } from '@/theme/promptGen';
 import { assemblePrompt } from '@/theme/assemblePrompt';
 import { getBlueprintById } from '@/data/blueprints';
+import { buildMotionProfileCss } from '@/data/motionPlaybook';
 import { useStore } from '@/state/store';
 import confetti from 'canvas-confetti';
 import { 
@@ -35,7 +36,7 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
   onClose,
   theme,
 }) => {
-  const { blueprintId } = useStore();
+  const { blueprintId, motionProfile } = useStore();
   const [activeTab, setActiveTab] = useState<'css' | 'tailwind' | 'json' | 'prompt' | 'share'>('css');
   const [copied, setCopied] = useState(false);
 
@@ -48,11 +49,14 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
 
   const currentBlueprint = blueprintId ? getBlueprintById(blueprintId) : null;
 
-  const cssCode = exportCssVariables(theme);
+  const baseCssCode = exportCssVariables(theme);
+  const cssCode = `${baseCssCode}\n\n${buildMotionProfileCss(motionProfile)}`;
   const tailwindCode = exportTailwindConfig(theme);
   const jsonCode = exportJsonTheme(theme);
-  
-  const promptCode = currentBlueprint
+
+  const motionSpecLines = `\nMotion & Interaction Roles:\n- Cards: ${motionProfile.cardHover}\n- Buttons & Clicks: ${motionProfile.buttonClick}\n- Section Entrance: ${motionProfile.entrance}\n- Ambient Canvas: ${motionProfile.background}\n- View Switch: ${motionProfile.transition}\n- Respect @media (prefers-reduced-motion: reduce).`;
+
+  const basePrompt = currentBlueprint
     ? assemblePrompt(
         currentBlueprint,
         theme,
@@ -65,6 +69,7 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
         { reference: hasReferenceImage }
       )
     : generateAiPrompt(theme);
+  const promptCode = `${basePrompt}\n${motionSpecLines}`;
 
   const shareUrl = exportShareUrl(theme);
 

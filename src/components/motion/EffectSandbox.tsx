@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import confetti from 'canvas-confetti';
 import { Palette } from '@/types';
 import {
   Sparkles,
@@ -11,6 +12,12 @@ import {
   AlertTriangle,
   Play,
   SlidersHorizontal,
+  Sun,
+  Moon,
+  Layers,
+  Zap,
+  Compass,
+  Terminal,
 } from 'lucide-react';
 
 interface EffectSandboxProps {
@@ -55,6 +62,12 @@ export const EffectSandbox: React.FC<EffectSandboxProps> = ({
   const [activeTab, setActiveTab] = useState(0);
   const [burgerOpen, setBurgerOpen] = useState(false);
   const [faqOpen, setFaqOpen] = useState<number | null>(0);
+  const [ripples, setRipples] = useState<Array<{ id: number; x: number; y: number }>>([]);
+  const [annualPlan, setAnnualPlan] = useState(false);
+  const [themeDark, setThemeDark] = useState(true);
+  const [ringPct, setRingPct] = useState(74);
+  const [deckIndex, setDeckIndex] = useState(0);
+  const [dockHover, setDockHover] = useState<number | null>(null);
   const scrambleTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -767,19 +780,43 @@ export const EffectSandbox: React.FC<EffectSandboxProps> = ({
         </div>
       );
 
-    case 'svg-check-ring':
+    case 'svg-check-ring': {
+      const dashOffset = Math.round(150 - (150 * ringPct) / 100);
       return (
-        <div key={replaySeed} className="flex items-center gap-5">
-          <svg viewBox="0 0 52 52" className="w-12 h-12 dl-svg-draw-check" aria-hidden="true">
-            <circle cx="26" cy="26" r="24" fill="none" stroke={accent} strokeWidth="3" />
-            <path fill="none" stroke={accent2} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" d="M15 27l7 7 15-15" />
+        <div key={replaySeed} className="w-4/5 flex items-center gap-4">
+          <svg viewBox="0 0 56 56" className="w-12 h-12 shrink-0 -rotate-90" aria-hidden="true">
+            <circle cx="28" cy="28" r="24" fill="none" stroke={border} strokeWidth="4" />
+            <circle
+              cx="28"
+              cy="28"
+              r="24"
+              fill="none"
+              stroke={accent}
+              strokeWidth="4"
+              strokeLinecap="round"
+              strokeDasharray="150"
+              strokeDashoffset={dashOffset}
+              style={{ transition: 'stroke-dashoffset 450ms var(--ease-out-expo)' }}
+            />
           </svg>
-          <div>
-            <div className="text-xs font-bold" style={{ color: text }}>Stroke Path Draw</div>
-            <div className="text-[10px] font-mono" style={{ color: muted }}>stroke-dashoffset -&gt; 0</div>
+          <div className="flex-1 space-y-1">
+            <div className="flex justify-between text-[11px] font-bold" style={{ color: text }}>
+              <span>Ring Progress</span>
+              <span className="font-mono" style={{ color: accent2 }}>{ringPct}%</span>
+            </div>
+            <input
+              type="range"
+              min={5}
+              max={100}
+              value={ringPct}
+              aria-label="Progress ring percentage"
+              onChange={(e) => setRingPct(Number(e.target.value))}
+              className="w-full h-1.5 accent-indigo-500 cursor-pointer"
+            />
           </div>
         </div>
       );
+    }
 
     case 'toast-ripple':
       return (
@@ -1079,6 +1116,302 @@ export const EffectSandbox: React.FC<EffectSandboxProps> = ({
               </div>
             </div>
           </button>
+        </div>
+      );
+
+    case 'image-caption-overlay':
+      return (
+        <div
+          className="dl-image-reveal-card relative w-4/5 h-24 overflow-hidden border cursor-pointer"
+          style={{ borderColor: border, borderRadius: `${rCard}px` }}
+        >
+          <div
+            className="dl-image-reveal-thumb absolute inset-0"
+            style={{
+              background: `linear-gradient(135deg, ${accent}, ${accent2} 60%, ${surface2})`,
+            }}
+          />
+          <div className="dl-image-reveal-caption absolute inset-0 bg-black/55 backdrop-blur-[2px] p-3 flex flex-col justify-end text-white">
+            <div className="text-[10px] font-mono opacity-80">CASE STUDY · HOVER</div>
+            <div className="text-xs font-bold flex items-center justify-between">
+              <span>Slide-Up Caption</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </div>
+          </div>
+        </div>
+      );
+
+    case 'confetti-click':
+      return (
+        <motion.button
+          type="button"
+          whileHover={{ scale: 1.05, y: -2 }}
+          whileTap={{ scale: 0.92 }}
+          onClick={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const x = (rect.left + rect.width / 2) / window.innerWidth;
+            const y = (rect.top + rect.height / 2) / window.innerHeight;
+            confetti({
+              particleCount: 40,
+              spread: 65,
+              origin: { x, y },
+              colors: [accent, accent2, '#ffffff', '#f472b6'],
+              disableForReducedMotion: true,
+            });
+          }}
+          className="px-4 py-2 text-xs font-extrabold shadow-lg flex items-center gap-2 cursor-pointer"
+          style={{
+            background: `linear-gradient(135deg, ${accent}, ${accent2})`,
+            color: '#ffffff',
+            borderRadius: `${Math.min(rCard, 16)}px`,
+          }}
+        >
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>Click For Confetti</span>
+        </motion.button>
+      );
+
+    case 'ripple-click':
+      return (
+        <button
+          type="button"
+          onClick={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const id = Date.now() + Math.random();
+            setRipples((r) => [...r.slice(-3), { id, x: e.clientX - rect.left, y: e.clientY - rect.top }]);
+            window.setTimeout(() => setRipples((r) => r.filter((item) => item.id !== id)), 600);
+          }}
+          className="relative overflow-hidden w-4/5 h-16 border flex flex-col items-center justify-center cursor-pointer select-none"
+          style={{
+            backgroundColor: accent,
+            borderColor: 'rgba(255,255,255,0.2)',
+            color: '#ffffff',
+            borderRadius: `${rCard}px`,
+          }}
+        >
+          {ripples.map((rp) => (
+            <span key={rp.id} className="dl-ripple-ring" style={{ left: rp.x, top: rp.y }} />
+          ))}
+          <span className="text-xs font-extrabold">Click Anywhere Inside</span>
+          <span className="text-[10px] opacity-80 font-mono">Coordinate Wave Ripple</span>
+        </button>
+      );
+
+    case 'liquid-fill':
+      return (
+        <button
+          type="button"
+          className="dl-liquid-btn px-5 py-2.5 border text-xs font-extrabold cursor-pointer"
+          style={{
+            borderColor: accent2,
+            color: text,
+            borderRadius: '9999px',
+            backgroundColor: surface2,
+          }}
+        >
+          <span className="dl-liquid-wave" />
+          <span className="relative z-10">Hover Liquid Rise</span>
+        </button>
+      );
+
+    case 'circle-theme':
+      return (
+        <button
+          type="button"
+          onClick={() => setThemeDark((d) => !d)}
+          className="w-4/5 h-20 border relative overflow-hidden p-3 flex items-center justify-between cursor-pointer transition-colors duration-500"
+          style={{
+            backgroundColor: themeDark ? '#0b0c15' : '#f8fafc',
+            borderColor: themeDark ? border : '#cbd5e1',
+            color: themeDark ? '#f8fafc' : '#0f172a',
+            borderRadius: `${rCard}px`,
+          }}
+        >
+          <div className="text-left">
+            <div className="text-[10px] font-mono opacity-70">VIEW TRANSITION MOCK</div>
+            <div className="text-xs font-extrabold">
+              {themeDark ? 'Dark Canvas · Click Swap' : 'Light Canvas · Click Swap'}
+            </div>
+          </div>
+          <motion.div
+            key={themeDark ? 'moon' : 'sun'}
+            initial={{ rotate: -90, scale: 0.4, opacity: 0 }}
+            animate={{ rotate: 0, scale: 1, opacity: 1 }}
+            transition={{ type: 'spring', stiffness: 320, damping: 18 }}
+            className="w-9 h-9 rounded-full flex items-center justify-center"
+            style={{ backgroundColor: accent, color: '#ffffff' }}
+          >
+            {themeDark ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+          </motion.div>
+        </button>
+      );
+
+    case 'arrow-slide-cta':
+      return (
+        <button
+          type="button"
+          className="dl-cta-arrow-spin px-4 py-2 border flex items-center gap-2.5 text-xs font-bold cursor-pointer"
+          style={{
+            backgroundColor: surface2,
+            borderColor: accent,
+            color: text,
+            borderRadius: '9999px',
+          }}
+        >
+          <span
+            className="dl-cta-icon w-6 h-6 rounded-full flex items-center justify-center text-white"
+            style={{ backgroundColor: accent }}
+          >
+            <Zap className="w-3.5 h-3.5" />
+          </span>
+          <span>Launch Tokens</span>
+          <ArrowRight className="dl-cta-arrow w-4 h-4" style={{ color: accent2 }} />
+        </button>
+      );
+
+    case 'pricing-roll':
+      return (
+        <div
+          className="w-4/5 px-3.5 py-2.5 border flex items-center justify-between gap-2"
+          style={{
+            backgroundColor: surface2,
+            borderColor: border,
+            borderRadius: `${rCard}px`,
+            color: text,
+          }}
+        >
+          <div>
+            <div className="text-[10px] font-mono" style={{ color: accent2 }}>
+              {annualPlan ? 'BILLED YEARLY' : 'MONTHLY'}
+            </div>
+            <div className="text-lg font-black leading-none flex items-baseline gap-0.5 overflow-hidden h-6">
+              <span>$</span>
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={annualPlan ? '15' : '19'}
+                  initial={{ y: 16, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: -16, opacity: 0 }}
+                  transition={{ duration: 0.22 }}
+                >
+                  {annualPlan ? '15' : '19'}
+                </motion.span>
+              </AnimatePresence>
+              <span className="text-[10px] font-normal opacity-60">/mo</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setAnnualPlan((a) => !a)}
+            className="px-2.5 py-1 rounded-full text-[10px] font-bold cursor-pointer"
+            style={{ backgroundColor: accent, color: '#ffffff' }}
+          >
+            {annualPlan ? 'Switch Monthly' : 'Save 20%'}
+          </button>
+        </div>
+      );
+
+    case 'swipe-deck': {
+      const deckItems = ['Bento Motion', 'Spring Drag', 'View Wipe'];
+      const currentLabel = deckItems[deckIndex % deckItems.length];
+      return (
+        <div className="w-full h-24 flex flex-col items-center justify-center relative select-none">
+          <div className="relative w-44 h-16">
+            <div
+              className="absolute inset-0 translate-y-1.5 scale-95 border opacity-55"
+              style={{ backgroundColor: surface, borderColor: border, borderRadius: `${Math.min(rCard, 14)}px` }}
+            />
+            <motion.div
+              key={deckIndex}
+              drag="x"
+              dragConstraints={{ left: -40, right: 40 }}
+              dragElastic={0.45}
+              whileDrag={{ rotate: 6, scale: 1.03 }}
+              onDragEnd={(_, info) => {
+                if (Math.abs(info.offset.x) > 30) setDeckIndex((i) => i + 1);
+              }}
+              onClick={() => setDeckIndex((i) => i + 1)}
+              className="relative w-full h-full px-3.5 py-2 border flex items-center justify-between cursor-grab active:cursor-grabbing shadow-lg"
+              style={{
+                background: `linear-gradient(135deg, ${surface2}, ${surface})`,
+                borderColor: accent,
+                borderRadius: `${Math.min(rCard, 14)}px`,
+                color: text,
+              }}
+            >
+              <div>
+                <div className="text-[9px] font-mono" style={{ color: accent2 }}>DRAG OR CLICK</div>
+                <div className="text-xs font-extrabold">{currentLabel}</div>
+              </div>
+              <ArrowRight className="w-3.5 h-3.5" style={{ color: accent }} />
+            </motion.div>
+          </div>
+        </div>
+      );
+    }
+
+    case 'dock-magnify': {
+      const icons = [Sparkles, Layers, Zap, Compass, Terminal];
+      return (
+        <div
+          onMouseLeave={() => setDockHover(null)}
+          className="px-3 py-2 rounded-2xl border flex items-end gap-2"
+          style={{ backgroundColor: surface2, borderColor: border }}
+        >
+          {icons.map((Icon, i) => {
+            const dist = dockHover === null ? 99 : Math.abs(dockHover - i);
+            const scale = dist === 0 ? 1.45 : dist === 1 ? 1.2 : 1;
+            return (
+              <motion.button
+                key={i}
+                type="button"
+                onMouseEnter={() => setDockHover(i)}
+                animate={{ scale, y: dist === 0 ? -5 : 0 }}
+                transition={{ type: 'spring', stiffness: 360, damping: 20 }}
+                className="w-8 h-8 rounded-xl flex items-center justify-center cursor-pointer"
+                style={{
+                  backgroundColor: dist === 0 ? accent : surface,
+                  color: dist === 0 ? '#ffffff' : text,
+                }}
+              >
+                <Icon className="w-4 h-4" />
+              </motion.button>
+            );
+          })}
+        </div>
+      );
+    }
+
+    case 'animated-chart':
+      return (
+        <div key={replaySeed} className="w-4/5 h-20 flex items-end justify-between gap-2 px-3 pb-1 border-b" style={{ borderColor: border }}>
+          {[38, 65, 52, 88, 72, 96].map((pct, i) => (
+            <motion.div
+              key={i}
+              initial={{ height: 0, opacity: 0.4 }}
+              animate={{ height: `${pct}%`, opacity: 1 }}
+              transition={{ duration: 0.45, delay: i * 0.06, ease: [0.16, 1, 0.3, 1] }}
+              whileHover={{ scaleY: 1.08 }}
+              className="flex-1 rounded-t-md origin-bottom cursor-pointer"
+              style={{
+                background: i % 2 === 0 ? accent : accent2,
+              }}
+            />
+          ))}
+        </div>
+      );
+
+    case 'svg-blob-morph':
+      return (
+        <div className="relative flex items-center justify-center w-full h-24">
+          <div
+            className="dl-morph-blob w-20 h-20 flex items-center justify-center text-white text-[10px] font-mono font-bold shadow-xl"
+            style={{
+              background: `linear-gradient(135deg, ${accent}, ${accent2})`,
+            }}
+          >
+            MORPH SVG
+          </div>
         </div>
       );
 

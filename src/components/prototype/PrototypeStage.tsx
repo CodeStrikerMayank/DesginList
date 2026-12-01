@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useStore } from '@/state/store';
 import { ThemeScope } from '@/theme/ThemeScope';
 import { LandingTemplate } from './templates/LandingTemplate';
@@ -7,12 +7,22 @@ import { BlueprintRenderer } from '@/components/blueprints/BlueprintRenderer';
 import { BLUEPRINTS } from '@/data/blueprints';
 import { ExportPanel } from './ExportPanel';
 import { ViewportToggle } from '../mix/ViewportToggle';
+import { MotionRoleTuner } from '@/components/motion/MotionRoleTuner';
 import { CreatorSignature } from '../CreatorSignature';
-import { ArrowLeft, Download } from 'lucide-react';
+import { ArrowLeft, Download, Wand2 } from 'lucide-react';
 
 export const PrototypeStage: React.FC = () => {
-  const { theme, setStage, viewport, blueprintId, setBlueprint } = useStore();
+  const {
+    theme,
+    setStage,
+    viewport,
+    blueprintId,
+    setBlueprint,
+    motionProfile,
+    motionReplayKey,
+  } = useStore();
   const [isExportOpen, setIsExportOpen] = useState(false);
+  const [showMotionTuner, setShowMotionTuner] = useState(true);
 
   const viewportWidth = 
     viewport === 'mobile' 
@@ -87,8 +97,22 @@ export const PrototypeStage: React.FC = () => {
           </button>
         </div>
 
-        {/* Right: Viewport Toggle & Export Panel Button */}
-        <div className="hidden md:flex items-center gap-3">
+        {/* Right: Viewport Toggle, Motion Tuner Toggle & Export Panel Button */}
+        <div className="hidden md:flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setShowMotionTuner((v) => !v)}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer transition-all ${
+              showMotionTuner
+                ? 'bg-indigo-600/25 border-indigo-400/50 text-indigo-200'
+                : 'bg-white/5 border-white/10 text-white/75 hover:bg-white/10'
+            }`}
+            title="Choose which animations apply to cards, buttons, entrances, background & transitions"
+          >
+            <Wand2 className="w-3.5 h-3.5" />
+            <span>Motion Roles</span>
+          </button>
+
           <ViewportToggle />
 
           <button
@@ -100,6 +124,21 @@ export const PrototypeStage: React.FC = () => {
           </button>
         </div>
       </header>
+
+      {/* Collapsible Motion & Color Tuning Bar inside Prototype */}
+      <AnimatePresence initial={false}>
+        {showMotionTuner && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.25 }}
+            className="w-full max-w-7xl mx-auto px-3 sm:px-6 pt-4 overflow-hidden"
+          >
+            <MotionRoleTuner compact showQuickColors />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Main Full-Screen Layout with Shared-Element Transition */}
       <main className="w-full flex-1 flex justify-center items-start py-6 px-2 sm:px-6">
@@ -113,11 +152,39 @@ export const PrototypeStage: React.FC = () => {
           className="mx-auto rounded-[28px] overflow-hidden border border-white/15 shadow-2xl bg-black"
         >
           <ThemeScope theme={theme} className="w-full min-h-[85vh]">
-            {blueprintId ? (
-              <BlueprintRenderer blueprintId={blueprintId} />
-            ) : (
-              <LandingTemplate />
-            )}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`${blueprintId ?? 'landing'}-${motionReplayKey}`}
+                initial={
+                  motionProfile.transition === 'none'
+                    ? false
+                    : motionProfile.transition === 'circle-reveal'
+                    ? { clipPath: 'circle(0% at 50% 0%)', opacity: 0.6 }
+                    : motionProfile.transition === 'slide-fade'
+                    ? { opacity: 0, x: 24 }
+                    : { opacity: 0, scale: 0.985 }
+                }
+                animate={{ clipPath: 'circle(150% at 50% 0%)', opacity: 1, x: 0, scale: 1 }}
+                exit={
+                  motionProfile.transition === 'none'
+                    ? undefined
+                    : motionProfile.transition === 'slide-fade'
+                    ? { opacity: 0, x: -24 }
+                    : { opacity: 0 }
+                }
+                transition={
+                  motionProfile.transition === 'spring-morph'
+                    ? { type: 'spring', stiffness: 260, damping: 24 }
+                    : { duration: 0.36, ease: [0.16, 1, 0.3, 1] }
+                }
+              >
+                {blueprintId ? (
+                  <BlueprintRenderer blueprintId={blueprintId} />
+                ) : (
+                  <LandingTemplate />
+                )}
+              </motion.div>
+            </AnimatePresence>
           </ThemeScope>
         </motion.div>
       </main>

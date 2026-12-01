@@ -386,6 +386,252 @@
 @keyframes dlStripes { to { background-position: 40px 0; } }
 @keyframes dlOrb1 { to { transform: translate(34px, -22px) scale(1.25); } }
 @keyframes dlOrb2 { to { transform: translate(-28px, 20px) scale(1.18); } }
+@keyframes dlRippleWave { to { transform: scale(4.2); opacity: 0; } }
+@keyframes dlMorphBlob {
+  0%, 100% { border-radius: 60% 40% 35% 65% / 60% 35% 65% 40%; transform: scale(1) rotate(0deg); }
+  50% { border-radius: 35% 65% 65% 35% / 45% 60% 40% 55%; transform: scale(1.08) rotate(12deg); }
+}
+
+.dl-ripple-ring {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  margin-top: -12px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+  animation: dlRippleWave 550ms var(--ease-out-expo) forwards;
+}
+
+.dl-morph-blob {
+  animation: dlMorphBlob calc(5.5s / var(--dl-speed)) ease-in-out infinite;
+}
+
+.dl-cta-arrow-spin:hover .dl-cta-arrow { transform: translateX(6px); }
+.dl-cta-arrow-spin .dl-cta-arrow { transition: transform 250ms var(--ease-out-expo); }
+.dl-cta-arrow-spin:hover .dl-cta-icon { transform: rotate(360deg); }
+.dl-cta-arrow-spin .dl-cta-icon { transition: transform 420ms var(--ease-back); }
+
+.dl-liquid-btn { position: relative; overflow: hidden; z-index: 0; }
+.dl-liquid-wave {
+  position: absolute;
+  left: -25%;
+  width: 150%;
+  height: 150%;
+  top: 105%;
+  border-radius: 42%;
+  background: var(--dl-accent2, #22d3ee);
+  transition: top 550ms var(--ease-out-expo), transform 550ms var(--ease-out-expo);
+  z-index: -1;
+}
+.dl-liquid-btn:hover .dl-liquid-wave {
+  top: -22%;
+  transform: rotate(12deg);
+}
+
+.dl-image-reveal-card:hover .dl-image-reveal-thumb { transform: scale(1.1); }
+.dl-image-reveal-thumb { transition: transform 550ms var(--ease-out-expo); }
+.dl-image-reveal-card:hover .dl-image-reveal-caption { opacity: 1; transform: translateY(0); }
+.dl-image-reveal-caption {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 320ms var(--ease-out-expo), transform 320ms var(--ease-out-expo);
+}
+
+/* Hard-impact card hover polish in Motion Playground */
+.dl-playbook-card {
+  position: relative;
+  transition: transform 280ms var(--ease-out-expo), box-shadow 280ms ease, border-color 280ms ease;
+}
+.dl-playbook-card:hover {
+  transform: translateY(-6px) scale(1.012);
+  border-color: color-mix(in srgb, var(--dl-accent, #6366f1) 65%, rgba(255, 255, 255, 0.25));
+  box-shadow:
+    0 22px 44px -12px rgba(0, 0, 0, 0.65),
+    0 0 28px -6px color-mix(in srgb, var(--dl-accent, #6366f1) 45%, transparent);
+}
+
+/* ========================================================
+   Prototype & Mix Tuned Motion Role Hooks (.theme-scope)
+   ======================================================== */
+.theme-scope[data-motion="none"] .card,
+.theme-scope[data-motion="none"] .btn-primary,
+.theme-scope[data-motion="none"] .btn-secondary {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* 1. Card Hover Slots */
+.theme-scope:not([data-motion="none"])[data-motion-card="lift-glow"] .card {
+  transition: transform 240ms var(--ease-out-expo), box-shadow 240ms ease, border-color 240ms ease;
+}
+.theme-scope:not([data-motion="none"])[data-motion-card="lift-glow"] .card:hover {
+  transform: translateY(-6px);
+  border-color: color-mix(in srgb, var(--accent) 65%, var(--border));
+  box-shadow: 0 20px 40px -10px color-mix(in srgb, var(--accent) 38%, rgba(0, 0, 0, 0.45));
+}
+
+.theme-scope:not([data-motion="none"])[data-motion-card="spotlight"] .card {
+  position: relative;
+  transition: transform 240ms var(--ease-out-expo), border-color 240ms ease, box-shadow 240ms ease;
+}
+.theme-scope:not([data-motion="none"])[data-motion-card="spotlight"] .card:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+  background-image: radial-gradient(
+    280px circle at var(--scope-mx, 50%) var(--scope-my, 50%),
+    color-mix(in srgb, var(--accent) 18%, transparent),
+    transparent 70%
+  );
+  box-shadow: 0 18px 36px -12px color-mix(in srgb, var(--accent) 35%, rgba(0, 0, 0, 0.4));
+}
+
+.theme-scope:not([data-motion="none"])[data-motion-card="glare-tilt"] .card {
+  transition: transform 220ms var(--ease-out-expo), box-shadow 220ms ease;
+  transform-style: preserve-3d;
+}
+.theme-scope:not([data-motion="none"])[data-motion-card="glare-tilt"] .card:hover {
+  transform: perspective(750px) rotateX(var(--scope-rx, 3deg)) rotateY(var(--scope-ry, -3deg)) translateY(-5px) scale(1.015);
+  box-shadow: 0 24px 44px -12px rgba(0, 0, 0, 0.5);
+}
+
+.theme-scope:not([data-motion="none"])[data-motion-card="conic-glow"] .card {
+  transition: transform 260ms var(--ease-out-expo), box-shadow 260ms ease, border-color 260ms ease;
+}
+.theme-scope:not([data-motion="none"])[data-motion-card="conic-glow"] .card:hover {
+  transform: translateY(-4px) scale(1.01);
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 1px var(--accent),
+    0 0 24px -4px color-mix(in srgb, var(--accent2) 60%, transparent);
+}
+
+.theme-scope:not([data-motion="none"])[data-motion-card="border-trace"] .card {
+  transition: border-color 240ms ease, box-shadow 240ms ease, transform 240ms var(--ease-out-expo);
+}
+.theme-scope:not([data-motion="none"])[data-motion-card="border-trace"] .card:hover {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 70%, transparent);
+  transform: translateY(-2px);
+}
+
+.theme-scope:not([data-motion="none"])[data-motion-card="spring-pop"] .card {
+  transition: transform 520ms var(--ease-spring), box-shadow 300ms ease;
+}
+.theme-scope:not([data-motion="none"])[data-motion-card="spring-pop"] .card:hover {
+  transform: scale(1.03) translateY(-5px);
+  box-shadow: 0 20px 38px -10px color-mix(in srgb, var(--accent) 35%, rgba(0, 0, 0, 0.45));
+}
+
+/* 2. Button Click & Hover Slots */
+.theme-scope:not([data-motion="none"])[data-motion-btn="lift-glow"] .btn-primary:hover,
+.theme-scope:not([data-motion="none"])[data-motion-btn="lift-glow"] .btn-secondary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px -6px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.theme-scope:not([data-motion="none"])[data-motion-btn="lift-glow"] .btn-primary:active {
+  transform: translateY(0) scale(0.96);
+}
+
+.theme-scope:not([data-motion="none"])[data-motion-btn="shine-sweep"] .btn-primary {
+  position: relative;
+  overflow: hidden;
+}
+.theme-scope:not([data-motion="none"])[data-motion-btn="shine-sweep"] .btn-primary::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -85%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: skewX(-20deg);
+}
+.theme-scope:not([data-motion="none"])[data-motion-btn="shine-sweep"] .btn-primary:hover::after {
+  left: 145%;
+  transition: left 620ms var(--ease-out-expo);
+}
+
+.theme-scope:not([data-motion="none"])[data-motion-btn="fill-sweep"] .btn-secondary {
+  position: relative;
+  overflow: hidden;
+  z-index: 0;
+}
+.theme-scope:not([data-motion="none"])[data-motion-btn="fill-sweep"] .btn-secondary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  transform: translateX(-100%);
+  transition: transform 320ms var(--ease-out-expo);
+  z-index: -1;
+}
+.theme-scope:not([data-motion="none"])[data-motion-btn="fill-sweep"] .btn-secondary:hover::before {
+  transform: translateX(0);
+}
+
+.theme-scope:not([data-motion="none"])[data-motion-btn="press-3d"] .btn-primary {
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--accent) 55%, #000);
+  transition: transform 100ms ease, box-shadow 100ms ease;
+}
+.theme-scope:not([data-motion="none"])[data-motion-btn="press-3d"] .btn-primary:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 55%, #000);
+}
+
+.theme-scope:not([data-motion="none"])[data-motion-btn="ripple-pop"] .btn-primary,
+.theme-scope:not([data-motion="none"])[data-motion-btn="confetti-pop"] .btn-primary {
+  transition: transform 420ms var(--ease-spring), filter 160ms ease;
+}
+.theme-scope:not([data-motion="none"])[data-motion-btn="ripple-pop"] .btn-primary:hover,
+.theme-scope:not([data-motion="none"])[data-motion-btn="confetti-pop"] .btn-primary:hover {
+  transform: scale(1.05);
+}
+.theme-scope:not([data-motion="none"])[data-motion-btn="ripple-pop"] .btn-primary:active,
+.theme-scope:not([data-motion="none"])[data-motion-btn="confetti-pop"] .btn-primary:active {
+  transform: scale(0.94);
+}
+
+/* 3. Section Entrance Slots (triggered cleanly when Prototype/Replay key increments) */
+.theme-scope:not([data-motion="none"])[data-motion-entrance="fade-up"] .card {
+  animation: dlFadeUp 650ms var(--ease-out-expo) both;
+}
+.theme-scope:not([data-motion="none"])[data-motion-entrance="stagger"] .card {
+  animation: dlFadeUp 580ms var(--ease-out-expo) both;
+}
+.theme-scope:not([data-motion="none"])[data-motion-entrance="stagger"] .card:nth-child(2) { animation-delay: 80ms; }
+.theme-scope:not([data-motion="none"])[data-motion-entrance="stagger"] .card:nth-child(3) { animation-delay: 160ms; }
+.theme-scope:not([data-motion="none"])[data-motion-entrance="stagger"] .card:nth-child(4) { animation-delay: 240ms; }
+.theme-scope:not([data-motion="none"])[data-motion-entrance="blur-in"] .card {
+  animation: dlBlurIn 750ms var(--ease-out-expo) both;
+}
+.theme-scope:not([data-motion="none"])[data-motion-entrance="zoom-back"] .card {
+  animation: dlZoomIn 520ms var(--ease-back) both;
+}
+.theme-scope:not([data-motion="none"])[data-motion-entrance="clip-wipe"] .card {
+  animation: dlWipeRight 850ms var(--ease-in-out-smooth) both;
+}
+
+/* 4. Ambient Background Canvas Slot */
+.theme-scope:not([data-motion="none"])[data-motion-bg="aurora-glow"] {
+  background-image:
+    radial-gradient(600px circle at 15% 15%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 65%),
+    radial-gradient(540px circle at 85% 80%, color-mix(in srgb, var(--accent2) 14%, transparent), transparent 65%);
+}
+.theme-scope:not([data-motion="none"])[data-motion-bg="grid-floor"] {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--accent) 10%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--accent2) 10%, transparent) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+.theme-scope:not([data-motion="none"])[data-motion-bg="moving-stripes"] {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--accent) 6%, transparent) 0 12px,
+    transparent 12px 24px
+  );
+}
 
 /* Reduced Motion Toggle Simulation & System Respect */
 .dl-reduce-motion *,

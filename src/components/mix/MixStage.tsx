@@ -16,6 +16,7 @@ import { ViewportToggle } from './ViewportToggle';
 import { AdvancedDrawer } from './AdvancedDrawer';
 import { ExportPanel } from '@/components/prototype/ExportPanel';
 import { AddDesignModal } from '@/components/styles/AddDesignModal';
+import { MotionRoleTuner } from '@/components/motion/MotionRoleTuner';
 import { getResolvedTheme } from '@/theme/applyTheme';
 import { 
   Dices, 
@@ -283,6 +284,9 @@ export const MixStage: React.FC = () => {
             />
           ))}
         </SlotRail>
+
+        {/* Slot 5: Tuned Motion Effects (Assigned per UI element) */}
+        <MotionRoleTuner />
       </div>
 
       {/* Advanced Drawer */}

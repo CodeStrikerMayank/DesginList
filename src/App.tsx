@@ -204,7 +204,7 @@ export const App: React.FC = () => {
               className="text-white/50 hover:text-indigo-300 transition-colors cursor-pointer"
               title="Open interactive Website Animation & Transition Effects Playground"
             >
-              30+ Motion Effects
+              38+ Motion Effects
             </button>
             <button
               onClick={() => setReplayIntro(true)}

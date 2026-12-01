@@ -80,6 +80,11 @@ describe('Website store flows & full React render smoke check', () => {
     store.setMotion('expressive');
     expect(useStore.getState().theme.motion).toBe('expressive');
 
+    store.setMotionSlot('cardHover', 'glare-tilt');
+    store.setMotionSlot('buttonClick', 'confetti-pop');
+    expect(useStore.getState().motionProfile.cardHover).toBe('glare-tilt');
+    expect(useStore.getState().motionProfile.buttonClick).toBe('confetti-pop');
+
     store.addToBucket();
     expect(useStore.getState().bucket.length).toBeGreaterThanOrEqual(1);
 
@@ -94,6 +99,8 @@ describe('Website store flows & full React render smoke check', () => {
       expect(useStore.getState().blueprintId).toBe(bp.id);
       const html = renderToStaticMarkup(React.createElement(PrototypeStage));
       expect(html.length).toBeGreaterThan(100);
+      expect(html).toContain('Motion Role Assigner');
+      expect(html).toContain('data-motion-card=');
     }
   });
 
