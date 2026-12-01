@@ -10,6 +10,7 @@ import { MotionStage } from '@/components/motion/MotionStage';
 import { EmblemLoader } from '@/components/intro/EmblemLoader';
 import { useIntroSeen } from '@/components/intro/useIntroSeen';
 import { CreatorSignature } from '@/components/CreatorSignature';
+import { AiAccessModal } from '@/components/AiAccessModal';
 import {
   Sparkles,
   Layers,
@@ -20,7 +21,8 @@ import {
   Bookmark,
   Share2,
   Check,
-  RotateCcw
+  RotateCcw,
+  Bot
 } from 'lucide-react';
 
 export const App: React.FC = () => {
@@ -28,6 +30,7 @@ export const App: React.FC = () => {
   const { palette } = getResolvedTheme(theme);
   const [copiedShare, setCopiedShare] = useState(false);
   const [showBucketMenu, setShowBucketMenu] = useState(false);
+  const [showAiModal, setShowAiModal] = useState(false);
   const [introSeen, markIntroSeen] = useIntroSeen();
   const [replayIntro, setReplayIntro] = useState(false);
 
@@ -62,6 +65,12 @@ export const App: React.FC = () => {
         animate={{ opacity: 1 }}
         transition={{ duration: 0.6, ease: 'easeOut' }}
       >
+      <a
+        href="#main-stage"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-1.5 focus:rounded-lg focus:bg-indigo-600 focus:text-white focus:text-xs focus:font-bold"
+      >
+        Skip to studio
+      </a>
       {/* Ambient Grain Overlay */}
       <div className="bg-grain" aria-hidden="true" />
 
@@ -96,7 +105,7 @@ export const App: React.FC = () => {
           </div>
 
           {/* Center Stage Navigation Tabs */}
-          <nav className="flex items-center gap-0.5 sm:gap-1 p-0.5 sm:p-1 rounded-full bg-white/5 border border-white/10 text-xs">
+          <nav aria-label="Studio stages" className="flex items-center gap-0.5 sm:gap-1 p-0.5 sm:p-1 rounded-full bg-white/5 border border-white/10 text-xs">
             {[
               { id: 'pick', label: '1. Pick', icon: Layers },
               { id: 'mix', label: '2. Mix', icon: Sliders },
@@ -107,7 +116,9 @@ export const App: React.FC = () => {
               <button
                 key={id}
                 onClick={() => setStage(id as any)}
-                className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full font-medium transition-all ${stage === id
+                aria-current={stage === id ? 'page' : undefined}
+                aria-label={label}
+                className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full font-medium transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400 ${stage === id
                     ? 'bg-white text-black font-bold shadow-md'
                     : 'text-white/60 hover:text-white hover:bg-white/5'
                   }`}
@@ -118,13 +129,26 @@ export const App: React.FC = () => {
             ))}
           </nav>
 
-          {/* Right Header Actions: Saved Bucket & Share */}
+          {/* Right Header Actions: Connect AI, Saved Bucket & Share */}
           <div className="flex items-center gap-1.5 sm:gap-2 relative">
+            <button
+              type="button"
+              onClick={() => setShowAiModal(true)}
+              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 hover:text-white text-xs font-bold transition-all border border-indigo-400/35 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400"
+              title="Copy link & MCP instructions for ChatGPT, Claude, Cursor, or any AI agent"
+              aria-label="Connect AI agents or copy link for AI chat"
+            >
+              <Bot className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Connect AI</span>
+            </button>
+
             {/* Saved Bucket Dropdown */}
             <div className="relative">
               <button
                 onClick={() => setShowBucketMenu(!showBucketMenu)}
-                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-white/80 hover:text-white text-xs font-semibold transition-all border border-white/10"
+                aria-expanded={showBucketMenu}
+                aria-label="Saved combo bucket"
+                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-white/80 hover:text-white text-xs font-semibold transition-all border border-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400"
                 title="Saved combo bucket"
               >
                 <Bookmark className="w-3.5 h-3.5" />
@@ -181,7 +205,7 @@ export const App: React.FC = () => {
       )}
 
       {/* Main Content Body */}
-      <main className="flex-1 relative z-10 flex flex-col">
+      <main id="main-stage" className="flex-1 relative z-10 flex flex-col">
         <AnimatePresence mode="wait">
           {stage === 'pick' && <motion.div key="pick" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.3 }}><HeroCarousel /></motion.div>}
           {stage === 'mix' && <motion.div key="mix" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.3 }}><MixStage /></motion.div>}
@@ -218,6 +242,7 @@ export const App: React.FC = () => {
         </footer>
       )}
     </motion.div>
+    <AiAccessModal isOpen={showAiModal} onClose={() => setShowAiModal(false)} />
     </>
   );
 };

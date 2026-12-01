@@ -29,6 +29,14 @@ function escapeInlineCode(value) {
   return String(value ?? '').replace(/[`\r\n]/g, '');
 }
 
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
 function resolveDistPath(relPath) {
   if (typeof relPath !== 'string' || !relPath || path.isAbsolute(relPath) || relPath.includes('\0')) {
     throw new Error(`Invalid dist relative path: ${String(relPath)}`);
@@ -288,6 +296,91 @@ const fullLines = [
 ];
 writeOut('llms-full.txt', fullLines.join('\n'));
 
+// 5. /.well-known/mcp.json (standard machine-readable MCP & API discovery manifest)
+writeJson('.well-known/mcp.json', {
+  schema_version: '1.0',
+  name: 'DesignList (StyleLab UI Design & Motion Engine)',
+  description:
+    `Read-only UI design library with ${styles.length} styles, ${palettes.length} palettes, ${fonts.length} font pairs, ${geometry.length} geometry presets, ${blueprints.length} blueprints, ${motionEffects.length} interactive motion effects, and ${rubricIds.length} UI audit rubrics.`,
+  mcp: {
+    endpoint: '/mcp',
+    transport: 'streamable-http',
+    stateless: true,
+    authentication: 'none',
+    tools_count: 13,
+    tools: [
+      'open_in_studio',
+      'list_styles',
+      'get_style',
+      'search_styles',
+      'list_palettes',
+      'list_font_pairs',
+      'suggest_font_pairings',
+      'list_blueprints',
+      'compose_design_system',
+      'compose_bento',
+      'get_audit_rubric',
+      'list_motion_effects',
+      'get_motion_effect',
+    ],
+    resources: ['designlist://catalog', 'designlist://styles/{id}', 'designlist://motions'],
+  },
+  api: {
+    openapi: '/openapi.json',
+    llms: '/llms.txt',
+    llms_full: '/llms-full.txt',
+    catalog: '/api/v1/catalog.json',
+    motions: '/api/v1/motions.json',
+    palettes: '/api/v1/palettes.json',
+    fonts: '/api/v1/fonts.json',
+    geometry: '/api/v1/geometry.json',
+    blueprints: '/api/v1/blueprints.json',
+  },
+});
+
+// 6. Inject complete no-JS AI catalog summary into built dist/index.html <noscript>
+const distIndexPath = resolveDistPath('index.html');
+if (fs.existsSync(distIndexPath)) {
+  const distHtml = fs.readFileSync(distIndexPath, 'utf8');
+  const richNoscript = [
+    '<noscript>',
+    '      <main>',
+    '        <h1>DesignList / StyleLab — UI Design Studio &amp; AI Design Engine</h1>',
+    `        <p>Complete design library: ${styles.length} UI design styles, ${palettes.length} color palettes, ${fonts.length} typography pairs, ${blueprints.length} blueprints, ${motionEffects.length} auto-looping motion effects, and ${rubricIds.length} senior audit rubrics.</p>`,
+    '        <h2>AI Agent Endpoints (CORS enabled, read-only)</h2>',
+    '        <ul>',
+    '          <li>Full AI Markdown Spec (paste/fetch directly): <a href="/llms-full.txt">/llms-full.txt</a> (or request <code>/?format=llms</code> / <code>Accept: text/markdown</code>)</li>',
+    '          <li>Compact AI Index: <a href="/llms.txt">/llms.txt</a></li>',
+    '          <li>Remote MCP (POST Streamable HTTP, 13 tools): <code>/mcp</code> · Manifest: <a href="/.well-known/mcp.json">/.well-known/mcp.json</a></li>',
+    '          <li>OpenAPI 3.1 Spec: <a href="/openapi.json">/openapi.json</a></li>',
+    '          <li>Styles Catalog JSON: <a href="/api/v1/catalog.json">/api/v1/catalog.json</a></li>',
+    '          <li>Motion &amp; Transition Playbook JSON: <a href="/api/v1/motions.json">/api/v1/motions.json</a></li>',
+    '          <li>Palettes JSON: <a href="/api/v1/palettes.json">/api/v1/palettes.json</a></li>',
+    '          <li>Font Pairs JSON: <a href="/api/v1/fonts.json">/api/v1/fonts.json</a></li>',
+    '          <li>Blueprints JSON: <a href="/api/v1/blueprints.json">/api/v1/blueprints.json</a></li>',
+    '        </ul>',
+    `        <h2>${styles.length} Design Styles</h2>`,
+    '        <ul>',
+    ...styles.map(
+      (s) =>
+        `          <li><strong>${escapeHtml(s.numId)} ${escapeHtml(s.name)}</strong> (<code>${escapeHtml(s.id)}</code>) — ${escapeHtml(s.tagline)} [<a href="/api/v1/styles/${escapeHtml(s.id)}.json">JSON</a>]</li>`
+    ),
+    '        </ul>',
+    `        <h2>${motionEffects.length} Motion &amp; Transition Effects</h2>`,
+    '        <ul>',
+    ...motionEffects.map(
+      (m) =>
+        `          <li><code>${escapeHtml(m.id)}</code> — ${escapeHtml(m.name)} (${escapeHtml(m.category)}, ${escapeHtml(m.duration)})</li>`
+    ),
+    '        </ul>',
+    '      </main>',
+    '    </noscript>',
+  ].join('\n');
+
+  const updatedHtml = distHtml.replace(/<noscript>[\s\S]*?<\/noscript>/i, () => richNoscript);
+  fs.writeFileSync(distIndexPath, updatedHtml, { encoding: 'utf8' });
+}
+
 console.log(
-  `Generated web API & AI surfaces in dist/: ${styles.length} styles, ${rubricIds.length} rubrics, catalog, palettes, fonts, geometry, blueprints, openapi.json, llms.txt, llms-full.txt.`
+  `Generated web API & AI surfaces in dist/: ${styles.length} styles, ${rubricIds.length} rubrics, ${motionEffects.length} motions, catalog, palettes, fonts, geometry, blueprints, openapi.json, .well-known/mcp.json, llms.txt, llms-full.txt.`
 );

@@ -4,5 +4,6 @@ Allow: /api/v1/
 Allow: /llms.txt
 Allow: /llms-full.txt
 Allow: /openapi.json
+Allow: /.well-known/
 Disallow: /mcp
 Disallow: /mcp/

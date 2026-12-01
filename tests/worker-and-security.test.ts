@@ -10,10 +10,16 @@ function makeEnv(overrides: Record<string, string> = {}) {
     ASSETS: {
       fetch: async (req: Request) => {
         const u = new URL(req.url);
-        if (u.pathname === '/api/v1/catalog.json') {
-          return new Response('[]', {
+        if (u.pathname === '/api/v1/catalog.json' || u.pathname === '/api/v1/motions.json') {
+          return new Response('{}', {
             status: 200,
             headers: { 'Content-Type': 'application/json' },
+          });
+        }
+        if (u.pathname === '/llms-full.txt') {
+          return new Response('# DesignList — Complete AI Reference\n', {
+            status: 200,
+            headers: { 'Content-Type': 'text/plain' },
           });
         }
         return new Response('<html>SPA</html>', {
@@ -248,6 +254,40 @@ describe('Cloudflare Worker remote /mcp and /api hardening', () => {
 
     const traversal = await worker.fetch(new Request('https://designlist.example/api/v1/%2e%2e/secret.json'), env);
     expect(traversal.status).toBe(404);
+  });
+
+  it('serves AI Markdown reference on / when Accept prefers text/markdown or ?format=llms, and adds Link headers to HTML', async () => {
+    const env = makeEnv();
+    const browserRes = await worker.fetch(
+      new Request('https://designlist.example/', { headers: { Accept: 'text/html,application/xhtml+xml' } }),
+      env
+    );
+    expect(browserRes.status).toBe(200);
+    expect(browserRes.headers.get('Content-Type')).toContain('text/html');
+    expect(browserRes.headers.get('Link')).toContain('/llms-full.txt');
+    expect(browserRes.headers.get('Link')).toContain('/mcp');
+
+    const aiHeaderRes = await worker.fetch(
+      new Request('https://designlist.example/', { headers: { Accept: 'text/markdown, text/plain' } }),
+      env
+    );
+    expect(aiHeaderRes.status).toBe(200);
+    expect(aiHeaderRes.headers.get('Content-Type')).toContain('text/markdown');
+    expect(await aiHeaderRes.text()).toContain('Complete AI Reference');
+
+    const aiParamRes = await worker.fetch(
+      new Request('https://designlist.example/?format=llms'),
+      env
+    );
+    expect(aiParamRes.status).toBe(200);
+    expect(aiParamRes.headers.get('Access-Control-Allow-Origin')).toBe('*');
+
+    const motionsRes = await worker.fetch(
+      new Request('https://designlist.example/api/v1/motions.json'),
+      env
+    );
+    expect(motionsRes.status).toBe(200);
+    expect(motionsRes.headers.get('Cross-Origin-Resource-Policy')).toBe('cross-origin');
   });
 });
 

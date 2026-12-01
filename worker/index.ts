@@ -462,7 +462,43 @@ export default {
       });
     }
 
-    // 3. Static SPA & AI discovery files
+    // 3. Root entry: AI content negotiation + HTTP Link discovery headers for LLM fetchers
+    if ((rawPath === '/' || rawPath === '/index.html') && (request.method === 'GET' || request.method === 'HEAD')) {
+      const accept = (request.headers.get('Accept') ?? '').toLowerCase();
+      const formatParam = url.searchParams.get('format')?.toLowerCase();
+      const wantsMarkdownOrText =
+        formatParam === 'llms' ||
+        url.searchParams.get('ai') === '1' ||
+        ((accept.includes('text/markdown') || accept.includes('text/plain')) && !accept.includes('text/html'));
+
+      if (wantsMarkdownOrText) {
+        const llmsReq = new Request(new URL('/llms-full.txt', url.origin), { method: request.method });
+        const llmsRes = await env.ASSETS.fetch(llmsReq);
+        if (llmsRes.ok) {
+          return withHeaders(llmsRes, {
+            ...BASE_SECURITY_HEADERS,
+            'Content-Type': 'text/markdown; charset=utf-8',
+            'Access-Control-Allow-Origin': '*',
+            'Cross-Origin-Resource-Policy': 'cross-origin',
+            Vary: 'Accept',
+            'Cache-Control': 'public, max-age=300',
+          });
+        }
+      }
+
+      const spaRes = await env.ASSETS.fetch(request);
+      return withHeaders(spaRes, {
+        ...BASE_SECURITY_HEADERS,
+        'Content-Security-Policy':
+          "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; frame-src 'none'; child-src 'none'; worker-src 'none'; media-src 'none'; manifest-src 'none'; upgrade-insecure-requests;",
+        'Cross-Origin-Opener-Policy': 'same-origin',
+        'Cross-Origin-Resource-Policy': 'same-origin',
+        Vary: 'Accept',
+        Link: '</llms.txt>; rel="alternate"; type="text/plain", </llms-full.txt>; rel="alternate"; type="text/markdown", </openapi.json>; rel="service-desc"; type="application/json", </api/v1/catalog.json>; rel="collection", </api/v1/motions.json>; rel="collection", </mcp>; rel="mcp"',
+      });
+    }
+
+    // 4. Static SPA & AI discovery files
     return env.ASSETS.fetch(request);
   },
 };

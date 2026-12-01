@@ -11,6 +11,7 @@ import { MotionStage } from '../src/components/motion/MotionStage';
 import { MOTION_EFFECTS } from '../src/data/motionPlaybook';
 import { ExportPanel } from '../src/components/prototype/ExportPanel';
 import { AddDesignModal } from '../src/components/styles/AddDesignModal';
+import { AiAccessModal } from '../src/components/AiAccessModal';
 import { ThemeScope } from '../src/theme/ThemeScope';
 import { BLUEPRINTS } from '../src/data/blueprints';
 
@@ -115,6 +116,13 @@ describe('Website store flows & full React render smoke check', () => {
       React.createElement(AddDesignModal, { isOpen: true, onClose: () => {} })
     );
     expect(modalHtml).toContain('Add New Design');
+
+    const aiModalHtml = renderToStaticMarkup(
+      React.createElement(AiAccessModal, { isOpen: true, onClose: () => {} })
+    );
+    expect(aiModalHtml).toContain('Use With Any AI Chat or MCP Agent');
+    expect(aiModalHtml).toContain('/api/v1/motions.json');
+    expect(aiModalHtml).toContain('/llms-full.txt');
 
     const mem = new Map<string, string>();
     // @ts-expect-error minimal browser stub for localStorage round-trip
