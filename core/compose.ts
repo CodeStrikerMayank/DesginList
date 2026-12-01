@@ -4,6 +4,7 @@ import {
   BLOCK_C_REFERENCE_RECONSTRUCTION,
   BLOCK_D_INTERACTION_SPEC,
   BLOCK_E_VISUAL_COMPARISON_DELIVERY,
+  BLOCK_F_CREATIVE_EXECUTION_PROTOCOL,
 } from './promptBlocks.js';
 import { searchStyles, suggestFontPairings } from './search.js';
 import type {
@@ -441,6 +442,7 @@ export function assembleBlueprintPrompt(
     bp.unique.extras ? bp.unique.extras : null,
     bp.interactive ? BLOCK_D_INTERACTION_SPEC : null,
     BLOCK_B_IMPLEMENTATION_REVIEW,
+    BLOCK_F_CREATIVE_EXECUTION_PROTOCOL,
     opts.reference ? blockC : null,
     opts.reference ? BLOCK_E_VISUAL_COMPARISON_DELIVERY : null,
   ];

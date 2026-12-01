@@ -1,6 +1,22 @@
 # Changelog — DesignList (UI Design Studio & MCP Engine)
 
-All notable releases for [DesignList](https://github.com/CodeStrikerMayank/DesginList) ([Live Studio](https://desginlist.rexclave66.workers.dev/)), ordered from **latest (`v1.3.0`)** to **initial release (`v0.1.0`)**.
+All notable releases for [DesignList](https://github.com/CodeStrikerMayank/DesginList) ([Live Studio](https://desginlist.rexclave66.workers.dev/)), ordered from **latest (`v1.4.0`)** to **initial release (`v0.1.0`)**.
+
+---
+
+## [v1.4.0] — 2026-12-01 — Art-Directed Studio Triad (Templates 39–41) & Execution Protocol
+
+Added three flagship art-directed interactive Blueprints (**`sublevel-studio`**, **`airform-one`**, **`ruth-heasman-bookshop`**), matching palettes (**`sublevel-monochrome`**, **`airform-swiss-stone`**, **`ruth-sky-paper`**), upgraded the **5 TEN (`spatial-led-systems`)** interactive project dossier overlay, and embedded the **Creative Development Execution Protocol** into all Blueprint prompts.
+
+### New Templates (39th, 40th & 41st)
+- **39th — Sublevel Monochrome OS (`src/components/blueprints/SublevelStudioShowcase.tsx`, `src/data/sublevelConfig.ts`):**
+  - Paper White (`#F5F5F3`) & Ink Black (`#0A0A0A`) tactile computing studio with optional bypassable init sequence, live cursor coordinate header, utility command dock, interactive 3D wireframe canvas sculpture, asymmetric project workspace windows, diagnostic capabilities, principal directory, shader/typography lab, and validated terminal contact form.
+- **40th — Airform One Architectural (`src/components/blueprints/AirformOneShowcase.tsx`, `src/data/airformConfig.ts`):**
+  - Swiss industrial heat-pump experience featuring Residential/Multihome + EN/DE toggles, pointer-responsive procedural unit silhouette, 5-layer manual exploded engineering cutaway scrubber, sealed hydronic flow preview, dark charcoal (`#121315`) interactive thermostat dial demo, material finish swatches, and editable specification schedule.
+- **41st — Ruth Heasman Bookshop (`src/components/blueprints/RuthHeasmanShowcase.tsx`, `src/data/ruthHeasmanConfig.ts`):**
+  - Floating cerulean-sky (`#9BC9E8`) & Warm Paper (`#FAF6EE`) independent bookshop with pointer-tilted hardcover spines, interactive Natural Oak shelf lifting selected books into an editorial spread reader, Listening Room turntable player (zero autoplay, play/pause, scrubber, volume), Computer Room archive, and Warm Paper letter ending.
+- **Prompt Engine & 5 TEN Upgrade (`core/promptBlocks.ts`, `core/compose.ts`, `SpatialLedShowcase.tsx`):**
+  - Added `BLOCK_F_CREATIVE_EXECUTION_PROTOCOL` so exported & MCP blueprint prompts instruct distinct motion personalities (**Tactile**, **Precise**, **Literary**, **Spatial**) plus multi-pass quality verification; added an interactive project dossier modal to 5 TEN installations.
 
 ---
 

@@ -188,12 +188,12 @@ describe('stdio MCP server tools, resources, prompts, and security guards', () =
     expect(searched.results[0].id).toBe('cybercore');
 
     // palettes, fonts (no loader), font pairings, blueprints
-    expect(JSON.parse(byId.get(6)!.result.content[0].text).count).toBe(25);
+    expect(JSON.parse(byId.get(6)!.result.content[0].text).count).toBe(28);
     const fonts = JSON.parse(byId.get(7)!.result.content[0].text);
     expect(fonts.count).toBe(14);
     expect(fonts.fontPairs[0].loader).toBeUndefined();
     expect(JSON.parse(byId.get(8)!.result.content[0].text).primary[0].id).toBe('playfair-editorial');
-    expect(JSON.parse(byId.get(9)!.result.content[0].text).count).toBe(9);
+    expect(JSON.parse(byId.get(9)!.result.content[0].text).count).toBe(12);
 
     // compose_design_system
     const composed = JSON.parse(byId.get(10)!.result.content[0].text);

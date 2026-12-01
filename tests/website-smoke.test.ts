@@ -16,6 +16,9 @@ import { AiAccessModal } from '@/components/AiAccessModal';
 import { AdvancedDrawer } from '@/components/mix/AdvancedDrawer';
 import { BentoFeatures } from '@/components/blueprints/BentoFeatures';
 import { SpatialLedShowcase } from '@/components/blueprints/SpatialLedShowcase';
+import { SublevelStudioShowcase } from '@/components/blueprints/SublevelStudioShowcase';
+import { AirformOneShowcase } from '@/components/blueprints/AirformOneShowcase';
+import { RuthHeasmanShowcase } from '@/components/blueprints/RuthHeasmanShowcase';
 import { getAllRegisteredStyles } from '@/data/styleRegistry';
 import { ThemeScope } from '@/theme/ThemeScope';
 import { exportCssVariables, exportTailwindConfig, exportShareUrl } from '@/theme/exporters';
@@ -129,16 +132,30 @@ describe('Website store flows & full React render smoke check', () => {
     expect(drawerHtml).toContain('Modular Token Mixer');
     expect(drawerHtml).toContain('Custom Color Tokens');
 
-    // 38th template: 5 TEN Spatial LED Systems blueprint & palette
-    expect(getAllRegisteredStyles()).toHaveLength(38);
+    // 38th–41st flagship art-directed templates (5 TEN, Sublevel Studio, Airform One, Ruth Heasman)
+    expect(getAllRegisteredStyles()).toHaveLength(41);
     const ledFullHtml = renderToStaticMarkup(React.createElement(SpatialLedShowcase));
     expect(ledFullHtml).toContain('5 TEN');
+    expect(ledFullHtml).toContain('Open Installation Dossier');
     expect(ledFullHtml).toContain('Virginia Capitol (Interactive LED Table)');
     expect(ledFullHtml).toContain('The Strauch Hypercube');
     expect(ledFullHtml).toContain('AMANT (Brooklyn, NY)');
     expect(ledFullHtml).toContain('Building 77 — Brooklyn Navy Yard');
     const ledCompactHtml = renderToStaticMarkup(React.createElement(SpatialLedShowcase, { compact: true }));
     expect(ledCompactHtml).toContain('POINT-CLOUD TUNNEL');
+
+    const sublevelHtml = renderToStaticMarkup(React.createElement(SublevelStudioShowcase));
+    expect(sublevelHtml).toContain('SUBLEVEL');
+    expect(sublevelHtml).toContain('KRONO SOUND ARCHIVE');
+
+    const airformHtml = renderToStaticMarkup(React.createElement(AirformOneShowcase));
+    expect(airformHtml).toContain('AIRFORM ONE');
+    expect(airformHtml).toContain('21.5°C');
+
+    const ruthHtml = renderToStaticMarkup(React.createElement(RuthHeasmanShowcase));
+    expect(ruthHtml).toContain('Ruth Heasman');
+    expect(ruthHtml).toContain('PAPER MERIDIAN');
+    expect(ruthHtml).toContain('Turntable &amp; Configurable Tracks');
 
     store.resetThemeOverrides();
     expect(useStore.getState().theme.paletteOverrides).toBeUndefined();

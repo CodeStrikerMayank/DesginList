@@ -348,5 +348,47 @@
     "surface": "#0F1116",
     "surface2": "#171B24",
     "text": "#F2F4F7"
+  },
+  {
+    "accent": "#0A0A0A",
+    "accent2": "#282828",
+    "bg": "#F5F5F3",
+    "border": "#C6C6C2",
+    "danger": "#404040",
+    "id": "sublevel-monochrome",
+    "muted": "#555555",
+    "name": "Sublevel Monochrome",
+    "success": "#171717",
+    "surface": "#FFFFFF",
+    "surface2": "#EBEBE7",
+    "text": "#0A0A0A"
+  },
+  {
+    "accent": "#121315",
+    "accent2": "#4B5563",
+    "bg": "#FFFFFF",
+    "border": "#D8DADD",
+    "danger": "#DC2626",
+    "id": "airform-swiss-stone",
+    "muted": "#5F6368",
+    "name": "Airform Swiss Stone",
+    "success": "#16A34A",
+    "surface": "#F4F5F7",
+    "surface2": "#E7E7E4",
+    "text": "#18191B"
+  },
+  {
+    "accent": "#9BC9E8",
+    "accent2": "#B88A5D",
+    "bg": "#FAF6EE",
+    "border": "#D7CDBB",
+    "danger": "#B4433B",
+    "id": "ruth-sky-paper",
+    "muted": "#506A85",
+    "name": "Bookshop Sky & Oak",
+    "success": "#2E7D5B",
+    "surface": "#F3EBDD",
+    "surface2": "#DCECF6",
+    "text": "#162238"
   }
 ]

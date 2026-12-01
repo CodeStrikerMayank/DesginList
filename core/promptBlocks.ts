@@ -14,3 +14,9 @@ export const BLOCK_D_INTERACTION_SPEC = `The reference is a static concept: the 
 export const BLOCK_E_VISUAL_COMPARISON_DELIVERY = `1. Compare the result with the reference at matching proportions. Review region placement, relative sizes, line breaks, spacing, typography hierarchy, contrast, active states and content density before polishing decorative details.
 2. Then test the narrow layout without squeezing desktop text into tiny labels.
 3. Keep logos, photos and icons as separate assets and all meaningful labels editable. List any unavailable fonts or assets and any intentional departures. Return the working files plus a concise account of implemented behavior and remaining integrations. Do not promise a pixel-identical result from the prompt alone.`;
+
+export const BLOCK_F_CREATIVE_EXECUTION_PROTOCOL = `CREATIVE DEVELOPMENT EXECUTION PROTOCOL — DO NOT STOP AT THE FIRST DRAFT:
+1. Inspect existing architecture, routing, dependencies, fonts, and design tokens first.
+2. Establish one coherent visual system (colors, typography, borders, rhythm, motion curves, responsive states) matching this studio identity rather than cloning a generic SaaS layout.
+3. Build real working interactive components — zero fake buttons, decorative non-functional controls, or placeholder walls. Give each project its own motion personality (tactile, precise, literary, or spatial) rather than copying identical animations.
+4. Perform 3 genuine refinement passes (Structure -> Art Direction -> Interaction & Motion), verify narrow/mobile/tablet layouts, keyboard navigation, and reduced-motion static fallbacks before finishing.`;

@@ -377,6 +377,51 @@ export const PALETTES: Palette[] = [
     danger: '#FF3B30',
     border: '#1E232E',
   },
+  // 26. Sublevel Paper & Ink (Tactile Monochrome Operating System)
+  {
+    id: 'sublevel-monochrome',
+    name: 'Sublevel Monochrome',
+    bg: '#F5F5F3',
+    surface: '#FFFFFF',
+    surface2: '#EBEBE7',
+    text: '#0A0A0A',
+    muted: '#555555',
+    accent: '#0A0A0A',
+    accent2: '#282828',
+    success: '#171717',
+    danger: '#404040',
+    border: '#C6C6C2',
+  },
+  // 27. Airform Swiss Stone (Architectural White, Graphite & Charcoal)
+  {
+    id: 'airform-swiss-stone',
+    name: 'Airform Swiss Stone',
+    bg: '#FFFFFF',
+    surface: '#F4F5F7',
+    surface2: '#E7E7E4',
+    text: '#18191B',
+    muted: '#5F6368',
+    accent: '#121315',
+    accent2: '#4B5563',
+    success: '#16A34A',
+    danger: '#DC2626',
+    border: '#D8DADD',
+  },
+  // 28. Bookshop Sky & Oak (Warm Cream, Cerulean Sky & Deep Navy)
+  {
+    id: 'ruth-sky-paper',
+    name: 'Bookshop Sky & Oak',
+    bg: '#FAF6EE',
+    surface: '#F3EBDD',
+    surface2: '#DCECF6',
+    text: '#162238',
+    muted: '#506A85',
+    accent: '#9BC9E8',
+    accent2: '#B88A5D',
+    success: '#2E7D5B',
+    danger: '#B4433B',
+    border: '#D7CDBB',
+  },
 ];
 
 // Validate all palettes meet WCAG AA (contrast >= 4.5 between bg and text)

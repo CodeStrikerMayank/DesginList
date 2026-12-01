@@ -8,6 +8,9 @@ import { BentoFeatures } from './BentoFeatures';
 import { RestaurantHome } from './RestaurantHome';
 import { LawFirmHome } from './LawFirmHome';
 import { SpatialLedShowcase } from './SpatialLedShowcase';
+import { SublevelStudioShowcase } from './SublevelStudioShowcase';
+import { AirformOneShowcase } from './AirformOneShowcase';
+import { RuthHeasmanShowcase } from './RuthHeasmanShowcase';
 import { Specimen } from '@/components/Specimen';
 
 interface BlueprintRendererProps {
@@ -38,6 +41,12 @@ export const BlueprintRenderer: React.FC<BlueprintRendererProps> = ({
       return <LawFirmHome compact={compact} />;
     case 'spatial-led-systems':
       return <SpatialLedShowcase compact={compact} />;
+    case 'sublevel-studio':
+      return <SublevelStudioShowcase compact={compact} />;
+    case 'airform-one':
+      return <AirformOneShowcase compact={compact} />;
+    case 'ruth-heasman-bookshop':
+      return <RuthHeasmanShowcase compact={compact} />;
     default:
       return <Specimen compact={compact} />;
   }

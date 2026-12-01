@@ -8,7 +8,9 @@ import {
   EyeOff,
   Film,
   Layers,
+  Maximize2,
   Send,
+  X,
 } from 'lucide-react';
 
 interface SpatialLedShowcaseProps {
@@ -170,6 +172,7 @@ export const SpatialLedShowcase: React.FC<SpatialLedShowcaseProps> = ({ compact 
   const [selectedProjectId, setSelectedProjectId] = useState(
     SPATIAL_LED_CONFIG.installations[0].id
   );
+  const [dossierOpen, setDossierOpen] = useState(false);
   const [reducedMotionOverride, setReducedMotionOverride] = useState(false);
   const [systemReducedMotion, setSystemReducedMotion] = useState(false);
   const [inquiry, setInquiry] = useState({
@@ -723,7 +726,10 @@ export const SpatialLedShowcase: React.FC<SpatialLedShowcaseProps> = ({ compact 
                   type="button"
                   onMouseEnter={() => setSelectedProjectId(proj.id)}
                   onFocus={() => setSelectedProjectId(proj.id)}
-                  onClick={() => setSelectedProjectId(proj.id)}
+                  onClick={() => {
+                    setSelectedProjectId(proj.id);
+                    setDossierOpen(true);
+                  }}
                   className={`w-full text-left py-4 px-3 flex items-center justify-between gap-4 transition-colors cursor-pointer ${
                     selected ? 'bg-[var(--surface)]' : 'hover:bg-[var(--surface)]/50'
                   }`}
@@ -794,6 +800,15 @@ export const SpatialLedShowcase: React.FC<SpatialLedShowcaseProps> = ({ compact 
                 <div className="text-[var(--text)] font-bold pt-0.5">{activeInstallation.luminance}</div>
               </div>
             </div>
+
+            <button
+              type="button"
+              onClick={() => setDossierOpen(true)}
+              className="w-full py-2 border border-[var(--accent)]/60 text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[#08090B] font-mono text-[10px] font-bold uppercase tracking-[0.18em] transition-colors flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Maximize2 className="w-3 h-3" />
+              <span>Open Installation Dossier</span>
+            </button>
           </div>
         </div>
       </section>
@@ -809,7 +824,10 @@ export const SpatialLedShowcase: React.FC<SpatialLedShowcaseProps> = ({ compact 
           {SPATIAL_LED_CONFIG.capabilities.map((cap, idx) => {
             const Icon = idx === 0 ? Layers : idx === 1 ? Cpu : Compass;
             return (
-              <div key={cap.id} className="card p-6 border border-[var(--border)] bg-[var(--surface)] space-y-4">
+              <div
+                key={cap.id}
+                className="card p-6 border border-[var(--border)] bg-[var(--surface)] space-y-4"
+              >
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[var(--accent)]">
                     {cap.code}
@@ -974,6 +992,81 @@ export const SpatialLedShowcase: React.FC<SpatialLedShowcaseProps> = ({ compact 
           </form>
         )}
       </section>
+
+      {/* Immersive Spatial Project Dossier Overlay */}
+      {dossierOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Installation Dossier: ${activeInstallation.title}`}
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4"
+          onClick={() => setDossierOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl bg-[var(--bg)] border border-[var(--accent)]/50 text-[var(--text)] overflow-hidden"
+          >
+            <div className="px-5 py-3 bg-[var(--surface)] border-b border-[var(--border)] flex items-center justify-between font-mono text-xs">
+              <span style={{ color: activeInstallation.accentColor }}>
+                DOSSIER // {activeInstallation.index} — {activeInstallation.title}
+              </span>
+              <button
+                type="button"
+                onClick={() => setDossierOpen(false)}
+                aria-label="Close installation dossier"
+                className="p-1 text-[var(--muted)] hover:text-[var(--text)] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="border-b border-[var(--border)] bg-black">
+              <InstallationVisual project={activeInstallation} />
+            </div>
+            <div className="p-6 space-y-4 text-xs">
+              <p className="text-sm text-[var(--text)] leading-relaxed">{activeInstallation.summary}</p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-[10px]">
+                <div className="p-2.5 border border-[var(--border)] bg-[var(--surface)]">
+                  <div className="text-[var(--muted)]">LOCATION</div>
+                  <div className="font-bold pt-0.5">{activeInstallation.location}</div>
+                </div>
+                <div className="p-2.5 border border-[var(--border)] bg-[var(--surface)]">
+                  <div className="text-[var(--muted)]">PIXEL PITCH</div>
+                  <div className="font-bold pt-0.5">{activeInstallation.pixelPitch}</div>
+                </div>
+                <div className="p-2.5 border border-[var(--border)] bg-[var(--surface)]">
+                  <div className="text-[var(--muted)]">SCALE</div>
+                  <div className="font-bold pt-0.5">{activeInstallation.surfaceArea}</div>
+                </div>
+                <div className="p-2.5 border border-[var(--border)] bg-[var(--surface)]">
+                  <div className="text-[var(--muted)]">LUMINANCE</div>
+                  <div className="font-bold pt-0.5">{activeInstallation.luminance}</div>
+                </div>
+              </div>
+              <p className="font-mono text-[11px] text-[var(--muted)] border-t border-[var(--border)] pt-3">
+                ENGINEERING APPROACH: {activeInstallation.spatialNotes}
+              </p>
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const idx = SPATIAL_LED_CONFIG.installations.findIndex(
+                      (i) => i.id === activeInstallation.id
+                    );
+                    const next =
+                      SPATIAL_LED_CONFIG.installations[
+                        (idx + 1) % SPATIAL_LED_CONFIG.installations.length
+                      ];
+                    setSelectedProjectId(next.id);
+                  }}
+                  className="px-4 py-2 border border-[var(--accent)] text-[var(--accent)] font-mono text-[11px] uppercase tracking-wider hover:bg-[var(--accent)] hover:text-[#08090B] transition-colors cursor-pointer"
+                >
+                  Next Installation &rarr;
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

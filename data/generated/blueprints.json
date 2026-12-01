@@ -489,10 +489,169 @@
       "acceptance": [
         "Centralize project data, process stages, and WebGL bounds cleanly in one editable config file (spatialLedConfig.ts).",
         "Cap WebGL pixelRatio at <= 2, cut particle density on mobile viewports, support keyboard navigation (1-5 / Arrow keys), and provide a static atmospheric fallback for prefers-reduced-motion.",
-        "Treat colors, fonts, WebGL depth speed, and section blocks as modular baselines customizable to any brand."
+        "Use Spatial motion personality (deliberate camera path, restrained cyan optics, project inspection dossiers) rather than generic decorative animation."
       ],
       "layout": "Continuous vertical camera depth journey with 1px structural dividers, desktop side-by-side schematics, and responsive mobile stacking with reduced WebGL particle density.",
       "required": "Build a continuous 3D dark-canvas camera journey inspired by architectural LED integration studios:\n1. Luminous Point-Cloud Tunnel Hero: translucent dark header with compact mark, floating section indicator, and WebGL/perspective glowing arc & bokeh particle tunnel tracking scroll progress.\n2. Three-Stage Process Narrative: 01 Consulting, 02 Design Engineering, 03 Execution & Installation with CAD schematic overlays and light transitions.\n3. Featured LED Installations: Virginia Capitol (Interactive LED Table), New Year's Eve Ball (Times Square), The Strauch Hypercube, and AMANT (Brooklyn, NY) with interactive hover/click spec inspection.\n4. Capabilities & BNY Workspace Film panel: Custom LED Hardware, Real-Time Media Servers, Structural Integration + optical darkroom film calibration card.\n5. Narrative Contact Ending: minimal 4-field project-inquiry form (Name, Organization, Email, Project Brief) framed by ambient particle falloff with no bloated corporate footer."
+    }
+  },
+  {
+    "blocks": [
+      "A",
+      "B",
+      "D"
+    ],
+    "defaultDirection": "paper white (#F5F5F3), ink black (#0A0A0A), soft graphite (#282828), fine 1px structural borders, neo-grotesque display paired with JetBrains Mono system metadata; zero arbitrary neon gradients.",
+    "defaults": {
+      "fontId": "inter-modern",
+      "geometry": {
+        "blur": 0,
+        "borderWidth": 1,
+        "gap": 16,
+        "radius": 0,
+        "shadow": "none"
+      },
+      "motion": "expressive",
+      "palette": {
+        "accent": "#0A0A0A",
+        "accent2": "#282828",
+        "bg": "#F5F5F3",
+        "border": "#C6C6C2",
+        "danger": "#404040",
+        "muted": "#555555",
+        "success": "#171717",
+        "surface": "#FFFFFF",
+        "surface2": "#EBEBE7",
+        "text": "#0A0A0A"
+      }
+    },
+    "deliverable": "a modular monochrome creative studio website",
+    "group": "Industry Homepages",
+    "id": "sublevel-studio",
+    "interactive": true,
+    "name": "Sublevel Monochrome OS",
+    "placeholders": [
+      "PROJECT",
+      "AUDIENCE",
+      "APPROVED_CONTENT",
+      "BRAND_RULES"
+    ],
+    "renderer": "SublevelStudioShowcase",
+    "tagline": "Tactile computing & brutalist digital studio architecture.",
+    "unique": {
+      "acceptance": [
+        "Centralize navigation, projects, capabilities, team, and lab experiments in siteConfig (sublevelConfig.ts).",
+        "Use Tactile motion personality (snappy window focus, mechanical dock feedback, pointer-responsive 3D canvas wireframe) with complete prefers-reduced-motion static parity.",
+        "Allow bypassing initialization immediately and provide full keyboard + accessible modal controls on every project window."
+      ],
+      "layout": "Asymmetric Swiss grid with 0px hard window corners, subtle texture grain, tactile dock compression, and responsive vertical mobile stacking with zero hover-only traps.",
+      "required": "Build a tactile monochrome creative studio operating environment inspired by experimental digital design studios:\n1. Optional bypassable system initialization banner + sticky top status bar (cursor coordinates, quick dock, reduced-motion toggle).\n2. Hero desktop composition pairing neo-grotesque headlines, interactive utility dock ([1] Work..[5] Contact), and a pointer-responsive 3D monochrome wireframe artifact.\n3. Asymmetric modular project grid whose cards launch full OS workspace window overlays (overview, creative direction, execution, stack, next module navigation).\n4. Expandable Diagnostic Capabilities terminal list, curated Studio Team directory, interactive Lab shader/typography experiments, and validated command-line Contact interface."
+    }
+  },
+  {
+    "blocks": [
+      "A",
+      "B",
+      "D"
+    ],
+    "defaultDirection": "pure white (#FFFFFF), architectural gray (#F4F5F7), warm gray (#E7E7E4), deep charcoal (#121315) thermostat contrast block, brushed aluminum materiality and geometric typography.",
+    "defaults": {
+      "fontId": "inter-modern",
+      "geometry": {
+        "blur": 4,
+        "borderWidth": 1,
+        "gap": 20,
+        "radius": 2,
+        "shadow": "soft"
+      },
+      "motion": "subtle",
+      "palette": {
+        "accent": "#121315",
+        "accent2": "#4B5563",
+        "bg": "#FFFFFF",
+        "border": "#D8DADD",
+        "danger": "#DC2626",
+        "muted": "#5F6368",
+        "success": "#16A34A",
+        "surface": "#F4F5F7",
+        "surface2": "#E7E7E4",
+        "text": "#18191B"
+      }
+    },
+    "deliverable": "an architectural product showcase & interactive cutaway site",
+    "group": "Marketing",
+    "id": "airform-one",
+    "interactive": true,
+    "name": "Airform One Architectural",
+    "placeholders": [
+      "PROJECT",
+      "AUDIENCE",
+      "APPROVED_CONTENT",
+      "BRAND_RULES"
+    ],
+    "renderer": "AirformOneShowcase",
+    "tagline": "Swiss industrial climate engineering shaped for architecture.",
+    "unique": {
+      "acceptance": [
+        "Centralize cutaway layers, materials, modes, and specifications in airformConfig.ts; mark unverified engineering data with editable placeholders and illustrative disclosures.",
+        "Use Precise motion personality (measured easing curves, zero bouncy animations or decorative spins, full reverse-scroll & static reduced-motion support).",
+        "Ensure the dark thermostat controller functions interactively as a clearly labeled UI demonstration."
+      ],
+      "layout": "Spacious architectural pacing on desktop/tablet, manual cutaway scrubber accessible without scroll-speed precision, and clean vertical mobile stacking.",
+      "required": "Build a Swiss architectural heat-pump launch experience focused on industrial materiality and precision engineering:\n1. Sticky architectural header with Residential / Multihome capacity switch, EN/DE language toggle, and fluid/static mode toggle.\n2. Full-width architectural hero integrating oversized product identity beside an illustrative procedural monobloc geometry responding smoothly to pointer framing.\n3. 5-layer Interactive Exploded Cutaway (Outer Shell -> Acoustic Liner -> Axial Impeller -> Micro-Channel Exchanger -> Hydronic Manifold) with manual scrubber + sealed water flow visualization.\n4. High-contrast Deep Charcoal (#121315) Smart Thermostat controller UI with live working +/- target temperature dial and mode switching, followed by surface finish swatches, editable bracketed specification slots, and reservation form."
+    }
+  },
+  {
+    "blocks": [
+      "A",
+      "B",
+      "D"
+    ],
+    "defaultDirection": "cerulean sky (#9BC9E8 -> #DCECF6) dissolving into warm cream paper (#FAF6EE), natural oak ledge (#B88A5D), deep navy ink (#162238), and literary serif display headings.",
+    "defaults": {
+      "fontId": "playfair-editorial",
+      "geometry": {
+        "blur": 0,
+        "borderWidth": 1,
+        "gap": 18,
+        "radius": 6,
+        "shadow": "soft"
+      },
+      "motion": "expressive",
+      "palette": {
+        "accent": "#9BC9E8",
+        "accent2": "#B88A5D",
+        "bg": "#FAF6EE",
+        "border": "#D7CDBB",
+        "danger": "#B4433B",
+        "muted": "#506A85",
+        "success": "#2E7D5B",
+        "surface": "#F3EBDD",
+        "surface2": "#DCECF6",
+        "text": "#162238"
+      }
+    },
+    "deliverable": "an editorial bookshop & listening portfolio experience",
+    "group": "Presentation & Story",
+    "id": "ruth-heasman-bookshop",
+    "interactive": true,
+    "name": "Ruth Heasman Bookshop",
+    "placeholders": [
+      "PROJECT",
+      "AUDIENCE",
+      "APPROVED_CONTENT",
+      "BRAND_RULES"
+    ],
+    "renderer": "RuthHeasmanShowcase",
+    "tagline": "A floating independent bookshop above sky and oak.",
+    "unique": {
+      "acceptance": [
+        "Centralize books, sample excerpts, tracks, and archival notes in ruthHeasmanConfig.ts without reproducing copyrighted books in full.",
+        "Use Literary motion personality (gentle floating perspective, tactile page-turning shelf inspection, no aggressive parallax or autoplay audio).",
+        "Ensure audio controls work accessibly via keyboard and never start playback automatically."
+      ],
+      "layout": "Warm literary negative space across editorial spreads, horizontally scrollable mobile shelf spines, and peaceful static 2D layout when prefers-reduced-motion is active.",
+      "required": "Build a warm, literary independent bookshop & creative archive structured across atmospheric physical rooms:\n1. Opening Sky Scene: soft cerulean sky with perspective floating hardcover books reacting gently to pointer motion and serif room navigation.\n2. The Oak Shelf: tactile row of hardcover spines varying in height, thickness, and cloth tint; picking any spine elevates it into an editorial two-column book spread (synopsis, excerpt, pull quote, next/previous navigation).\n3. Author Biographical Spread, Listening Room turntable player (play/pause, progress scrubber, track switching, volume, zero autoplay), and Computer Room vintage hypertext archive.\n4. Keep in Touch Letter Ending: intimate warm paper correspondence form with validation and local preview state."
     }
   }
 ]
