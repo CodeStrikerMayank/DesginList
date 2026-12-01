@@ -1,6 +1,8 @@
 export type {
   Palette,
+  PaletteOverrides,
   FontPairMeta,
+  FontOverrides,
   FontPair,
   ShadowStyle,
   MotionLevel,

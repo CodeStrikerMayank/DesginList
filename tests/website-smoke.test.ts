@@ -16,7 +16,8 @@ import { AiAccessModal } from '@/components/AiAccessModal';
 import { AdvancedDrawer } from '@/components/mix/AdvancedDrawer';
 import { BentoFeatures } from '@/components/blueprints/BentoFeatures';
 import { ThemeScope } from '@/theme/ThemeScope';
-import { exportCssVariables, exportTailwindConfig } from '@/theme/exporters';
+import { exportCssVariables, exportTailwindConfig, exportShareUrl } from '@/theme/exporters';
+import { parseThemeFromUrl, parseModularBentoFromUrl } from '@/state/urlSync';
 import { generateAiPrompt } from '@/theme/promptGen';
 import { BLUEPRINTS } from '@/data/blueprints';
 import { PALETTES } from '@/data/palettes';
@@ -230,9 +231,49 @@ describe('Website store flows & full React render smoke check', () => {
         'not-an-object',
       ])
     );
-    const { loadBucketFromStorage } = await import('../src/state/store');
+    const { loadBucketFromStorage } = await import('@/state/store');
     const bucket = loadBucketFromStorage();
     expect(bucket).toHaveLength(1);
     expect(bucket[0].styleId).toBe('minimalism');
+
+    // Share URL modular override round-trip & input validation
+    const modularUrl = exportShareUrl(
+      {
+        styleId: 'bento-grid',
+        paletteId: 'bento-midnight',
+        fontId: 'plus-jakarta',
+        geometry: { radius: 20, gap: 24, borderWidth: 2, shadow: 'glow', blur: 16 },
+        motion: 'expressive',
+        locks: { style: false, palette: false, font: false, geometry: false },
+        paletteOverrides: { accent: '#10b981', bg: '#050608' },
+        fontOverrides: { headingWeight: 800, tracking: '-0.04em' },
+      },
+      'bento-features',
+      { columns: 3, density: 'balanced', upgrades: ['cmd-k', 'live-stream'] }
+    );
+    expect(modularUrl).toContain('po=bg%3A050608%2Caccent%3A10b981');
+    expect(modularUrl).toContain('bc=3');
+    expect(modularUrl).toContain('bu=cmd-k%2Clive-stream');
+
+    globalThis.window.location.search = new URL(modularUrl).search;
+    const restoredTheme = parseThemeFromUrl(useStore.getState().theme);
+    const restoredBento = parseModularBentoFromUrl();
+    expect(restoredTheme.paletteOverrides?.accent).toBe('#10b981');
+    expect(restoredTheme.paletteOverrides?.bg).toBe('#050608');
+    expect(restoredTheme.fontOverrides?.headingWeight).toBe(800);
+    expect(restoredTheme.fontOverrides?.tracking).toBe('-0.04em');
+    expect(restoredTheme.geometry.shadow).toBe('glow');
+    expect(restoredTheme.geometry.blur).toBe(16);
+    expect(restoredBento.columns).toBe(3);
+    expect(restoredBento.upgrades).toEqual(['cmd-k', 'live-stream']);
+
+    // Malicious/invalid URL overrides should be ignored safely
+    globalThis.window.location.search = '?po=accent:nothex,__proto__:ff0000&tr=10px;alert(1)&bc=99&bu=../bad';
+    const safeTheme = parseThemeFromUrl(useStore.getState().theme);
+    const safeBento = parseModularBentoFromUrl();
+    expect(safeTheme.paletteOverrides).toBeUndefined();
+    expect(safeTheme.fontOverrides).toBeUndefined();
+    expect(safeBento.columns).toBe(4);
+    expect(safeBento.upgrades).toEqual([]);
   });
 });

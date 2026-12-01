@@ -14,7 +14,12 @@ import { PALETTES } from '@/data/palettes';
 import { FONT_PAIRS } from '@/data/fonts';
 import { GEOMETRY_PRESETS } from '@/data/geometry';
 import { contrast } from '@/theme/contrast';
-import { syncThemeToUrl, parseThemeFromUrl, parseBlueprintFromUrl } from './urlSync';
+import {
+  syncThemeToUrl,
+  parseThemeFromUrl,
+  parseBlueprintFromUrl,
+  parseModularBentoFromUrl,
+} from './urlSync';
 import { getBlueprintById } from '@/data/blueprints';
 import {
   DEFAULT_MOTION_PROFILE,
@@ -153,29 +158,27 @@ export const useStore = create<StyleLabState>((set, get) => ({
   blueprintId: parseBlueprintFromUrl(),
   motionProfile: getRecommendedMotionForStyle(INITIAL_THEME.styleId) ?? DEFAULT_MOTION_PROFILE,
   motionReplayKey: 1,
-  modularBento: {
-    columns: 4,
-    density: 'balanced',
-    upgrades: [],
-  },
+  modularBento: parseModularBentoFromUrl(),
 
   setModularBento: (patch) => {
-    set(state => ({
-      modularBento: { ...state.modularBento, ...patch },
-    }));
+    set(state => {
+      const nextBento = { ...state.modularBento, ...patch };
+      syncThemeToUrl(state.theme, state.blueprintId, nextBento);
+      return { modularBento: nextBento };
+    });
   },
 
   toggleBentoUpgrade: (upgradeId) => {
     set(state => {
       const exists = state.modularBento.upgrades.includes(upgradeId);
-      return {
-        modularBento: {
-          ...state.modularBento,
-          upgrades: exists
-            ? state.modularBento.upgrades.filter(u => u !== upgradeId)
-            : [...state.modularBento.upgrades, upgradeId],
-        },
+      const nextBento = {
+        ...state.modularBento,
+        upgrades: exists
+          ? state.modularBento.upgrades.filter(u => u !== upgradeId)
+          : [...state.modularBento.upgrades, upgradeId],
       };
+      syncThemeToUrl(state.theme, state.blueprintId, nextBento);
+      return { modularBento: nextBento };
     });
   },
 
@@ -380,53 +383,61 @@ export const useStore = create<StyleLabState>((set, get) => ({
           ...geometryUpdate,
         },
       };
-      syncThemeToUrl(nextTheme, state.blueprintId);
+      syncThemeToUrl(nextTheme, state.blueprintId, state.modularBento);
       return { theme: nextTheme };
     });
   },
 
   setPaletteOverride: (key, hex) => {
     if (!/^#[0-9A-Fa-f]{6}$/.test(hex.trim())) return;
-    set(state => ({
-      theme: {
+    set(state => {
+      const nextTheme: Theme = {
         ...state.theme,
         paletteOverrides: {
           ...(state.theme.paletteOverrides ?? {}),
           [key]: hex.trim(),
         },
-      },
-    }));
+      };
+      syncThemeToUrl(nextTheme, state.blueprintId, state.modularBento);
+      return { theme: nextTheme };
+    });
   },
 
   resetPaletteOverrides: () => {
-    set(state => ({
-      theme: {
+    set(state => {
+      const nextTheme: Theme = {
         ...state.theme,
         paletteOverrides: undefined,
-      },
-    }));
+      };
+      syncThemeToUrl(nextTheme, state.blueprintId, state.modularBento);
+      return { theme: nextTheme };
+    });
   },
 
   setFontOverride: (patch) => {
-    set(state => ({
-      theme: {
+    set(state => {
+      const nextTheme: Theme = {
         ...state.theme,
         fontOverrides: {
           ...(state.theme.fontOverrides ?? {}),
           ...patch,
         },
-      },
-    }));
+      };
+      syncThemeToUrl(nextTheme, state.blueprintId, state.modularBento);
+      return { theme: nextTheme };
+    });
   },
 
   resetThemeOverrides: () => {
-    set(state => ({
-      theme: {
+    set(state => {
+      const nextTheme: Theme = {
         ...state.theme,
         paletteOverrides: undefined,
         fontOverrides: undefined,
-      },
-    }));
+      };
+      syncThemeToUrl(nextTheme, state.blueprintId, state.modularBento);
+      return { theme: nextTheme };
+    });
   },
 
   setMotion: (motion: Theme['motion']) => {

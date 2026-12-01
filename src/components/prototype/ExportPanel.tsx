@@ -90,7 +90,7 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
       });
   const promptCode = `${basePrompt}\n${motionSpecLines}`;
 
-  const shareUrl = exportShareUrl(theme);
+  const shareUrl = exportShareUrl(theme, blueprintId, modularBento);
 
   const triggerConfetti = () => {
     if (theme.motion !== 'none') {

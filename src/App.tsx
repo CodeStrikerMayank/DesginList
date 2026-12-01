@@ -1,16 +1,34 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useStore } from '@/state/store';
 import { getResolvedTheme } from '@/theme/applyTheme';
 import { HeroCarousel } from '@/components/carousel/HeroCarousel';
-import { MixStage } from '@/components/mix/MixStage';
-import { CompareStage } from '@/components/compare/CompareStage';
-import { PrototypeStage } from '@/components/prototype/PrototypeStage';
-import { MotionStage } from '@/components/motion/MotionStage';
 import { EmblemLoader } from '@/components/intro/EmblemLoader';
 import { useIntroSeen } from '@/components/intro/useIntroSeen';
 import { CreatorSignature } from '@/components/CreatorSignature';
-import { AiAccessModal } from '@/components/AiAccessModal';
+import { MOTION_EFFECTS } from '@/data/motionPlaybook';
+
+const MixStage = lazy(() =>
+  import('@/components/mix/MixStage').then(m => ({ default: m.MixStage }))
+);
+const CompareStage = lazy(() =>
+  import('@/components/compare/CompareStage').then(m => ({ default: m.CompareStage }))
+);
+const PrototypeStage = lazy(() =>
+  import('@/components/prototype/PrototypeStage').then(m => ({ default: m.PrototypeStage }))
+);
+const MotionStage = lazy(() =>
+  import('@/components/motion/MotionStage').then(m => ({ default: m.MotionStage }))
+);
+const AiAccessModal = lazy(() =>
+  import('@/components/AiAccessModal').then(m => ({ default: m.AiAccessModal }))
+);
+
+const StageLoaderFallback = () => (
+  <div className="flex-1 flex items-center justify-center py-24 text-xs font-mono text-white/50">
+    Loading studio stage...
+  </div>
+);
 import {
   Layers,
   Sliders,
@@ -187,7 +205,7 @@ export const App: React.FC = () => {
                             <div className="font-bold">{bTheme.styleId}</div>
                             <div className="text-[10px] text-white/50">{bTheme.paletteId}</div>
                           </div>
-                          <span className="text-[10px] text-indigo-400 font-mono">Load</span>
+                          <span className="text-[10px] text-white/75 font-mono">Load</span>
                         </div>
                       ))}
                     </div>
@@ -211,13 +229,15 @@ export const App: React.FC = () => {
 
       {/* Main Content Body */}
       <main id="main-stage" className="flex-1 relative z-10 flex flex-col">
-        <AnimatePresence mode="wait">
-          {stage === 'pick' && <motion.div key="pick" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.3 }}><HeroCarousel /></motion.div>}
-          {stage === 'mix' && <motion.div key="mix" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.3 }}><MixStage /></motion.div>}
-          {stage === 'compare' && <motion.div key="compare" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.3 }}><CompareStage /></motion.div>}
-          {stage === 'prototype' && <motion.div key="prototype" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.3 }}><PrototypeStage /></motion.div>}
-          {stage === 'motion' && <motion.div key="motion" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.3 }}><MotionStage /></motion.div>}
-        </AnimatePresence>
+        <Suspense fallback={<StageLoaderFallback />}>
+          <AnimatePresence mode="wait">
+            {stage === 'pick' && <motion.div key="pick" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.3 }}><HeroCarousel /></motion.div>}
+            {stage === 'mix' && <motion.div key="mix" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.3 }}><MixStage /></motion.div>}
+            {stage === 'compare' && <motion.div key="compare" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.3 }}><CompareStage /></motion.div>}
+            {stage === 'prototype' && <motion.div key="prototype" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.3 }}><PrototypeStage /></motion.div>}
+            {stage === 'motion' && <motion.div key="motion" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.3 }}><MotionStage /></motion.div>}
+          </AnimatePresence>
+        </Suspense>
       </main>
 
       {/* Minimal Footer */}
@@ -230,14 +250,14 @@ export const App: React.FC = () => {
             <span>8 Blueprints</span>
             <button
               onClick={() => setStage('motion')}
-              className="text-white/50 hover:text-indigo-300 transition-colors cursor-pointer"
+              className="text-white/50 hover:text-white transition-colors cursor-pointer"
               title="Open interactive Website Animation & Transition Effects Playground"
             >
-              38+ Motion Effects
+              {MOTION_EFFECTS.length} Motion Effects
             </button>
             <button
               onClick={() => setReplayIntro(true)}
-              className="flex items-center gap-1 text-white/50 hover:text-indigo-300 transition-colors cursor-pointer"
+              className="flex items-center gap-1 text-white/50 hover:text-white transition-colors cursor-pointer"
               title="Replay intro animation"
             >
               <RotateCcw className="w-3 h-3" />
@@ -247,7 +267,9 @@ export const App: React.FC = () => {
         </footer>
       )}
     </motion.div>
-    <AiAccessModal isOpen={showAiModal} onClose={() => setShowAiModal(false)} />
+    <Suspense fallback={null}>
+      <AiAccessModal isOpen={showAiModal} onClose={() => setShowAiModal(false)} />
+    </Suspense>
     </>
   );
 };

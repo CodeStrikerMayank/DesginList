@@ -243,14 +243,35 @@ export function formatThemeJson(resolved: ResolvedTokens): string {
   return JSON.stringify(formatThemeJsonObj(resolved), null, 2);
 }
 
-export function serializeStudioQuery(params: {
+export type StudioQueryParams = {
   styleId: string;
   paletteId: string;
   fontId: string;
   radius: number;
   motion: MotionLevel;
   blueprintId?: string | null;
-}): string {
+  paletteOverrides?: PaletteOverrides;
+  fontOverrides?: FontOverrides;
+  shadow?: ShadowStyle;
+  blur?: number;
+  gap?: number;
+  borderWidth?: number;
+  bentoColumns?: number;
+  bentoUpgrades?: string[];
+};
+
+const PALETTE_OVERRIDE_KEYS = [
+  'bg',
+  'surface',
+  'surface2',
+  'text',
+  'muted',
+  'accent',
+  'accent2',
+  'border',
+] as const;
+
+export function serializeStudioQuery(params: StudioQueryParams): string {
   const sp = new URLSearchParams();
   sp.set('s', params.styleId);
   sp.set('p', params.paletteId);
@@ -259,6 +280,56 @@ export function serializeStudioQuery(params: {
   sp.set('m', params.motion);
   if (params.blueprintId) {
     sp.set('b', params.blueprintId);
+  }
+  if (params.paletteOverrides) {
+    const pairs: string[] = [];
+    for (const k of PALETTE_OVERRIDE_KEYS) {
+      const hex = params.paletteOverrides[k];
+      if (typeof hex === 'string' && SAFE_HEX_RE.test(hex.trim())) {
+        pairs.push(`${k}:${hex.trim().slice(1).toLowerCase()}`);
+      }
+    }
+    if (pairs.length > 0) {
+      sp.set('po', pairs.join(','));
+    }
+  }
+  if (params.fontOverrides) {
+    if (params.fontOverrides.headingWeight !== undefined) {
+      sp.set('hw', String(clampFiniteInt(params.fontOverrides.headingWeight, 100, 900, 700)));
+    }
+    if (params.fontOverrides.bodyWeight !== undefined) {
+      sp.set('bw', String(clampFiniteInt(params.fontOverrides.bodyWeight, 100, 900, 400)));
+    }
+    if (
+      typeof params.fontOverrides.tracking === 'string' &&
+      SAFE_TRACKING_RE.test(params.fontOverrides.tracking.trim())
+    ) {
+      sp.set('tr', params.fontOverrides.tracking.trim());
+    }
+  }
+  if (params.shadow) {
+    sp.set('sh', params.shadow);
+  }
+  if (params.blur !== undefined) {
+    sp.set('bl', String(clampFiniteInt(params.blur, 0, 64, 0)));
+  }
+  if (params.gap !== undefined) {
+    sp.set('gp', String(clampFiniteInt(params.gap, 0, 64, 16)));
+  }
+  if (params.borderWidth !== undefined) {
+    sp.set('bdw', String(clampFiniteInt(params.borderWidth, 0, 16, 1)));
+  }
+  if (params.bentoColumns !== undefined && params.bentoColumns >= 2 && params.bentoColumns <= 6) {
+    sp.set('bc', String(clampFiniteInt(params.bentoColumns, 2, 6, 4)));
+  }
+  if (params.bentoUpgrades && params.bentoUpgrades.length > 0) {
+    const safeUpg = params.bentoUpgrades
+      .map((u) => u.trim().toLowerCase())
+      .filter((u) => /^[a-z0-9-]+$/.test(u))
+      .slice(0, 8);
+    if (safeUpg.length > 0) {
+      sp.set('bu', safeUpg.join(','));
+    }
   }
   return sp.toString();
 }
@@ -284,14 +355,7 @@ export function validateSafeBaseUrl(rawUrl: string): string {
 }
 
 export function buildStudioUrl(
-  params: {
-    styleId: string;
-    paletteId: string;
-    fontId: string;
-    radius: number;
-    motion: MotionLevel;
-    blueprintId?: string | null;
-  },
+  params: StudioQueryParams,
   baseUrl = DEFAULT_STUDIO_BASE_URL
 ): string {
   const safeBase = validateSafeBaseUrl(baseUrl);
@@ -507,6 +571,12 @@ export function composeDesignSystem(index: DesignIndex, input: ComposeDesignSyst
       radius: geometry.radius,
       motion,
       blueprintId: blueprint?.id,
+      paletteOverrides: input.paletteOverrides,
+      fontOverrides: input.fontOverrides,
+      shadow: input.geometryOverrides?.shadow,
+      blur: input.geometryOverrides?.blur,
+      gap: input.geometryOverrides?.gap,
+      borderWidth: input.geometryOverrides?.borderWidth,
     },
     input.studioBaseUrl ?? DEFAULT_STUDIO_BASE_URL
   );

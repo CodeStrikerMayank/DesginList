@@ -1,6 +1,18 @@
 # Changelog — DesignList (UI Design Studio & MCP Engine)
 
-All notable releases for [DesignList](https://github.com/CodeStrikerMayank/DesginList) ([Live Studio](https://desginlist.rexclave66.workers.dev/)), ordered from **latest (`v1.2.1`)** to **initial release (`v0.1.0`)**.
+All notable releases for [DesignList](https://github.com/CodeStrikerMayank/DesginList) ([Live Studio](https://desginlist.rexclave66.workers.dev/)), ordered from **latest (`v1.2.2`)** to **initial release (`v0.1.0`)**.
+
+---
+
+## [v1.2.2] — 2026-12-01 — Share URL Modular Overrides & Lazy-Loaded Studio Chunks
+
+Completed modular share-link serialization across URLs and code-split stage & vendor bundles for faster initial Studio loads.
+
+### Share URL & Performance Polish
+- **Modular Override URL Round-Trip (`core/compose.ts`, `src/state/urlSync.ts`, `src/state/store.ts`, `src/theme/exporters.ts`):**
+  - Studio share links and MCP `compose_design_system` deep links now serialize custom hex overrides (`po`), typography weights/tracking (`hw`, `bw`, `tr`), geometry overrides (`sh`, `bl`, `gp`, `bdw`), and Bento modular columns/upgrades (`bc`, `bu`) with strict schema/regex validation on restore.
+- **Stage Code-Splitting & Vendor Chunking (`src/App.tsx`, `vite.config.ts`):**
+  - Converted secondary stages (`MixStage`, `CompareStage`, `PrototypeStage`, `MotionStage`, `AiAccessModal`) to on-demand `React.lazy` chunks with dedicated `vendor-react`, `vendor-motion`, and `vendor-icons` bundles, shrinking the initial entry chunk and syncing dynamic `{MOTION_EFFECTS.length}` footer count.
 
 ---
 

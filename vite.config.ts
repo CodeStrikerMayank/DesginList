@@ -15,7 +15,16 @@ export default defineConfig({
     host: true,
   },
   build: {
-    chunkSizeWarningLimit: 1200,
+    chunkSizeWarningLimit: 600,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-react': ['react', 'react-dom', 'zustand'],
+          'vendor-motion': ['framer-motion', 'canvas-confetti'],
+          'vendor-icons': ['lucide-react'],
+        },
+      },
+    },
   },
 });
 
