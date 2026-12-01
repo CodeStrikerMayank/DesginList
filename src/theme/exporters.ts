@@ -2,6 +2,7 @@ import { Theme } from '@/types';
 import { getResolvedTheme } from './applyTheme';
 import {
   buildStudioUrl,
+  DEFAULT_STUDIO_BASE_URL,
   formatCssVariables,
   formatTailwindConfig,
   formatThemeJson,
@@ -34,7 +35,7 @@ export function exportShareUrl(theme: Theme): string {
   const baseUrl =
     typeof window !== 'undefined'
       ? `${window.location.origin}${window.location.pathname}`
-      : 'https://stylelab.pages.dev/';
+      : DEFAULT_STUDIO_BASE_URL;
   return buildStudioUrl(
     {
       styleId: theme.styleId,

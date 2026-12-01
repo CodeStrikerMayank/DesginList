@@ -6,6 +6,19 @@ import { sanitizeCss } from '@/theme/sanitize';
 import { StyleDefSchema } from '../../core/schemas';
 
 export const CUSTOM_STYLES_STORAGE_KEY = 'stylelab_custom_designs_v1';
+export const MAX_CUSTOM_STYLES = 50;
+export const MAX_CUSTOM_IMPORT_BYTES = 128 * 1024;
+
+let cachedReservedIds: Set<string> | null = null;
+function getReservedStyleIds(): Set<string> {
+  if (!cachedReservedIds) {
+    cachedReservedIds = new Set([
+      ...BUILTIN_STYLES.map((s) => s.id),
+      ...CODE_CUSTOM_STYLES.map((s) => s.id),
+    ]);
+  }
+  return cachedReservedIds;
+}
 
 /**
  * Standard structural personality archetypes available for styles.
@@ -43,10 +56,16 @@ export function defineStyle(options: {
   variant?: string;
   customCss?: string;
 }): StyleDef {
-  const generatedId = options.id || options.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-  
+  const generatedId =
+    options.id ||
+    options.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '') ||
+    'custom-style';
+
   return {
-    id: generatedId,
+    id: generatedId.slice(0, 64),
     name: options.name,
     category: options.category || 'Custom & Experimental',
     tagline: options.tagline,
@@ -68,7 +87,7 @@ export function defineStyle(options: {
     ],
     bestFor: options.bestFor || ['Modern web apps', 'Landing pages', 'Portfolios'],
     variant: options.variant || 'bento-grid',
-    customCss: options.customCss,
+    customCss: options.customCss ? sanitizeCss(options.customCss) || undefined : undefined,
   };
 }
 
@@ -79,13 +98,13 @@ export function loadCustomStylesFromStorage(): StyleDef[] {
   if (typeof window === 'undefined') return [];
   try {
     const raw = localStorage.getItem(CUSTOM_STYLES_STORAGE_KEY);
-    if (!raw) return [];
+    if (!raw || raw.length > MAX_CUSTOM_IMPORT_BYTES) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
 
     // Strict Zod schema validation + allowlist CSS sanitization
     const validated: StyleDef[] = [];
-    for (const item of parsed.slice(0, 50)) {
+    for (const item of parsed.slice(0, MAX_CUSTOM_STYLES)) {
       const style = parseValidStyleDef(item);
       if (style) {
         validated.push({ ...style, isCustom: true });
@@ -148,16 +167,48 @@ export function parseValidStyleDef(obj: unknown): StyleDef | null {
       ? candidate.name
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, '-')
-          .replace(/(^-|-$)/g, '') || 'custom-style'
+          .replace(/(^-|-$)/g, '')
+          .slice(0, 64) || 'custom-style'
+      : undefined;
+
+  const resolvedId =
+    typeof candidate.id === 'string' && candidate.id.trim() ? candidate.id.trim() : fallbackId;
+  if (!resolvedId || getReservedStyleIds().has(resolvedId)) {
+    return null;
+  }
+
+  // Extract explicit fields only before Zod validation (never spread untrusted keys)
+  const rawDefaults =
+    candidate.defaults && typeof candidate.defaults === 'object' && !Array.isArray(candidate.defaults)
+      ? (candidate.defaults as Record<string, unknown>)
+      : undefined;
+  const rawGeo =
+    rawDefaults?.geometry &&
+    typeof rawDefaults.geometry === 'object' &&
+    !Array.isArray(rawDefaults.geometry)
+      ? (rawDefaults.geometry as Record<string, unknown>)
       : undefined;
 
   const normalized = {
-    ...candidate,
-    id: typeof candidate.id === 'string' && candidate.id.trim() ? candidate.id : fallbackId,
-    variant:
-      typeof candidate.variant === 'string' && candidate.variant.trim()
-        ? candidate.variant
-        : 'standard',
+    id: resolvedId,
+    name: candidate.name,
+    category: candidate.category,
+    tagline: candidate.tagline,
+    defaults: rawDefaults
+      ? {
+          paletteId: rawDefaults.paletteId,
+          fontId: rawDefaults.fontId,
+          geometry: rawGeo
+            ? {
+                radius: rawGeo.radius,
+                gap: rawGeo.gap,
+                borderWidth: rawGeo.borderWidth,
+                shadow: rawGeo.shadow,
+                blur: rawGeo.blur,
+              }
+            : undefined,
+        }
+      : undefined,
     rules:
       Array.isArray(candidate.rules) && candidate.rules.length > 0
         ? candidate.rules
@@ -166,17 +217,25 @@ export function parseValidStyleDef(obj: unknown): StyleDef | null {
       Array.isArray(candidate.bestFor) && candidate.bestFor.length > 0
         ? candidate.bestFor
         : ['Web applications'],
+    variant:
+      typeof candidate.variant === 'string' && candidate.variant.trim()
+        ? candidate.variant.trim()
+        : 'standard',
+    isCustom: typeof candidate.isCustom === 'boolean' ? candidate.isCustom : undefined,
+    customCss: typeof candidate.customCss === 'string' ? candidate.customCss : undefined,
   };
 
   const result = StyleDefSchema.safeParse(normalized);
   if (!result.success) return null;
 
+  const safeCss =
+    typeof result.data.customCss === 'string' && result.data.customCss.trim()
+      ? sanitizeCss(result.data.customCss)
+      : '';
+
   return {
     ...result.data,
-    customCss:
-      typeof result.data.customCss === 'string' && result.data.customCss.trim()
-        ? sanitizeCss(result.data.customCss)
-        : undefined,
+    customCss: safeCss || undefined,
   };
 }
 

@@ -4,8 +4,11 @@ import {
   getAllRegisteredStyles, 
   saveCustomStylesToStorage, 
   loadCustomStylesFromStorage,
-  parseValidStyleDef 
+  parseValidStyleDef,
+  MAX_CUSTOM_STYLES,
+  MAX_CUSTOM_IMPORT_BYTES
 } from '@/data/styleRegistry';
+import { ThemeSchema } from '../../core/schemas';
 import { STYLES as BUILTIN_STYLES } from '@/data/styles';
 import { PALETTES } from '@/data/palettes';
 import { FONT_PAIRS } from '@/data/fonts';
@@ -15,14 +18,24 @@ import { syncThemeToUrl, parseThemeFromUrl, parseBlueprintFromUrl } from './urlS
 import { getBlueprintById } from '@/data/blueprints';
 
 const STORAGE_BUCKET_KEY = 'stylelab_saved_bucket_v1';
+const MAX_BUCKET_BYTES = 64 * 1024;
+const MAX_BUCKET_ITEMS = 50;
 
-function loadBucketFromStorage(): Theme[] {
+export function loadBucketFromStorage(): Theme[] {
   if (typeof window === 'undefined') return [];
   try {
     const raw = localStorage.getItem(STORAGE_BUCKET_KEY);
-    if (!raw) return [];
+    if (!raw || raw.length > MAX_BUCKET_BYTES) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return [];
+    const valid: Theme[] = [];
+    for (const item of parsed.slice(0, MAX_BUCKET_ITEMS)) {
+      const res = ThemeSchema.safeParse(item);
+      if (res.success) {
+        valid.push(res.data);
+      }
+    }
+    return valid;
   } catch (err) {
     console.warn('Failed to load bucket from localStorage:', err);
     return [];
@@ -148,12 +161,14 @@ export const useStore = create<StyleLabState>((set, get) => ({
 
   // Add a custom style and persist it
   addCustomStyle: (newStyle: StyleDef) => {
-    const styleWithFlag: StyleDef = { ...newStyle, isCustom: true };
+    const validated = parseValidStyleDef(newStyle);
+    if (!validated) return;
+    const styleWithFlag: StyleDef = { ...validated, isCustom: true };
     const currentCustom = loadCustomStylesFromStorage();
     const updatedCustom = [
       ...currentCustom.filter(s => s.id !== styleWithFlag.id),
       styleWithFlag,
-    ];
+    ].slice(-MAX_CUSTOM_STYLES);
     saveCustomStylesToStorage(updatedCustom);
 
     const mergedStyles = getAllRegisteredStyles();
@@ -185,11 +200,14 @@ export const useStore = create<StyleLabState>((set, get) => ({
   // Import one or multiple styles from JSON
   importCustomStyles: (jsonStr: string) => {
     try {
+      if (typeof jsonStr !== 'string' || jsonStr.length > MAX_CUSTOM_IMPORT_BYTES) {
+        return { success: false, count: 0, error: 'Import payload exceeds 128 KB limit.' };
+      }
       const parsed = JSON.parse(jsonStr);
       const itemsToImport = Array.isArray(parsed) ? parsed : [parsed];
       const validStyles: StyleDef[] = [];
 
-      for (const item of itemsToImport.slice(0, 50)) {
+      for (const item of itemsToImport.slice(0, MAX_CUSTOM_STYLES)) {
         const parsedStyle = parseValidStyleDef(item);
         if (parsedStyle) {
           validStyles.push({ ...parsedStyle, isCustom: true });
@@ -205,7 +223,7 @@ export const useStore = create<StyleLabState>((set, get) => ({
       const updatedCustom = [
         ...currentCustom.filter(c => !validIds.has(c.id)),
         ...validStyles,
-      ];
+      ].slice(-MAX_CUSTOM_STYLES);
       saveCustomStylesToStorage(updatedCustom);
 
       const mergedStyles = getAllRegisteredStyles();
@@ -392,7 +410,7 @@ export const useStore = create<StyleLabState>((set, get) => ({
         b.geometry.radius === currentTheme.geometry.radius
     );
     if (!exists) {
-      const updated = [currentTheme, ...bucket];
+      const updated = [currentTheme, ...bucket].slice(0, MAX_BUCKET_ITEMS);
       saveBucketToStorage(updated);
       set({ bucket: updated });
     }

@@ -26,9 +26,13 @@ export function syncThemeToUrl(theme: Theme, blueprintId?: string | null): void 
   }
 
   debounceTimer = setTimeout(() => {
-    const queryString = serializeThemeToQuery(theme, blueprintId);
-    const newUrl = `${window.location.pathname}?${queryString}`;
-    window.history.replaceState({}, '', newUrl);
+    try {
+      const queryString = serializeThemeToQuery(theme, blueprintId);
+      const newUrl = `${window.location.pathname}?${queryString}`;
+      window.history.replaceState({}, '', newUrl);
+    } catch {
+      // Ignore History API errors in sandboxed/opaque contexts
+    }
   }, 300);
 }
 
