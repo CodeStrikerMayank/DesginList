@@ -1,6 +1,19 @@
 # Changelog — DesignList (UI Design Studio & MCP Engine)
 
-All notable releases for [DesignList](https://github.com/CodeStrikerMayank/DesginList) ([Live Studio](https://desginlist.rexclave66.workers.dev/)), ordered from **latest (`v1.1.0`)** to **initial release (`v0.1.0`)**.
+All notable releases for [DesignList](https://github.com/CodeStrikerMayank/DesginList) ([Live Studio](https://desginlist.rexclave66.workers.dev/)), ordered from **latest (`v1.1.1`)** to **initial release (`v0.1.0`)**.
+
+---
+
+## [v1.1.1] — 2026-12-01 — Automatic Push-to-Release Workflow & OpenAPI Version Sync
+
+Release automation upgrade ensuring every version bump or changelog update pushed to `main` automatically tags and publishes/updates the corresponding GitHub Release with detailed notes.
+
+### Release Automation & Versioning
+- **Automatic GitHub Releases on `push` to `main` (`.github/workflows/release.yml`):**
+  - Expanded `.github/workflows/release.yml` to run on `push` to `main` in addition to `v*` tag pushes.
+  - Resolves `v<package.json version>` (with strict semver validation), extracts rich release notes and titles directly from `CHANGELOG.md` (with automatic `--generate-notes` fallback when no `CHANGELOG.md` section exists yet), and idempotently creates or updates the GitHub Release via `gh release create/edit` using least-privilege `contents: write` permissions and `persist-credentials: false`.
+- **OpenAPI Spec & Package Version Sync (`package.json`, `package-lock.json`, `scripts/generate-web-api.mjs`):**
+  - Bumped package & live OpenAPI `/openapi.json` version to `1.1.1` so Studio web API metadata stays synchronized with GitHub Releases on every push.
 
 ---
 
