@@ -73,7 +73,7 @@ export const BLUEPRINTS: Blueprint[] = [
         danger: '#D94848',
         border: '#E8E3DA',
       },
-      fontId: 'dm-sans-clean',
+      fontId: 'dm-sans',
       geometry: {
         radius: 12,
         gap: 16,
@@ -326,7 +326,7 @@ Four tiles of different sizes:
         danger: '#EF4444',
         border: '#3A2D25',
       },
-      fontId: 'playfair-literary',
+      fontId: 'playfair-editorial',
       geometry: {
         radius: 8,
         gap: 16,
