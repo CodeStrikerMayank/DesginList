@@ -856,6 +856,207 @@
     transparent 12px 24px
   );
 }
+.theme-scope:not([data-motion="none"])[data-motion-bg="mesh-lava"] {
+  background-image:
+    radial-gradient(520px circle at 20% 25%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 62%),
+    radial-gradient(480px circle at 82% 22%, color-mix(in srgb, var(--accent2) 18%, transparent), transparent 60%),
+    radial-gradient(540px circle at 50% 88%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 64%);
+  background-size: 130% 130%;
+  animation: dlMeshShift 12s ease-in-out infinite alternate;
+}
+.theme-scope:not([data-motion="none"])[data-motion-bg="radar-grid"] {
+  background-image:
+    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent2) 12%, transparent) 0%, transparent 55%),
+    radial-gradient(circle at 50% 45%, transparent 60px, color-mix(in srgb, var(--accent) 10%, transparent) 61px, transparent 62px),
+    radial-gradient(circle at 50% 45%, transparent 140px, color-mix(in srgb, var(--accent) 8%, transparent) 141px, transparent 142px);
+}
+
+/* Holographic Foil Card Hover Role */
+.theme-scope:not([data-motion="none"])[data-motion-card="holo-foil"] .card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 280ms var(--ease-out-expo), box-shadow 280ms ease, border-color 280ms ease;
+}
+.theme-scope:not([data-motion="none"])[data-motion-card="holo-foil"] .card:hover {
+  transform: perspective(750px) rotateX(var(--scope-rx, 3deg)) rotateY(var(--scope-ry, -3deg)) translateY(-5px);
+  border-color: color-mix(in srgb, var(--accent2) 70%, var(--border));
+  background-image: linear-gradient(
+    115deg,
+    transparent 20%,
+    color-mix(in srgb, var(--accent) 18%, transparent) 42%,
+    color-mix(in srgb, var(--accent2) 22%, transparent) 55%,
+    transparent 78%
+  );
+  box-shadow: 0 22px 44px -12px color-mix(in srgb, var(--accent) 42%, rgba(0, 0, 0, 0.5));
+}
+
+/* ========================================================
+   Expanded Buffering & Internet Transition Demo Keyframes
+   ======================================================== */
+.dl-buf-dual-outer {
+  border: 3px solid transparent;
+  border-top-color: var(--dl-accent, #6366f1);
+  border-right-color: var(--dl-accent, #6366f1);
+  border-radius: 50%;
+  animation: dlSpin calc(1.05s / var(--dl-speed)) linear infinite;
+}
+.dl-buf-dual-inner {
+  border: 3px solid transparent;
+  border-bottom-color: var(--dl-accent2, #22d3ee);
+  border-left-color: var(--dl-accent2, #22d3ee);
+  border-radius: 50%;
+  animation: dlSpinReverse calc(0.75s / var(--dl-speed)) linear infinite;
+}
+.dl-buf-material-arc {
+  stroke-dasharray: 1, 150;
+  stroke-dashoffset: 0;
+  animation: dlMaterialDash calc(1.5s / var(--dl-speed)) ease-in-out infinite;
+}
+.dl-buf-material-svg {
+  animation: dlSpin calc(2s / var(--dl-speed)) linear infinite;
+}
+.dl-buf-ios-blade {
+  animation: dlIosFade calc(1s / var(--dl-speed)) linear infinite;
+}
+.dl-buf-indeterminate {
+  animation: dlIndeterminate calc(1.6s / var(--dl-speed)) cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
+}
+.dl-buf-cube {
+  animation: dlBauhausFlip calc(2.4s / var(--dl-speed)) ease-in-out infinite;
+}
+.dl-buf-orbit-a {
+  transform: rotateZ(120deg) rotateX(66deg);
+  animation: dlOrbitA calc(1.2s / var(--dl-speed)) linear infinite;
+}
+.dl-buf-orbit-b {
+  transform: rotateZ(240deg) rotateX(66deg);
+  animation: dlOrbitB calc(1.2s / var(--dl-speed)) linear infinite;
+}
+.dl-buf-orbit-c {
+  transform: rotateZ(360deg) rotateX(66deg);
+  animation: dlOrbitC calc(1.2s / var(--dl-speed)) linear infinite;
+}
+.dl-buf-infinity {
+  stroke-dasharray: 38 142;
+  animation: dlInfinityDraw calc(1.6s / var(--dl-speed)) linear infinite;
+}
+.dl-buf-newton-left { transform-origin: 50% -18px; animation: dlNewtonLeft calc(1.2s / var(--dl-speed)) ease-in-out infinite; }
+.dl-buf-newton-right { transform-origin: 50% -18px; animation: dlNewtonRight calc(1.2s / var(--dl-speed)) ease-in-out infinite; }
+.dl-buf-sonar-ring { animation: dlSonarExpand calc(2s / var(--dl-speed)) cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+.dl-buf-dna-dot { animation: dlDnaWave calc(1.4s / var(--dl-speed)) ease-in-out infinite alternate; }
+.dl-buf-glitch { position: relative; }
+.dl-buf-glitch::before,
+.dl-buf-glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+}
+.dl-buf-glitch::before {
+  color: #22d3ee;
+  animation: dlGlitchTop calc(2s / var(--dl-speed)) infinite linear alternate-reverse;
+}
+.dl-buf-glitch::after {
+  color: #f43f5e;
+  animation: dlGlitchBottom calc(1.7s / var(--dl-speed)) infinite linear alternate-reverse;
+}
+.dl-buf-kenburns {
+  animation: dlKenBurns calc(6s / var(--dl-speed)) ease-in-out infinite alternate;
+}
+.dl-buf-radar-sweep {
+  background: conic-gradient(from 0deg, transparent 70%, color-mix(in srgb, var(--dl-accent2, #22d3ee) 65%, transparent) 100%);
+  animation: dlSpin calc(2.4s / var(--dl-speed)) linear infinite;
+}
+.dl-buf-mesh-bg {
+  background:
+    radial-gradient(circle at 20% 30%, var(--dl-accent, #6366f1), transparent 55%),
+    radial-gradient(circle at 80% 25%, var(--dl-accent2, #22d3ee), transparent 55%),
+    radial-gradient(circle at 50% 85%, #ec4899, transparent 60%);
+  background-size: 160% 160%;
+  animation: dlMeshShift calc(5s / var(--dl-speed)) ease-in-out infinite alternate;
+}
+.dl-buf-curtain-l { animation: dlCurtainLeft calc(2.8s / var(--dl-speed)) var(--ease-in-out-smooth) infinite; }
+.dl-buf-curtain-r { animation: dlCurtainRight calc(2.8s / var(--dl-speed)) var(--ease-in-out-smooth) infinite; }
+.dl-buf-glass-rim { animation: dlGlassSweep calc(2.6s / var(--dl-speed)) ease-in-out infinite; }
+.dl-buf-holo {
+  background: linear-gradient(125deg, transparent 22%, rgba(255,255,255,0.32) 45%, color-mix(in srgb, var(--dl-accent2, #22d3ee) 50%, transparent) 55%, transparent 78%);
+  background-size: 220% 220%;
+  animation: dlHoloSheen calc(2.8s / var(--dl-speed)) ease-in-out infinite;
+}
+
+@keyframes dlSpinReverse { to { transform: rotate(-360deg); } }
+@keyframes dlMaterialDash {
+  0% { stroke-dasharray: 1, 150; stroke-dashoffset: 0; }
+  50% { stroke-dasharray: 90, 150; stroke-dashoffset: -35; }
+  100% { stroke-dasharray: 90, 150; stroke-dashoffset: -124; }
+}
+@keyframes dlIosFade { 0% { opacity: 1; } 100% { opacity: 0.15; } }
+@keyframes dlIndeterminate {
+  0% { transform: translateX(-100%) scaleX(0.35); }
+  50% { transform: translateX(35%) scaleX(0.7); }
+  100% { transform: translateX(220%) scaleX(0.35); }
+}
+@keyframes dlBauhausFlip {
+  0%, 10% { transform: perspective(180px) rotateX(0deg) rotateY(0deg); }
+  35% { transform: perspective(180px) rotateX(-180deg) rotateY(0deg); }
+  65% { transform: perspective(180px) rotateX(-180deg) rotateY(-180deg); }
+  90%, 100% { transform: perspective(180px) rotateX(0deg) rotateY(0deg); }
+}
+@keyframes dlOrbitA { to { transform: rotateZ(120deg) rotateX(66deg) rotateZ(360deg); } }
+@keyframes dlOrbitB { to { transform: rotateZ(240deg) rotateX(66deg) rotateZ(360deg); } }
+@keyframes dlOrbitC { to { transform: rotateZ(360deg) rotateX(66deg) rotateZ(360deg); } }
+@keyframes dlInfinityDraw { to { stroke-dashoffset: -180; } }
+@keyframes dlNewtonLeft {
+  0%, 50%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(32deg); }
+}
+@keyframes dlNewtonRight {
+  0%, 50%, 100% { transform: rotate(0deg); }
+  75% { transform: rotate(-32deg); }
+}
+@keyframes dlSonarExpand {
+  0% { transform: scale(0.45); opacity: 0.9; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+@keyframes dlDnaWave {
+  from { transform: translateY(-8px) scale(0.85); opacity: 0.65; }
+  to { transform: translateY(8px) scale(1.1); opacity: 1; }
+}
+@keyframes dlGlitchTop {
+  0%, 78% { clip-path: inset(0 0 100% 0); transform: translate(0); }
+  80% { clip-path: inset(12% 0 58% 0); transform: translate(-3px, -1px); }
+  85% { clip-path: inset(40% 0 25% 0); transform: translate(3px, 1px); }
+  92% { clip-path: inset(0 0 100% 0); transform: translate(0); }
+}
+@keyframes dlGlitchBottom {
+  0%, 72% { clip-path: inset(100% 0 0 0); transform: translate(0); }
+  75% { clip-path: inset(58% 0 10% 0); transform: translate(3px, 1px); }
+  82% { clip-path: inset(20% 0 60% 0); transform: translate(-2px, -1px); }
+  90% { clip-path: inset(100% 0 0 0); transform: translate(0); }
+}
+@keyframes dlKenBurns {
+  from { transform: scale(1) translate(0, 0); }
+  to { transform: scale(1.22) translate(-5%, -3%); }
+}
+@keyframes dlMeshShift {
+  0% { background-position: 0% 20%; }
+  100% { background-position: 100% 80%; }
+}
+@keyframes dlCurtainLeft {
+  0%, 20%, 100% { transform: translateX(0); }
+  45%, 78% { transform: translateX(-95%); }
+}
+@keyframes dlCurtainRight {
+  0%, 20%, 100% { transform: translateX(0); }
+  45%, 78% { transform: translateX(95%); }
+}
+@keyframes dlGlassSweep {
+  0%, 20% { transform: translateX(-140%) skewX(-22deg); }
+  65%, 100% { transform: translateX(220%) skewX(-22deg); }
+}
+@keyframes dlHoloSheen {
+  0%, 100% { background-position: 0% 50%; transform: perspective(500px) rotateY(-6deg) rotateX(3deg); }
+  50% { background-position: 100% 50%; transform: perspective(500px) rotateY(6deg) rotateX(-3deg); }
+}
 
 /* Reduced Motion Toggle Simulation & System Respect */
 .dl-reduce-motion *,
@@ -869,6 +1070,7 @@
 @media (prefers-reduced-motion: reduce) {
   [class*='dl-kf-'],
   [class*='dl-bg-'],
+  [class*='dl-buf-'],
   .dl-conic-border,
   .dl-ring-spinner,
   .dl-eq-bar,

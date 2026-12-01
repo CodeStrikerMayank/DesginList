@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useStore } from '@/state/store';
 import { getResolvedTheme } from '@/theme/applyTheme';
 import { DEFAULT_STUDIO_BASE_URL } from '../../core/compose';
+import { MOTION_EFFECTS } from '@/data/motionPlaybook';
 import { Bot, Check, Copy, ExternalLink, Sparkles, Terminal, X, Globe } from 'lucide-react';
 
 interface AiAccessModalProps {
@@ -223,7 +224,7 @@ export const AiAccessModal: React.FC<AiAccessModalProps> = ({ isOpen, onClose })
                   {[
                     ['Full AI Context (Markdown)', '/llms-full.txt'],
                     ['Compact Discovery Index', '/llms.txt'],
-                    ['Motion & Transition Effects (50 JSON)', '/api/v1/motions.json'],
+                    ['Motion & Transition Effects (' + MOTION_EFFECTS.length + ' JSON)', '/api/v1/motions.json'],
                     ['28 Styles Catalog (JSON)', '/api/v1/catalog.json'],
                     ['Palettes / Fonts / Blueprints', '/api/v1/palettes.json'],
                     ['OpenAPI 3.1 Spec', '/openapi.json'],

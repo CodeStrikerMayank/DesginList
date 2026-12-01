@@ -8,12 +8,14 @@ import { MixStage } from '../src/components/mix/MixStage';
 import { CompareStage } from '../src/components/compare/CompareStage';
 import { PrototypeStage } from '../src/components/prototype/PrototypeStage';
 import { MotionStage } from '../src/components/motion/MotionStage';
+import { EffectSandbox } from '../src/components/motion/EffectSandbox';
 import { MOTION_EFFECTS } from '../src/data/motionPlaybook';
 import { ExportPanel } from '../src/components/prototype/ExportPanel';
 import { AddDesignModal } from '../src/components/styles/AddDesignModal';
 import { AiAccessModal } from '../src/components/AiAccessModal';
 import { ThemeScope } from '../src/theme/ThemeScope';
 import { BLUEPRINTS } from '../src/data/blueprints';
+import { PALETTES } from '../src/data/palettes';
 
 const origWindow = globalThis.window;
 const origStorage = globalThis.localStorage;
@@ -61,7 +63,18 @@ describe('Website store flows & full React render smoke check', () => {
     expect(motionHtml).toContain(`${MOTION_EFFECTS.length} Live Effects`);
     expect(motionHtml).toContain('Fade Up');
     expect(motionHtml).toContain('Cursor Spotlight Card');
+    expect(motionHtml).toContain('Dual Counter-Spinning Ring Buffer');
+    expect(motionHtml).toContain('View Transitions API Shared Morph');
     expect(motionHtml).not.toContain('<script');
+
+    // Every defined motion effect must have a non-empty live EffectSandbox renderer
+    const defaultPalette = PALETTES[0];
+    for (const fx of MOTION_EFFECTS) {
+      const fxHtml = renderToStaticMarkup(
+        React.createElement(EffectSandbox, { effectId: fx.id, palette: defaultPalette, radius: 12 })
+      );
+      expect(fxHtml.length, `EffectSandbox rendered empty for "${fx.id}"`).toBeGreaterThan(10);
+    }
   });
 
   it('transitions styles, palettes, fonts, geometry, motion, bucket, compare, and blueprints', () => {

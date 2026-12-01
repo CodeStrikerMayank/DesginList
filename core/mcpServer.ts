@@ -20,6 +20,7 @@ import { searchStyles, suggestFontPairings } from './search.js';
 import type { DesignIndex } from './types.js';
 
 const MAX_RESPONSE_BYTES = 48 * 1024;
+const MAX_MOTIONS_RESOURCE_BYTES = 128 * 1024;
 const MAX_TOOL_INPUT_ELEMENTS = 256;
 const READ_ONLY_ANNOTATIONS = {
   readOnlyHint: true,
@@ -482,7 +483,7 @@ export function createDesignListMcpServer(
       inputSchema: z.strictObject({
         category: SafeOptionalFamilySchema.describe('Optional category filter (e.g. Entrances, Hover & 3D, Clicks & Transitions, Text)'),
         query: SafeTextQuerySchema.optional().describe('Optional keyword filter (e.g. "confetti", "spotlight", "blur", "3d")'),
-        limit: z.number().int().min(1).max(50).optional().describe('Max results to return (default 25)'),
+        limit: z.number().int().min(1).max(150).optional().describe('Max results to return (default 50)'),
       }),
       annotations: READ_ONLY_ANNOTATIONS,
     },
@@ -498,7 +499,7 @@ export function createDesignListMcpServer(
         }
         return true;
       });
-      const maxCount = Math.min(Math.max(limit ?? 25, 1), 50);
+      const maxCount = Math.min(Math.max(limit ?? 50, 1), 150);
       return formatResponse({
         total: allEffects.length,
         matched: filtered.length,
@@ -575,8 +576,8 @@ export function createDesignListMcpServer(
       mimeType: 'application/json',
     },
     async (uri) => {
-      const text = JSON.stringify(index.dataset.motions, null, 2);
-      if (utf8ByteLength(text) > MAX_RESPONSE_BYTES) {
+      const text = JSON.stringify(index.dataset.motions);
+      if (utf8ByteLength(text) > MAX_MOTIONS_RESOURCE_BYTES) {
         throw new ProtocolError(ProtocolErrorCode.InternalError, 'Motions resource exceeded size limit');
       }
       return {

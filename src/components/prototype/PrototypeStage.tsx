@@ -160,16 +160,22 @@ export const PrototypeStage: React.FC = () => {
                     ? false
                     : motionProfile.transition === 'circle-reveal'
                     ? { clipPath: 'circle(0% at 50% 0%)', opacity: 0.6 }
+                    : motionProfile.transition === 'curtain-split'
+                    ? { clipPath: 'inset(0 50% 0 50%)', opacity: 0.7 }
+                    : motionProfile.transition === 'view-morph'
+                    ? { opacity: 0, scale: 0.96, filter: 'blur(8px)' }
                     : motionProfile.transition === 'slide-fade'
                     ? { opacity: 0, x: 24 }
                     : { opacity: 0, scale: 0.985 }
                 }
-                animate={{ clipPath: 'circle(150% at 50% 0%)', opacity: 1, x: 0, scale: 1 }}
+                animate={{ clipPath: 'circle(150% at 50% 0%)', opacity: 1, x: 0, scale: 1, filter: 'blur(0px)' }}
                 exit={
                   motionProfile.transition === 'none'
                     ? undefined
                     : motionProfile.transition === 'slide-fade'
                     ? { opacity: 0, x: -24 }
+                    : motionProfile.transition === 'curtain-split'
+                    ? { clipPath: 'inset(0 50% 0 50%)', opacity: 0 }
                     : { opacity: 0 }
                 }
                 transition={

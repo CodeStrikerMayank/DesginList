@@ -4090,6 +4090,621 @@ var motions_default = {
       summary: "Interactive navigation trio: Framer layoutId pill, burger menu, & FAQ.",
       target: "Navbars, segmented controls, FAQ blocks",
       trigger: "Click"
+    },
+    {
+      category: "Buffering",
+      cssCode: ".dual-outer { border: 3px solid transparent; border-top-color: var(--accent); animation: spin 1.05s linear infinite; }\n.dual-inner { border: 3px solid transparent; border-bottom-color: var(--accent2); animation: spinReverse 0.75s linear infinite; }",
+      difficulty: "Easy",
+      duration: "1.05 s infinite",
+      easing: "linear",
+      id: "dual-ring-buffer",
+      movement: "Outer arc rotates clockwise while inner arc rotates counter-clockwise",
+      name: "Dual Counter-Spinning Ring Buffer",
+      section: "B.01",
+      summary: "High-visibility concentric ring spinner rotating in opposite directions.",
+      target: "Video streams, checkout overlays, async sync gates",
+      trigger: "Loop"
+    },
+    {
+      category: "Buffering",
+      cssCode: ".ios-blade { position: absolute; width: 2px; height: 7px; border-radius: 99px; animation: iosFade 1s linear infinite; }",
+      difficulty: "Easy",
+      duration: "1.0 s infinite",
+      easing: "linear",
+      id: "ios-spinner-blade",
+      movement: "12 radial capsules step opacity cleanly around 360deg",
+      name: "iOS / macOS Radial Blade Spinner",
+      section: "B.02",
+      summary: "Classic Apple-style 12-spoke optical blade spinner with crisp staggered opacity.",
+      target: "Native mobile pulls, OS dialogs, system modals",
+      trigger: "Loop"
+    },
+    {
+      category: "Buffering",
+      cssCode: "@keyframes materialDash {\n  0% { stroke-dasharray: 1, 150; stroke-dashoffset: 0; }\n  50% { stroke-dasharray: 90, 150; stroke-dashoffset: -35; }\n  100% { stroke-dasharray: 90, 150; stroke-dashoffset: -124; }\n}",
+      difficulty: "Medium",
+      duration: "1.5 s infinite",
+      easing: "ease-in-out",
+      id: "material-dash-arc",
+      movement: "SVG stroke-dasharray expands/contracts smoothly while rotating 360deg",
+      name: "Material Elastic Stroke-Dash Buffer",
+      section: "B.03",
+      summary: "Signature Google Material circular buffering indicator using dynamic stroke-dash.",
+      target: "Android apps, SPA route switches, cloud consoles",
+      trigger: "Loop"
+    },
+    {
+      category: "Buffering",
+      cssCode: ".orbit { transform: rotateZ(120deg) rotateX(66deg); animation: orbitSpin 1.2s linear infinite; }",
+      difficulty: "Medium",
+      duration: "1.2 s infinite",
+      easing: "linear",
+      id: "orbital-atom-spinner",
+      movement: "Three tilted elliptical 3D rings spin along angled axes",
+      name: "3D Gyroscopic Orbital Buffer",
+      section: "B.04",
+      summary: "3-axis gyroscopic atom rings spinning smoothly in 3D space.",
+      target: "AI compute panels, 3D WebGL preloaders, developer portals",
+      trigger: "Loop"
+    },
+    {
+      category: "Buffering",
+      cssCode: ".buffer-ahead { transition: width 400ms linear; opacity: 0.35; }\n.playhead { transition: width 180ms linear; background: var(--accent); }",
+      difficulty: "Easy",
+      duration: "2.6 s infinite",
+      easing: "ease-in-out",
+      id: "youtube-buffer-bar",
+      movement: "Buffered grey track advances ahead of active playhead while center ring buffers",
+      name: "Video Player Buffer & Seek Track",
+      section: "B.05",
+      summary: "Complete streaming player seekbar showing pre-buffered range + active spinner.",
+      target: "Video players, podcast bars, live stream timelines",
+      trigger: "Loop"
+    },
+    {
+      category: "Buffering",
+      cssCode: "@keyframes sonar { 0% { transform: scale(0.45); opacity: 0.9; } 100% { transform: scale(1.8); opacity: 0; } }",
+      difficulty: "Easy",
+      duration: "2.0 s infinite",
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      id: "netflix-pulse-ring",
+      movement: "Staggered translucent rings expand outward and fade from center node",
+      name: "Streaming Concentric Sonar Buffer",
+      section: "B.06",
+      summary: "Radiating acoustic/network sonar waves signaling active signal acquisition.",
+      target: "OTT players, live voice calls, device pairing screens",
+      trigger: "Loop"
+    },
+    {
+      category: "Buffering",
+      cssCode: ".skeleton-bone { background: linear-gradient(90deg, #ffffff0f 25%, #ffffff2b 50%, #ffffff0f 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; }",
+      difficulty: "Easy",
+      duration: "1.5 s infinite",
+      easing: "ease-in-out",
+      id: "shimmer-card-skeleton",
+      movement: "Synchronized gradient highlight sweeps across avatar circle and text lines",
+      name: "Social Feed Avatar + Skeleton Shimmer",
+      section: "B.07",
+      summary: "Perceived-performance multi-bone wireframe card reducing layout shift while fetching.",
+      target: "Feeds, dashboards, SaaS table placeholders",
+      trigger: "Loop"
+    },
+    {
+      category: "Buffering",
+      cssCode: "@keyframes typingDot { 0%, 60%, 100% { transform: translateY(0); opacity: 0.35; } 30% { transform: translateY(-5px); opacity: 1; } }",
+      difficulty: "Easy",
+      duration: "1.2 s infinite",
+      easing: "ease-in-out",
+      id: "typing-chat-bubble",
+      movement: "Three dots wave sequentially inside a breathing speech bubble",
+      name: "AI & Messaging Typing Wave Bubble",
+      section: "B.08",
+      summary: "Clean conversational waiting indicator for live chat & AI token generation.",
+      target: "Chatbots, AI streaming replies, support widgets",
+      trigger: "Loop"
+    },
+    {
+      category: "Buffering",
+      cssCode: "@keyframes newtonLeft { 0%, 50%, 100% { transform: rotate(0deg); } 25% { transform: rotate(32deg); } }",
+      difficulty: "Medium",
+      duration: "1.2 s infinite",
+      easing: "ease-in-out",
+      id: "newton-cradle-dots",
+      movement: "Outer spheres swing out alternately transferring kinetic momentum cleanly",
+      name: "Newton Cradle Momentum Buffer",
+      section: "B.09",
+      summary: "Physics-inspired pendulum dots alternating kinetic swings at each end.",
+      target: "Fintech transfers, queue wait screens, onboarding loaders",
+      trigger: "Loop"
+    },
+    {
+      category: "Buffering",
+      cssCode: ".blob-pair { animation: mergeBounce 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite; }",
+      difficulty: "Medium",
+      duration: "1.8 s infinite",
+      easing: "cubic-bezier(0.65, 0, 0.35, 1)",
+      id: "gooey-metaball-merge",
+      movement: "Opposing spheres approach center, merge elastically, and rebound outward",
+      name: "Liquid Coalescing Dual-Blob Buffer",
+      section: "B.10",
+      summary: "Two fluid nodes orbiting and snapping cleanly together inside a liquid pill.",
+      target: "Creative studios, sync loaders, playful brand splash screens",
+      trigger: "Loop"
+    },
+    {
+      category: "Buffering",
+      cssCode: ".infinity-track { stroke-dasharray: 38 142; animation: infinityDraw 1.6s linear infinite; }\n@keyframes infinityDraw { to { stroke-dashoffset: -180; } }",
+      difficulty: "Medium",
+      duration: "1.6 s infinite",
+      easing: "linear",
+      id: "infinity-path-loop",
+      movement: "Bright stroke segment glides endlessly along a closed SVG figure-8 curve",
+      name: "SVG Infinity Ribbon Draw Loop",
+      section: "B.11",
+      summary: "Lemniscate vector ribbon traced smoothly by animated stroke-dashoffset.",
+      target: "Continuous sync states, automation pipelines, CI builds",
+      trigger: "Loop"
+    },
+    {
+      category: "Buffering",
+      cssCode: "@keyframes indeterminate { 0% { transform: translateX(-100%) scaleX(0.35); } 50% { transform: translateX(35%) scaleX(0.7); } 100% { transform: translateX(220%) scaleX(0.35); } }",
+      difficulty: "Easy",
+      duration: "1.6 s infinite",
+      easing: "cubic-bezier(0.65, 0.815, 0.735, 0.395)",
+      id: "indeterminate-rail",
+      movement: "Variable-width accent bar streaks swiftly across ultra-thin 3px rail",
+      name: "Top-of-Viewport Indeterminate Rail",
+      section: "B.12",
+      summary: "Fluent/Linear top-edge indeterminate loading line with non-linear stretch.",
+      target: "NProgress page routing, browser bars, table refresh lines",
+      trigger: "Loop"
+    },
+    {
+      category: "Buffering",
+      cssCode: "@keyframes bauhausFlip { 0% { transform: perspective(180px) rotateX(0) rotateY(0); } 40% { transform: perspective(180px) rotateX(-180deg) rotateY(0); } 80% { transform: perspective(180px) rotateX(-180deg) rotateY(-180deg); } }",
+      difficulty: "Medium",
+      duration: "2.4 s infinite",
+      easing: "ease-in-out",
+      id: "hour-sand-flip",
+      movement: "Plane rotates 180deg along X then 180deg along Y in 3D perspective",
+      name: "Bauhaus 3D Folding Tile Buffer",
+      section: "B.13",
+      summary: "Crisp geometric tile tumbling along alternating X and Y axes.",
+      target: "Architectural apps, SaaS compilation splash, file conversion",
+      trigger: "Loop"
+    },
+    {
+      category: "Buffering",
+      cssCode: ".dna-node { animation: dnaWave 1.4s ease-in-out infinite alternate; }",
+      difficulty: "Easy",
+      duration: "1.4 s infinite",
+      easing: "ease-in-out alternate",
+      id: "dna-helix-wave",
+      movement: "8 nodes oscillate out-of-phase vertically forming a smooth sine helix",
+      name: "DNA Harmonic Wave Strand Buffer",
+      section: "B.14",
+      summary: "Harmonic dot matrix undulating with staggered 110ms vertical phase shifts.",
+      target: "Audio/voice buffers, biotech apps, model inference status",
+      trigger: "Loop"
+    },
+    {
+      category: "Buffering",
+      cssCode: ".planet-orbit-inner { animation: spin 1.6s linear infinite; }\n.planet-orbit-outer { animation: spinReverse 2.8s linear infinite; }",
+      difficulty: "Easy",
+      duration: "1.8 s / 3.0 s infinite",
+      easing: "linear",
+      id: "orbiting-planets-loader",
+      movement: "Two orbital rings carry glowing satellites at distinct angular speeds",
+      name: "Solar Dual-Orbit Buffer",
+      section: "B.15",
+      summary: "Minimal planetary ring system communicating multi-threaded background activity.",
+      target: "Cloud syncing, workspace provisioning, spatial canvases",
+      trigger: "Loop"
+    },
+    {
+      category: "Buffering",
+      cssCode: ".cli-fill { animation: stepFill 2.4s steps(8) infinite; }",
+      difficulty: "Easy",
+      duration: "2.4 s infinite",
+      easing: "steps(8)",
+      id: "stepped-terminal-spinner",
+      movement: "Segmented ASCII/block progress ticks cleanly with spinning braille glyph",
+      name: "CLI Block & Token Buffer Bar",
+      section: "B.16",
+      summary: "Developer-grade terminal buffer displaying discrete stepped segments & ticker.",
+      target: "Developer CLIs, deployment logs, build runners",
+      trigger: "Loop"
+    },
+    {
+      category: "Clicks & Transitions",
+      cssCode: "::view-transition-old(hero), ::view-transition-new(hero) { animation-duration: 380ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }",
+      difficulty: "Medium",
+      duration: "420 ms",
+      easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+      id: "view-transition-morph",
+      jsCode: "document.startViewTransition(() => updateRoute());",
+      movement: "Compact thumbnail card expands with soft blur crossfade into expanded hero frame",
+      name: "View Transitions API Shared Morph",
+      section: "W.01",
+      slotAssignment: {
+        label: "Use as View Switch",
+        slot: "transition",
+        value: "view-morph"
+      },
+      summary: "Native browser View Transitions pattern preserving spatial continuity between routes.",
+      target: "Card-to-detail route changes, gallery lightboxes, app pages",
+      trigger: "Click"
+    },
+    {
+      category: "Clicks & Transitions",
+      cssCode: ".curtain-left { transform: translateX(-100%); transition: transform 650ms cubic-bezier(0.65, 0, 0.35, 1); }\n.curtain-right { transform: translateX(100%); }",
+      difficulty: "Medium",
+      duration: "650 ms",
+      easing: "cubic-bezier(0.65, 0, 0.35, 1)",
+      id: "curtain-split-reveal",
+      movement: "Two opposing surface panels part smoothly from center to reveal underlying scene",
+      name: "Split-Screen Theatre Curtain Reveal",
+      section: "W.02",
+      slotAssignment: {
+        label: "Use as View Switch",
+        slot: "transition",
+        value: "curtain-split"
+      },
+      summary: "Twin opposing panels parting horizontally to unveil the next route cleanly.",
+      target: "Hero intros, portfolio transitions, luxury showcases",
+      trigger: "Click"
+    },
+    {
+      category: "Clicks & Transitions",
+      cssCode: ".shutter-blade { transform: scaleY(0); transform-origin: top; transition: transform 400ms var(--ease-out); }",
+      difficulty: "Medium",
+      duration: "600 ms",
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      id: "iris-shutter-wipe",
+      movement: "4 horizontal/diagonal louvre blades close and sweep open across frame",
+      name: "Venetian Diagonal Shutter Transition",
+      section: "W.03",
+      summary: "Staggered multi-blade shutter reveal transitioning cleanly between two views.",
+      target: "Editorial image swaps, presentation slide changes",
+      trigger: "Loop"
+    },
+    {
+      category: "Clicks & Transitions",
+      cssCode: ".mosaic-cell { transition: transform 280ms ease, opacity 280ms ease; }",
+      difficulty: "Advanced",
+      duration: "750 ms",
+      easing: "steps(4)",
+      id: "pixel-dissolve-grid",
+      movement: "12 grid cells flip scale/opacity in staggered diagonal wave",
+      name: "Mosaic Tile Matrix Dissolve",
+      section: "W.04",
+      summary: "Pixelated grid transition fading cells across a 4x3 mosaic checkerboard.",
+      target: "Gaming menus, brutalist page transitions, retro portfolios",
+      trigger: "Loop"
+    },
+    {
+      category: "Clicks & Transitions",
+      cssCode: ".sheet { transform: translateY(100%); transition: transform 360ms var(--ease-out); border-radius: 16px 16px 0 0; }\n.sheet.open { transform: translateY(0); }",
+      difficulty: "Easy",
+      duration: "360 ms",
+      easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+      id: "drawer-sheet-slide",
+      movement: "Rounded drawer slides up from bottom edge over dimmed scrim with drag pill",
+      name: "iOS Bottom Sheet & Backdrop Spring",
+      section: "W.05",
+      summary: "Mobile-first bottom sheet rising cleanly with spring deceleration.",
+      target: "Mobile drawers, share menus, responsive action filters",
+      trigger: "Click"
+    },
+    {
+      category: "Clicks & Transitions",
+      cssCode: ".cmd-k { transform: scale(0.94) translateY(-8px); opacity: 0; transition: all 200ms var(--ease-out); }",
+      difficulty: "Easy",
+      duration: "220 ms",
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      id: "command-palette-pop",
+      movement: "Elevated command card pops from 0.94 scale while active selection highlight steps rows",
+      name: "\u2318K Command Palette Spotlight Pop",
+      section: "W.06",
+      summary: "Raycast/Linear-style keyboard launcher popping smoothly into center viewport.",
+      target: "Global quick search (\u2318K), developer consoles, SaaS launchers",
+      trigger: "Click"
+    },
+    {
+      category: "Clicks & Transitions",
+      cssCode: ".elastic-thumb { transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1); }",
+      difficulty: "Medium",
+      duration: "420 ms",
+      easing: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+      id: "pill-elastic-tabs",
+      movement: "Active pill stretches horizontally mid-flight and settles with spring overshoot",
+      name: "Rubbery Elastic Segmented Switch",
+      section: "W.07",
+      summary: "Elastic tab slider stretching dynamically during lateral state switches.",
+      target: "Billing toggles, filter bars, iOS segmented controls",
+      trigger: "Click"
+    },
+    {
+      category: "Clicks & Transitions",
+      cssCode: ".heart.liked { animation: heartPop 450ms var(--ease-back); }\n@keyframes heartPop { 30% { transform: scale(0.75); } 65% { transform: scale(1.3); } 100% { transform: scale(1); } }",
+      difficulty: "Easy",
+      duration: "480 ms",
+      easing: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+      id: "confetti-like-heart",
+      movement: "Icon scales down 0.7 -> overshoots 1.35 while concentric ring bursts outward",
+      name: "Social Burst Like Micro-Interaction",
+      section: "W.08",
+      summary: "Springy social reaction pop with expanding radial spark ring.",
+      target: "Like/favorite hearts, bookmark stars, reaction pills",
+      trigger: "Click"
+    },
+    {
+      category: "Hover & 3D",
+      cssCode: ".holo-card { background: linear-gradient(125deg, transparent 20%, rgba(255,255,255,0.32) 48%, transparent 78%); background-size: 220% 220%; transition: transform 280ms var(--ease-out); }",
+      difficulty: "Advanced",
+      duration: "280 ms tilt / 2.8 s sweep",
+      easing: "ease-in-out",
+      id: "holographic-foil-card",
+      movement: "Iridescent prism sheen sweeps continuously across 3D tilted surface",
+      name: "Holographic Foil Tilt Card",
+      section: "W.09",
+      slotAssignment: {
+        label: "Use on Card Hover",
+        slot: "cardHover",
+        value: "holo-foil"
+      },
+      summary: "Apple Wallet / trading-card specular foil shimmer layered with 3D perspective.",
+      target: "Membership passes, collectibles, showcase feature tiles",
+      trigger: "Hover"
+    },
+    {
+      category: "Hover & 3D",
+      cssCode: ".soft-key { box-shadow: 6px 6px 14px rgba(0,0,0,0.45), -4px -4px 10px rgba(255,255,255,0.06); }\n.soft-key.active { box-shadow: inset 4px 4px 10px rgba(0,0,0,0.55), inset -3px -3px 8px rgba(255,255,255,0.05); }",
+      difficulty: "Easy",
+      duration: "160 ms",
+      easing: "ease-out",
+      id: "neomorphic-soft-press",
+      movement: "Outer elevation shadow collapses into crisp inset shadow on press",
+      name: "Tactile Soft-Extrusion Key Press",
+      section: "W.10",
+      summary: "Physical keycap tactile press shifting cleanly from convex raise to inset cavity.",
+      target: "Audio controls, hardware switches, calm dashboard pads",
+      trigger: "Click"
+    },
+    {
+      category: "Hover & 3D",
+      cssCode: ".badge-pop { animation: badgeSpring 380ms var(--ease-back); }",
+      difficulty: "Easy",
+      duration: "360 ms",
+      easing: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+      id: "magnetic-dock-bounce",
+      movement: "Tile pops upward cleanly while floating counter badge springs + increments",
+      name: "App Icon & Unread Badge Bounce",
+      section: "W.11",
+      summary: "Coordinated icon lift + unread badge overshoot bounce for live updates.",
+      target: "Inbox icons, cart counters, toolbar notification triggers",
+      trigger: "Hover"
+    },
+    {
+      category: "Hover & 3D",
+      cssCode: ".layer-bg { transform: translateZ(10px); }\n.layer-fg { transform: translateZ(38px); }",
+      difficulty: "Medium",
+      duration: "400 ms",
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      id: "parallax-layers-depth",
+      movement: "Background grid, UI card, and floating pill translate at 3 different Z speeds",
+      name: "Multi-Layer 3D Depth Stack",
+      section: "W.12",
+      summary: "Spatial depth separation lifting foreground pills ahead of background cards.",
+      target: "Interactive hero illustrations, UI previews, feature cards",
+      trigger: "Hover"
+    },
+    {
+      category: "Scroll & Layout",
+      cssCode: "@keyframes kenBurns { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.22) translate(-5%, -3%); } }",
+      difficulty: "Easy",
+      duration: "6 s alternate",
+      easing: "ease-in-out",
+      id: "ken-burns-zoom",
+      movement: "Frame slowly scales 1.0 -> 1.22 while panning diagonally across focus area",
+      name: "Cinematic Ken Burns Pan & Zoom",
+      section: "W.13",
+      summary: "Classic documentary slow zoom-and-pan giving static imagery living motion.",
+      target: "Photography banners, editorial story frames, video thumbnails",
+      trigger: "Loop"
+    },
+    {
+      category: "Scroll & Layout",
+      cssCode: ".cover-left { transform: perspective(600px) rotateY(32deg) scale(0.84); }\n.cover-right { transform: perspective(600px) rotateY(-32deg) scale(0.84); }",
+      difficulty: "Advanced",
+      duration: "450 ms",
+      easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+      id: "carousel-coverflow-3d",
+      movement: "Center card faces flat while left/right siblings angle +/-32deg in Z-space",
+      name: "3D Angled CoverFlow Carousel",
+      section: "W.14",
+      summary: "Perspective card carousel rotating flanking cards cleanly as active index cycles.",
+      target: "Media albums, style galleries, product variant decks",
+      trigger: "Interactive"
+    },
+    {
+      category: "Scroll & Layout",
+      cssCode: ".nav.scrolled { max-width: 720px; border-radius: 9999px; backdrop-filter: blur(16px); }",
+      difficulty: "Easy",
+      duration: "350 ms",
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      id: "sticky-shrink-navbar",
+      movement: "Full-width header condenses smoothly into rounded floating glass pill",
+      name: "Scroll-Driven Shrinking Glass Header",
+      section: "W.15",
+      summary: "Responsive header morph transitioning from docked bar to centered floating pill.",
+      target: "SaaS top navigation bars, documentation headers",
+      trigger: "Scroll"
+    },
+    {
+      category: "Scroll & Layout",
+      cssCode: "/* Driven via layout prop or CSS View Transitions for crisp grid reflow */",
+      difficulty: "Medium",
+      duration: "450 ms",
+      easing: "spring",
+      id: "masonry-bento-shift",
+      jsCode: "<motion.div layout transition={{ type: 'spring', stiffness: 320, damping: 28 }} />",
+      movement: "Highlighted cell smoothly expands to 2 columns while peer cards reflow",
+      name: "Dynamic Bento Layout Grid Morph",
+      section: "W.16",
+      summary: "Framer layout animation seamlessly reflowing grid tiles on highlight swap.",
+      target: "Bento feature grids, filterable dashboard widgets",
+      trigger: "Loop"
+    },
+    {
+      category: "Text",
+      cssCode: ".glitch::before { color: #22d3ee; clip-path: inset(15% 0 55% 0); transform: translate(-3px, -1px); }",
+      difficulty: "Medium",
+      duration: "2.0 s intermittent",
+      easing: "linear",
+      id: "glitch-cyber-slice",
+      movement: "Dual cyan/rose pseudo-layers clip horizontal slices with sub-pixel offset jitter",
+      name: "RGB Chromatic Slice Glitch Text",
+      section: "W.17",
+      summary: "Pure-CSS dual-channel chromatic aberration glitch slice without layout shift.",
+      target: "Cyberpunk heroes, error states, gaming HUD typography",
+      trigger: "Loop"
+    },
+    {
+      category: "Text",
+      cssCode: ".digit-col { transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1); font-variant-numeric: tabular-nums; }",
+      difficulty: "Medium",
+      duration: "500 ms",
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      id: "counter-odometer",
+      movement: "Vertical digit strip slides cleanly between formatted metric values",
+      name: "Rolling Metric Odometer Ticker",
+      section: "W.18",
+      summary: "Smooth masked slot-wheel number ticker cycling cleanly across KPI increments.",
+      target: "Live KPI cards, financial balances, analytics hero stats",
+      trigger: "Loop"
+    },
+    {
+      category: "Text",
+      cssCode: ".stream-word { animation: wordReveal 450ms var(--ease-out) both; }",
+      difficulty: "Easy",
+      duration: "450 ms / word",
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      id: "blur-word-stagger",
+      movement: "Words fade from blur(8px) y+8px to crisp sharp focus at +110ms stagger",
+      name: "AI Stream Word Blur-Reveal",
+      section: "W.19",
+      summary: "Soft token-by-token blur-to-sharp reveal mirroring modern AI streaming UI.",
+      target: "AI assistant streaming responses, hero taglines, onboarding copy",
+      trigger: "Loop"
+    },
+    {
+      category: "Loaders & Feedback",
+      cssCode: ".ptr-drawer { transition: height 320ms cubic-bezier(0.22, 1, 0.36, 1); }",
+      difficulty: "Medium",
+      duration: "2.4 s cycle",
+      easing: "spring",
+      id: "pull-to-refresh",
+      movement: "Header pulls downward revealing rotating sync badge before snapping shut",
+      name: "Mobile Pull-to-Refresh Spring Bar",
+      section: "W.20",
+      summary: "Native mobile pull-down overscroll indicator transitioning into refresh spin.",
+      target: "Mobile feeds, inbox lists, live market tickers",
+      trigger: "Interactive"
+    },
+    {
+      category: "Loaders & Feedback",
+      cssCode: ".upload-bar { transition: width 220ms linear; background: var(--accent); }",
+      difficulty: "Easy",
+      duration: "2.6 s cycle",
+      easing: "ease-out",
+      id: "upload-dropzone-progress",
+      movement: "File row bar fills smoothly 0% -> 100% and flips status pill to verified check",
+      name: "Chunked File Upload & Check Complete",
+      section: "W.21",
+      summary: "End-to-end file upload progress bar culminating in crisp completion badge.",
+      target: "File dropzones, cloud asset importers, deploy pipelines",
+      trigger: "Loop"
+    },
+    {
+      category: "Backgrounds & UI",
+      cssCode: ".ribbon-a { transform: rotate(-3deg); animation: marquee 12s linear infinite; }\n.ribbon-b { transform: rotate(3deg); animation: marqueeReverse 12s linear infinite; }",
+      difficulty: "Easy",
+      duration: "12 s linear",
+      easing: "linear",
+      id: "kinetic-marquee-tilt",
+      movement: "Two opposing rotated ribbons stream infinitely in opposite X directions",
+      name: "Cross-Tilted Dual Kinetic Marquee",
+      section: "W.22",
+      summary: "High-energy diagonal intersecting ticker bands gliding in counter-flow.",
+      target: "Event hero bands, streetwear stores, launch announcement strips",
+      trigger: "Loop"
+    },
+    {
+      category: "Backgrounds & UI",
+      cssCode: ".mesh-bg { background: radial-gradient(circle at 20% 30%, var(--accent), transparent 55%), radial-gradient(circle at 80% 25%, var(--accent2), transparent 55%); background-size: 160% 160%; animation: meshShift 12s ease-in-out infinite alternate; }",
+      difficulty: "Easy",
+      duration: "5 s / 12 s alternate",
+      easing: "ease-in-out",
+      id: "mesh-lava-canvas",
+      movement: "Multi-focal radial color pockets drift organically across background canvas",
+      name: "Flowing Fluid Mesh Gradient Canvas",
+      section: "W.23",
+      slotAssignment: {
+        label: "Use as Ambient BG",
+        slot: "background",
+        value: "mesh-lava"
+      },
+      summary: "Silk-smooth liquid radial gradient canvas driven by theme palette accents.",
+      target: "Stripe-style hero backdrops, SaaS auth panels, feature highlights",
+      trigger: "Loop"
+    },
+    {
+      category: "Backgrounds & UI",
+      cssCode: ".radar-beam { background: conic-gradient(from 0deg, transparent 70%, color-mix(in srgb, var(--accent2) 65%, transparent) 100%); animation: spin 2.4s linear infinite; }",
+      difficulty: "Medium",
+      duration: "2.4 s linear",
+      easing: "linear",
+      id: "sonar-radar-sweep",
+      movement: "Conic gradient beam sweeps 360deg lighting concentric range rings & blips",
+      name: "Telemetry Conic Radar Sweep",
+      section: "W.24",
+      slotAssignment: {
+        label: "Use as Ambient BG",
+        slot: "background",
+        value: "radar-grid"
+      },
+      summary: "Live tactical radar scanner illuminating perimeter dots on each sweep.",
+      target: "Security monitors, network status maps, dark telemetry backgrounds",
+      trigger: "Loop"
+    },
+    {
+      category: "Backgrounds & UI",
+      cssCode: ".glass-glint { transform: translateX(-140%) skewX(-22deg); animation: glassSweep 2.6s ease-in-out infinite; }",
+      difficulty: "Easy",
+      duration: "2.6 s infinite",
+      easing: "ease-in-out",
+      id: "breathing-glass-card",
+      movement: "Diagonal specular light glint glides cleanly across frosted acrylic glass",
+      name: "Refractive Glass Specular Rim Sweep",
+      section: "W.25",
+      summary: "Crisp optical sheen glancing across glassmorphic surface boundaries.",
+      target: "Frosted glass cards, AI billing panels, hardware spec previews",
+      trigger: "Loop"
+    },
+    {
+      category: "Backgrounds & UI",
+      cssCode: ".beam-cone { clip-path: polygon(45% 0%, 55% 0%, 100% 100%, 0% 100%); filter: blur(18px); }",
+      difficulty: "Easy",
+      duration: "4 s alternate",
+      easing: "ease-in-out",
+      id: "spotlight-beam-hero",
+      movement: "Twin soft overhead light cones sway smoothly above centered headline",
+      name: "Dual Volumetric Stage Spotlights",
+      section: "W.26",
+      summary: "Atmospheric dark-stage spotlight cones framing primary product typography.",
+      target: "Dark hero landing headers, keynote product launches",
+      trigger: "Loop"
     }
   ],
   recipes: [
@@ -4177,9 +4792,19 @@ var motions_default = {
           label: "Drifting Accent Glow"
         },
         {
+          badge: "Mesh",
+          id: "mesh-lava",
+          label: "Flowing Gradient Mesh"
+        },
+        {
           badge: "3D Grid",
           id: "grid-floor",
           label: "Synthwave Perspective Grid"
+        },
+        {
+          badge: "Radar",
+          id: "radar-grid",
+          label: "Radar Pulse Horizon"
         },
         {
           badge: "Texture",
@@ -4254,6 +4879,11 @@ var motions_default = {
           label: "3D Lift & Specular Tilt"
         },
         {
+          badge: "Prism",
+          id: "holo-foil",
+          label: "Holographic Foil Tilt"
+        },
+        {
           badge: "Houdini",
           id: "conic-glow",
           label: "Rotating Conic Border"
@@ -4321,9 +4951,19 @@ var motions_default = {
           label: "Spring Scale Morph"
         },
         {
+          badge: "ViewAPI",
+          id: "view-morph",
+          label: "View Blur-Zoom Morph"
+        },
+        {
           badge: "Clip",
           id: "circle-reveal",
           label: "Iris Circle Reveal"
+        },
+        {
+          badge: "Curtain",
+          id: "curtain-split",
+          label: "Split Curtain Wipe"
         },
         {
           badge: "350ms",
@@ -5222,6 +5862,7 @@ function suggestFontPairings(index2, styleIdOrMood) {
 
 // core/mcpServer.ts
 var MAX_RESPONSE_BYTES = 48 * 1024;
+var MAX_MOTIONS_RESOURCE_BYTES = 128 * 1024;
 var MAX_TOOL_INPUT_ELEMENTS = 256;
 var READ_ONLY_ANNOTATIONS = {
   readOnlyHint: true,
@@ -5584,7 +6225,7 @@ function createDesignListMcpServer(index2, options = {}) {
       inputSchema: z2.strictObject({
         category: SafeOptionalFamilySchema.describe("Optional category filter (e.g. Entrances, Hover & 3D, Clicks & Transitions, Text)"),
         query: SafeTextQuerySchema.optional().describe('Optional keyword filter (e.g. "confetti", "spotlight", "blur", "3d")'),
-        limit: z2.number().int().min(1).max(50).optional().describe("Max results to return (default 25)")
+        limit: z2.number().int().min(1).max(150).optional().describe("Max results to return (default 50)")
       }),
       annotations: READ_ONLY_ANNOTATIONS
     },
@@ -5600,7 +6241,7 @@ function createDesignListMcpServer(index2, options = {}) {
         }
         return true;
       });
-      const maxCount = Math.min(Math.max(limit ?? 25, 1), 50);
+      const maxCount = Math.min(Math.max(limit ?? 50, 1), 150);
       return formatResponse({
         total: allEffects.length,
         matched: filtered.length,
@@ -5671,8 +6312,8 @@ function createDesignListMcpServer(index2, options = {}) {
       mimeType: "application/json"
     },
     async (uri) => {
-      const text = JSON.stringify(index2.dataset.motions, null, 2);
-      if (utf8ByteLength(text) > MAX_RESPONSE_BYTES) {
+      const text = JSON.stringify(index2.dataset.motions);
+      if (utf8ByteLength(text) > MAX_MOTIONS_RESOURCE_BYTES) {
         throw new ProtocolError(ProtocolErrorCode.InternalError, "Motions resource exceeded size limit");
       }
       return {

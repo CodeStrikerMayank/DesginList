@@ -54,6 +54,7 @@ export const EffectSandbox: React.FC<EffectSandboxProps> = ({
   const [activeTab, setActiveTab] = useState(0);
   const [burgerOpen, setBurgerOpen] = useState(false);
   const [faqOpen, setFaqOpen] = useState(true);
+  const [autoPhase, setAutoPhase] = useState(0);
   const scrambleTimerRef = useRef<number | null>(null);
 
   // Subtle autonomous playback loops for interactive showcase cards (no manual clicks required)
@@ -145,6 +146,32 @@ export const EffectSandbox: React.FC<EffectSandboxProps> = ({
 
     if (effectId === 'swipe-deck') {
       const iv = window.setInterval(() => setDeckIndex((i) => i + 1), 2400);
+      return () => window.clearInterval(iv);
+    }
+
+    const phasedEffects = new Set([
+      'youtube-buffer-bar',
+      'stepped-terminal-spinner',
+      'view-transition-morph',
+      'iris-shutter-wipe',
+      'pixel-dissolve-grid',
+      'drawer-sheet-slide',
+      'command-palette-pop',
+      'pill-elastic-tabs',
+      'confetti-like-heart',
+      'neomorphic-soft-press',
+      'magnetic-dock-bounce',
+      'parallax-layers-depth',
+      'carousel-coverflow-3d',
+      'sticky-shrink-navbar',
+      'masonry-bento-shift',
+      'counter-odometer',
+      'blur-word-stagger',
+      'pull-to-refresh',
+      'upload-dropzone-progress',
+    ]);
+    if (phasedEffects.has(effectId)) {
+      const iv = window.setInterval(() => setAutoPhase((p) => (p + 1) % 6), 1400);
       return () => window.clearInterval(iv);
     }
   }, [effectId]);
@@ -1119,6 +1146,837 @@ export const EffectSandbox: React.FC<EffectSandboxProps> = ({
           >
             <div className="overflow-hidden truncate">Grid Accordion Smooth Expand</div>
           </div>
+        </div>
+      );
+
+    // --- BUFFERING SUITE (ALL TYPES) ---
+    case 'dual-ring-buffer':
+      return (
+        <div className="relative w-12 h-12 flex items-center justify-center">
+          <div className="dl-buf-dual-outer absolute inset-0" />
+          <div className="dl-buf-dual-inner w-7 h-7" />
+        </div>
+      );
+
+    case 'ios-spinner-blade':
+      return (
+        <div className="relative w-10 h-10 flex items-center justify-center">
+          {Array.from({ length: 12 }).map((_, i) => (
+            <span
+              key={i}
+              className="dl-buf-ios-blade absolute w-[2.5px] h-2.5 rounded-full"
+              style={{
+                backgroundColor: text,
+                transform: `rotate(${i * 30}deg) translateY(-13px)`,
+                animationDelay: `${(-11 + i) * 0.083}s`,
+              }}
+            />
+          ))}
+        </div>
+      );
+
+    case 'material-dash-arc':
+      return (
+        <svg viewBox="0 0 50 50" className="dl-buf-material-svg w-11 h-11" aria-hidden="true">
+          <circle
+            cx="25"
+            cy="25"
+            r="19"
+            fill="none"
+            stroke={accent}
+            strokeWidth="4"
+            strokeLinecap="round"
+            className="dl-buf-material-arc"
+          />
+        </svg>
+      );
+
+    case 'orbital-atom-spinner':
+      return (
+        <div className="relative w-14 h-14 flex items-center justify-center" style={{ perspective: '240px' }}>
+          <div
+            className="dl-buf-orbit-a absolute inset-1 rounded-full border-t-[3px] border-l-[3px] border-transparent"
+            style={{ borderTopColor: accent, borderLeftColor: accent }}
+          />
+          <div
+            className="dl-buf-orbit-b absolute inset-1 rounded-full border-t-[3px] border-l-[3px] border-transparent"
+            style={{ borderTopColor: accent2, borderLeftColor: accent2 }}
+          />
+          <div
+            className="dl-buf-orbit-c absolute inset-1 rounded-full border-t-[3px] border-l-[3px] border-transparent"
+            style={{ borderTopColor: text, borderLeftColor: text }}
+          />
+          <span className="w-2 h-2 rounded-full" style={{ backgroundColor: accent }} />
+        </div>
+      );
+
+    case 'youtube-buffer-bar': {
+      const playPct = 22 + (autoPhase % 5) * 14;
+      const bufPct = Math.min(96, playPct + 24);
+      return (
+        <div
+          className="w-4/5 p-3 border flex flex-col gap-2.5"
+          style={{ backgroundColor: surface2, borderColor: border, borderRadius: `${Math.min(rCard, 12)}px` }}
+        >
+          <div className="flex items-center justify-between text-[10px] font-mono" style={{ color: muted }}>
+            <span className="flex items-center gap-1.5">
+              <span className="dl-ring-spinner w-3.5 h-3.5 inline-block" />
+              Buffering stream...
+            </span>
+            <span style={{ color: text }}>{playPct}%</span>
+          </div>
+          <div className="relative h-2 w-full rounded-full overflow-hidden bg-black/40">
+            <div
+              className="absolute inset-y-0 left-0 rounded-full transition-all duration-500"
+              style={{ width: `${bufPct}%`, backgroundColor: accent2, opacity: 0.35 }}
+            />
+            <div
+              className="absolute inset-y-0 left-0 rounded-full transition-all duration-300"
+              style={{ width: `${playPct}%`, backgroundColor: accent }}
+            />
+          </div>
+        </div>
+      );
+    }
+
+    case 'netflix-pulse-ring':
+      return (
+        <div className="relative w-20 h-20 flex items-center justify-center">
+          {[0, 0.65, 1.3].map((delay, i) => (
+            <span
+              key={i}
+              className="dl-buf-sonar-ring absolute w-10 h-10 rounded-full border-2"
+              style={{ borderColor: i === 1 ? accent2 : accent, animationDelay: `${delay}s` }}
+            />
+          ))}
+          <div
+            className="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold text-white"
+            style={{ backgroundColor: accent }}
+          >
+            HD
+          </div>
+        </div>
+      );
+
+    case 'shimmer-card-skeleton':
+      return (
+        <div
+          className="w-4/5 p-2.5 border flex items-center gap-2.5"
+          style={{ backgroundColor: surface2, borderColor: border, borderRadius: `${Math.min(rCard, 12)}px` }}
+        >
+          <div className="dl-skeleton w-9 h-9 rounded-full shrink-0" />
+          <div className="flex-1 space-y-1.5">
+            <div className="dl-skeleton h-2.5 w-3/4 rounded" />
+            <div className="dl-skeleton h-2 w-1/2 rounded" />
+            <div className="dl-skeleton h-2 w-5/6 rounded" />
+          </div>
+        </div>
+      );
+
+    case 'typing-chat-bubble':
+      return (
+        <div
+          className="px-4 py-2.5 rounded-2xl rounded-bl-sm border flex items-center gap-1.5"
+          style={{ backgroundColor: surface2, borderColor: accent }}
+        >
+          {[0, 0.18, 0.36].map((delay, i) => (
+            <span
+              key={i}
+              className="dl-dot-bounce w-2 h-2 rounded-full"
+              style={{ backgroundColor: i === 1 ? accent2 : accent, animationDelay: `${delay}s` }}
+            />
+          ))}
+        </div>
+      );
+
+    case 'newton-cradle-dots':
+      return (
+        <div className="flex items-center justify-center gap-1 pt-4">
+          <span className="dl-buf-newton-left w-3 h-3 rounded-full" style={{ backgroundColor: accent }} />
+          <span className="w-3 h-3 rounded-full" style={{ backgroundColor: text, opacity: 0.7 }} />
+          <span className="w-3 h-3 rounded-full" style={{ backgroundColor: text, opacity: 0.7 }} />
+          <span className="dl-buf-newton-right w-3 h-3 rounded-full" style={{ backgroundColor: accent2 }} />
+        </div>
+      );
+
+    case 'gooey-metaball-merge':
+      return (
+        <div className="relative w-36 h-12 flex items-center justify-center">
+          <motion.div
+            animate={{ x: [-22, 0, -22], scale: [1, 1.18, 1] }}
+            transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+            className="w-6 h-6 rounded-full"
+            style={{ backgroundColor: accent }}
+          />
+          <motion.div
+            animate={{ x: [22, 0, 22], scale: [1, 1.18, 1] }}
+            transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+            className="w-6 h-6 rounded-full -ml-2"
+            style={{ backgroundColor: accent2 }}
+          />
+        </div>
+      );
+
+    case 'infinity-path-loop':
+      return (
+        <svg viewBox="0 0 120 50" className="w-28 h-12" aria-hidden="true">
+          <path
+            d="M30,25 C30,10 10,10 10,25 C10,40 30,40 45,25 C60,10 80,10 90,25 C100,40 110,35 110,25 C110,15 100,10 90,25 C80,40 60,40 45,25 Z"
+            fill="none"
+            stroke={border}
+            strokeWidth="4"
+          />
+          <path
+            d="M30,25 C30,10 10,10 10,25 C10,40 30,40 45,25 C60,10 80,10 90,25 C100,40 110,35 110,25 C110,15 100,10 90,25 C80,40 60,40 45,25 Z"
+            fill="none"
+            stroke={accent}
+            strokeWidth="4"
+            strokeLinecap="round"
+            className="dl-buf-infinity"
+          />
+        </svg>
+      );
+
+    case 'indeterminate-rail':
+      return (
+        <div
+          className="w-4/5 p-3 border space-y-2"
+          style={{ backgroundColor: surface2, borderColor: border, borderRadius: `${Math.min(rCard, 12)}px` }}
+        >
+          <div className="h-1.5 w-full rounded-full overflow-hidden bg-black/30 relative">
+            <div
+              className="dl-buf-indeterminate h-full w-1/2 rounded-full"
+              style={{ background: `linear-gradient(90deg, ${accent}, ${accent2})` }}
+            />
+          </div>
+          <div className="text-[10px] font-mono text-center" style={{ color: muted }}>
+            Loading route chunk...
+          </div>
+        </div>
+      );
+
+    case 'hour-sand-flip':
+      return (
+        <div
+          className="dl-buf-cube w-10 h-10"
+          style={{
+            background: `linear-gradient(135deg, ${accent}, ${accent2})`,
+            borderRadius: `${Math.min(rCard, 10)}px`,
+          }}
+        />
+      );
+
+    case 'dna-helix-wave':
+      return (
+        <div className="flex items-center justify-center gap-2 h-14">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <span
+              key={i}
+              className="dl-buf-dna-dot w-2 h-2 rounded-full"
+              style={{
+                backgroundColor: i % 2 === 0 ? accent : accent2,
+                animationDelay: `${i * 0.11}s`,
+              }}
+            />
+          ))}
+        </div>
+      );
+
+    case 'orbiting-planets-loader':
+      return (
+        <div className="relative w-16 h-16 flex items-center justify-center">
+          <span className="w-3 h-3 rounded-full" style={{ backgroundColor: accent }} />
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ duration: 1.7, repeat: Infinity, ease: 'linear' }}
+            className="absolute w-9 h-9 rounded-full border"
+            style={{ borderColor: border }}
+          >
+            <span
+              className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full"
+              style={{ backgroundColor: accent2 }}
+            />
+          </motion.div>
+          <motion.div
+            animate={{ rotate: -360 }}
+            transition={{ duration: 2.8, repeat: Infinity, ease: 'linear' }}
+            className="absolute w-14 h-14 rounded-full border"
+            style={{ borderColor: border }}
+          >
+            <span
+              className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full"
+              style={{ backgroundColor: accent }}
+            />
+          </motion.div>
+        </div>
+      );
+
+    case 'stepped-terminal-spinner': {
+      const glyph = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴'][autoPhase % 6];
+      const blocks = (autoPhase % 6) + 3;
+      const pct = Math.min(98, blocks * 12);
+      return (
+        <div
+          className="w-4/5 px-3 py-2 border font-mono text-[11px]"
+          style={{ backgroundColor: surface2, borderColor: border, borderRadius: '8px', color: accent2 }}
+        >
+          <div>
+            {glyph} [{`${'█'.repeat(blocks)}${'░'.repeat(8 - blocks)}`}] {pct}%
+          </div>
+        </div>
+      );
+    }
+
+    // --- INTERNET-WIDE TRANSITIONS & MICRO-INTERACTIONS ---
+    case 'view-transition-morph': {
+      const expanded = autoPhase % 2 === 1;
+      return (
+        <motion.div
+          animate={{
+            width: expanded ? '86%' : '46%',
+            height: expanded ? '80px' : '46px',
+            borderRadius: expanded ? `${rCard}px` : '9999px',
+          }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="border flex items-center justify-center px-3 text-xs font-bold overflow-hidden"
+          style={{
+            background: expanded ? `linear-gradient(135deg, ${accent}, ${accent2})` : surface2,
+            borderColor: border,
+            color: expanded ? '#ffffff' : text,
+          }}
+        >
+          {expanded ? 'Detail Hero View' : 'Compact Tile'}
+        </motion.div>
+      );
+    }
+
+    case 'curtain-split-reveal':
+      return (
+        <div
+          className="relative w-4/5 h-16 border overflow-hidden flex items-center justify-center"
+          style={{ backgroundColor: surface2, borderColor: border, borderRadius: `${Math.min(rCard, 12)}px` }}
+        >
+          <span className="text-xs font-extrabold" style={{ color: text }}>Scene Unveiled</span>
+          <div
+            className="dl-buf-curtain-l absolute inset-y-0 left-0 w-1/2 border-r"
+            style={{ backgroundColor: accent, borderColor: 'rgba(255,255,255,0.2)' }}
+          />
+          <div
+            className="dl-buf-curtain-r absolute inset-y-0 right-0 w-1/2 border-l"
+            style={{ backgroundColor: accent2, borderColor: 'rgba(255,255,255,0.2)' }}
+          />
+        </div>
+      );
+
+    case 'iris-shutter-wipe': {
+      const open = autoPhase % 2 === 1;
+      return (
+        <div
+          className="relative w-4/5 h-16 border overflow-hidden flex items-center justify-center"
+          style={{ backgroundColor: surface2, borderColor: border, borderRadius: `${Math.min(rCard, 12)}px` }}
+        >
+          <span className="text-xs font-bold" style={{ color: text }}>Shutter Reveal</span>
+          <div className="absolute inset-0 grid grid-rows-4 pointer-events-none">
+            {[0, 1, 2, 3].map((row) => (
+              <motion.div
+                key={row}
+                animate={{ scaleY: open ? 0 : 1 }}
+                transition={{ duration: 0.35, delay: row * 0.06, ease: [0.16, 1, 0.3, 1] }}
+                style={{ originY: 0, backgroundColor: row % 2 === 0 ? accent : accent2 }}
+              />
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    case 'pixel-dissolve-grid': {
+      const hidden = autoPhase % 2 === 1;
+      return (
+        <div className="relative w-4/5 h-16 border overflow-hidden flex items-center justify-center" style={{ backgroundColor: surface2, borderColor: border, borderRadius: `${Math.min(rCard, 12)}px` }}>
+          <span className="text-xs font-mono font-bold" style={{ color: text }}>NEXT FRAME</span>
+          <div className="absolute inset-0 grid grid-cols-4 grid-rows-3 pointer-events-none">
+            {Array.from({ length: 12 }).map((_, idx) => (
+              <motion.div
+                key={idx}
+                animate={{ opacity: hidden ? 0 : 1, scale: hidden ? 0.5 : 1 }}
+                transition={{ duration: 0.24, delay: (idx % 4) * 0.05 + Math.floor(idx / 4) * 0.05 }}
+                style={{ backgroundColor: idx % 2 === 0 ? accent : accent2 }}
+              />
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    case 'drawer-sheet-slide': {
+      const open = autoPhase % 2 === 1;
+      return (
+        <div
+          className="relative w-32 h-24 border overflow-hidden flex items-end"
+          style={{ backgroundColor: surface, borderColor: border, borderRadius: '14px' }}
+        >
+          <div className="w-full text-center pb-10 text-[9px] font-mono" style={{ color: muted }}>
+            App View
+          </div>
+          <motion.div
+            animate={{ y: open ? 0 : 48 }}
+            transition={{ type: 'spring', stiffness: 320, damping: 26 }}
+            className="absolute bottom-0 inset-x-0 h-14 p-2 border-t flex flex-col items-center justify-between"
+            style={{ backgroundColor: surface2, borderColor: accent, borderRadius: '12px 12px 0 0' }}
+          >
+            <span className="w-7 h-1 rounded-full bg-white/30" />
+            <span className="text-[10px] font-bold" style={{ color: text }}>Action Sheet</span>
+          </motion.div>
+        </div>
+      );
+    }
+
+    case 'command-palette-pop': {
+      const rowIdx = autoPhase % 3;
+      const visible = autoPhase % 5 !== 4;
+      return (
+        <motion.div
+          animate={{ scale: visible ? 1 : 0.9, opacity: visible ? 1 : 0.25 }}
+          transition={{ duration: 0.22 }}
+          className="w-4/5 p-2 border space-y-1 text-[10px] font-mono"
+          style={{ backgroundColor: surface2, borderColor: border, borderRadius: `${Math.min(rCard, 12)}px` }}
+        >
+          <div className="flex items-center justify-between px-1.5 pb-1 border-b" style={{ borderColor: border, color: muted }}>
+            <span>Search commands...</span>
+            <span>⌘K</span>
+          </div>
+          {['Apply Motion', 'Switch Palette', 'Export Spec'].map((cmd, idx) => (
+            <div
+              key={cmd}
+              className="px-2 py-0.5 rounded flex justify-between"
+              style={{
+                backgroundColor: rowIdx === idx ? accent : 'transparent',
+                color: rowIdx === idx ? '#ffffff' : text,
+              }}
+            >
+              <span>{cmd}</span>
+            </div>
+          ))}
+        </motion.div>
+      );
+    }
+
+    case 'pill-elastic-tabs': {
+      const idx = autoPhase % 3;
+      return (
+        <div
+          className="flex p-1 rounded-full border relative"
+          style={{ backgroundColor: surface2, borderColor: border }}
+        >
+          {['Day', 'Week', 'Year'].map((label, i) => (
+            <div
+              key={label}
+              className="relative px-3 py-1 text-[11px] font-bold rounded-full z-10"
+              style={{ color: idx === i ? '#ffffff' : muted }}
+            >
+              {idx === i && (
+                <motion.span
+                  layoutId="elastic-pill-loop"
+                  transition={{ type: 'spring', stiffness: 450, damping: 22 }}
+                  className="absolute inset-0 rounded-full -z-10"
+                  style={{ backgroundColor: accent }}
+                />
+              )}
+              {label}
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    case 'confetti-like-heart': {
+      const liked = autoPhase % 2 === 1;
+      return (
+        <div className="relative flex items-center justify-center">
+          {liked && (
+            <motion.span
+              initial={{ scale: 0.4, opacity: 0.9 }}
+              animate={{ scale: 2.1, opacity: 0 }}
+              transition={{ duration: 0.55 }}
+              className="absolute w-7 h-7 rounded-full border-2 border-rose-400"
+            />
+          )}
+          <motion.div
+            animate={{ scale: liked ? [0.75, 1.32, 1] : 1 }}
+            transition={{ duration: 0.4 }}
+          >
+            <Heart
+              className="w-7 h-7"
+              style={{ color: liked ? '#f43f5e' : muted, fill: liked ? '#f43f5e' : 'none' }}
+            />
+          </motion.div>
+        </div>
+      );
+    }
+
+    case 'holographic-foil-card':
+      return (
+        <div
+          className="dl-buf-holo w-4/5 h-16 px-4 border flex items-center justify-between"
+          style={{ borderColor: accent2, borderRadius: `${rCard}px`, backgroundColor: surface2, color: text }}
+        >
+          <div>
+            <div className="text-xs font-extrabold">Holo Pass</div>
+            <div className="text-[10px] font-mono" style={{ color: muted }}>Prism Foil</div>
+          </div>
+          <Sparkles className="w-4 h-4" style={{ color: accent2 }} />
+        </div>
+      );
+
+    case 'neomorphic-soft-press': {
+      const pressed = autoPhase % 2 === 1;
+      return (
+        <div
+          className="px-5 py-2.5 text-xs font-bold transition-all duration-150"
+          style={{
+            backgroundColor: surface2,
+            borderRadius: `${Math.min(rCard, 14)}px`,
+            color: pressed ? accent : text,
+            boxShadow: pressed
+              ? 'inset 4px 4px 10px rgba(0,0,0,0.6), inset -3px -3px 8px rgba(255,255,255,0.06)'
+              : '6px 6px 14px rgba(0,0,0,0.5), -4px -4px 10px rgba(255,255,255,0.06)',
+          }}
+        >
+          {pressed ? 'Pressed' : 'Soft Pad'}
+        </div>
+      );
+    }
+
+    case 'magnetic-dock-bounce': {
+      const bump = autoPhase % 2 === 1;
+      return (
+        <motion.div
+          animate={{ y: bump ? -4 : 0, scale: bump ? 1.08 : 1 }}
+          transition={{ type: 'spring', stiffness: 420, damping: 18 }}
+          className="relative p-3 border"
+          style={{ backgroundColor: surface2, borderColor: border, borderRadius: `${Math.min(rCard, 14)}px` }}
+        >
+          <Bell className="w-5 h-5" style={{ color: text }} />
+          <motion.span
+            animate={{ scale: bump ? 1.25 : 1 }}
+            transition={{ type: 'spring', stiffness: 460, damping: 16 }}
+            className="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold text-white"
+            style={{ backgroundColor: accent }}
+          >
+            {(autoPhase % 5) + 1}
+          </motion.span>
+        </motion.div>
+      );
+    }
+
+    case 'parallax-layers-depth': {
+      const shift = autoPhase % 2 === 1;
+      return (
+        <div className="relative w-4/5 h-16 flex items-center justify-center">
+          <motion.div
+            animate={{ x: shift ? -6 : 6, y: shift ? -2 : 2 }}
+            transition={{ duration: 0.9, ease: 'easeInOut' }}
+            className="absolute inset-2 border opacity-40"
+            style={{ borderColor: border, borderRadius: `${Math.min(rCard, 10)}px`, backgroundColor: surface }}
+          />
+          <motion.div
+            animate={{ x: shift ? 8 : -8, y: shift ? 3 : -3 }}
+            transition={{ duration: 0.9, ease: 'easeInOut' }}
+            className="relative px-4 py-2 border shadow-lg text-xs font-bold"
+            style={{ backgroundColor: surface2, borderColor: accent, borderRadius: `${Math.min(rCard, 10)}px`, color: text }}
+          >
+            Z-Depth Stack
+          </motion.div>
+        </div>
+      );
+    }
+
+    case 'ken-burns-zoom':
+      return (
+        <div
+          className="w-4/5 h-16 border overflow-hidden relative flex items-center justify-center"
+          style={{ borderColor: border, borderRadius: `${Math.min(rCard, 12)}px` }}
+        >
+          <div
+            className="dl-buf-kenburns absolute inset-0"
+            style={{ background: `linear-gradient(135deg, ${accent}, ${surface2}, ${accent2})` }}
+          />
+          <span className="relative z-10 px-2.5 py-0.5 rounded bg-black/50 text-[10px] font-mono text-white">
+            KEN BURNS 1.22x
+          </span>
+        </div>
+      );
+
+    case 'carousel-coverflow-3d': {
+      const active = autoPhase % 3;
+      return (
+        <div className="flex items-center justify-center gap-1.5 w-full" style={{ perspective: '420px' }}>
+          {[0, 1, 2].map((i) => {
+            const offset = i - active;
+            return (
+              <motion.div
+                key={i}
+                animate={{
+                  rotateY: offset === 0 ? 0 : offset < 0 ? 32 : -32,
+                  scale: offset === 0 ? 1.08 : 0.82,
+                  opacity: offset === 0 ? 1 : 0.65,
+                }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="w-12 h-14 border flex items-center justify-center text-[10px] font-bold"
+                style={{
+                  backgroundColor: offset === 0 ? accent : surface2,
+                  borderColor: border,
+                  borderRadius: '10px',
+                  color: offset === 0 ? '#ffffff' : text,
+                }}
+              >
+                0{i + 1}
+              </motion.div>
+            );
+          })}
+        </div>
+      );
+    }
+
+    case 'sticky-shrink-navbar': {
+      const compact = autoPhase % 2 === 1;
+      return (
+        <motion.div
+          animate={{
+            width: compact ? '66%' : '92%',
+            borderRadius: compact ? '9999px' : '10px',
+            paddingLeft: compact ? '12px' : '10px',
+            paddingRight: compact ? '12px' : '10px',
+          }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          className="h-9 border flex items-center justify-between text-[10px] font-bold"
+          style={{ backgroundColor: surface2, borderColor: compact ? accent : border, color: text }}
+        >
+          <span>NAV</span>
+          <span className="px-2 py-0.5 rounded-full text-white text-[9px]" style={{ backgroundColor: accent }}>
+            {compact ? 'Pill' : 'Full'}
+          </span>
+        </motion.div>
+      );
+    }
+
+    case 'masonry-bento-shift': {
+      const wideFirst = autoPhase % 2 === 0;
+      return (
+        <div className="grid grid-cols-3 gap-1.5 w-4/5 h-16">
+          <motion.div
+            layout
+            transition={{ type: 'spring', stiffness: 320, damping: 26 }}
+            className={`${wideFirst ? 'col-span-2' : 'col-span-1'} rounded-lg border flex items-center justify-center text-[10px] font-bold`}
+            style={{ backgroundColor: accent, borderColor: border, color: '#ffffff' }}
+          >
+            A
+          </motion.div>
+          <motion.div
+            layout
+            transition={{ type: 'spring', stiffness: 320, damping: 26 }}
+            className={`${wideFirst ? 'col-span-1' : 'col-span-2'} rounded-lg border flex items-center justify-center text-[10px] font-bold`}
+            style={{ backgroundColor: surface2, borderColor: border, color: text }}
+          >
+            B
+          </motion.div>
+        </div>
+      );
+    }
+
+    case 'glitch-cyber-slice':
+      return (
+        <div className="px-4 py-2 font-mono text-base font-black tracking-widest" style={{ color: text }}>
+          <span className="dl-buf-glitch" data-text="SYS://GLITCH">
+            SYS://GLITCH
+          </span>
+        </div>
+      );
+
+    case 'counter-odometer': {
+      const digits = ['0', '1', '2', '3', '4', '5'];
+      const offset = autoPhase % 6;
+      return (
+        <div
+          className="px-4 py-2 border flex items-center gap-1 font-mono text-lg font-extrabold"
+          style={{ backgroundColor: surface2, borderColor: border, borderRadius: `${Math.min(rCard, 12)}px`, color: accent }}
+        >
+          <span>$</span>
+          <span>9</span>
+          <div className="h-6 overflow-hidden">
+            <motion.div
+              animate={{ y: -offset * 24 }}
+              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+              className="flex flex-col leading-6"
+            >
+              {digits.map((d) => (
+                <span key={d}>{d}</span>
+              ))}
+            </motion.div>
+          </div>
+          <span>K</span>
+        </div>
+      );
+    }
+
+    case 'blur-word-stagger': {
+      const words = ['Design', 'tokens', 'stream', 'live'];
+      const visibleCount = (autoPhase % 5) + 1;
+      return (
+        <div className="flex flex-wrap items-center justify-center gap-1.5 px-3 text-xs font-bold" style={{ color: text }}>
+          {words.map((w, i) => {
+            const shown = i < visibleCount;
+            return (
+              <span
+                key={w}
+                className="transition-all duration-300"
+                style={{
+                  opacity: shown ? 1 : 0.15,
+                  filter: shown ? 'blur(0px)' : 'blur(6px)',
+                  transform: shown ? 'translateY(0)' : 'translateY(4px)',
+                  color: i === 2 ? accent : text,
+                }}
+              >
+                {w}
+              </span>
+            );
+          })}
+        </div>
+      );
+    }
+
+    case 'pull-to-refresh': {
+      const pulling = autoPhase % 3 !== 0;
+      return (
+        <div
+          className="w-4/5 h-20 border overflow-hidden flex flex-col"
+          style={{ backgroundColor: surface, borderColor: border, borderRadius: `${Math.min(rCard, 12)}px` }}
+        >
+          <motion.div
+            animate={{ height: pulling ? 28 : 0, opacity: pulling ? 1 : 0 }}
+            transition={{ duration: 0.3 }}
+            className="flex items-center justify-center overflow-hidden"
+            style={{ backgroundColor: surface2 }}
+          >
+            <div className="dl-ring-spinner w-4 h-4" />
+          </motion.div>
+          <div className="flex-1 flex items-center justify-center text-[10px] font-mono" style={{ color: muted }}>
+            {pulling ? 'Refreshing feed...' : 'Pull down'}
+          </div>
+        </div>
+      );
+    }
+
+    case 'upload-dropzone-progress': {
+      const step = autoPhase % 4;
+      const pct = step === 0 ? 25 : step === 1 ? 68 : 100;
+      const done = pct === 100;
+      return (
+        <div
+          className="w-4/5 p-2.5 border space-y-2"
+          style={{ backgroundColor: surface2, borderColor: done ? '#34d399' : border, borderRadius: `${Math.min(rCard, 12)}px` }}
+        >
+          <div className="flex items-center justify-between text-[10px] font-mono">
+            <span style={{ color: text }}>bundle.json</span>
+            <span style={{ color: done ? '#34d399' : accent2 }}>{done ? 'Uploaded ✓' : `${pct}%`}</span>
+          </div>
+          <div className="h-1.5 w-full rounded-full overflow-hidden bg-black/30">
+            <div
+              className="h-full rounded-full transition-all duration-500"
+              style={{ width: `${pct}%`, backgroundColor: done ? '#34d399' : accent }}
+            />
+          </div>
+        </div>
+      );
+    }
+
+    case 'kinetic-marquee-tilt':
+      return (
+        <div className="w-full h-20 overflow-hidden flex flex-col justify-center gap-1.5 relative">
+          <div className="dl-kf-marquee gap-2 -rotate-3">
+            {['SYSTEM', 'MOTION', 'TOKENS', 'SYSTEM', 'MOTION', 'TOKENS'].map((t, i) => (
+              <span
+                key={`a-${i}`}
+                className="px-2 py-0.5 text-[9px] font-mono font-bold text-white"
+                style={{ backgroundColor: accent }}
+              >
+                {t}
+              </span>
+            ))}
+          </div>
+          <div className="dl-kf-marquee gap-2 rotate-3" style={{ animationDirection: 'reverse' }}>
+            {['WEBGL', 'GRID', 'BUFFER', 'WEBGL', 'GRID', 'BUFFER'].map((t, i) => (
+              <span
+                key={`b-${i}`}
+                className="px-2 py-0.5 text-[9px] font-mono font-bold border"
+                style={{ backgroundColor: surface2, borderColor: border, color: text }}
+              >
+                {t}
+              </span>
+            ))}
+          </div>
+        </div>
+      );
+
+    case 'mesh-lava-canvas':
+      return (
+        <div
+          className="dl-buf-mesh-bg w-4/5 h-16 border flex items-center justify-center"
+          style={{ borderColor: border, borderRadius: `${rCard}px` }}
+        >
+          <span className="px-2.5 py-0.5 rounded-full bg-black/45 backdrop-blur-sm text-[10px] font-mono font-bold text-white">
+            Mesh Flow
+          </span>
+        </div>
+      );
+
+    case 'sonar-radar-sweep':
+      return (
+        <div className="relative w-16 h-16 rounded-full border overflow-hidden flex items-center justify-center" style={{ borderColor: accent2, backgroundColor: surface }}>
+          <div className="dl-buf-radar-sweep absolute inset-0" />
+          <span className="w-10 h-10 rounded-full border pointer-events-none" style={{ borderColor: border }} />
+          <span className="w-1.5 h-1.5 rounded-full absolute top-3 right-4" style={{ backgroundColor: accent2 }} />
+          <span className="w-1.5 h-1.5 rounded-full relative z-10" style={{ backgroundColor: accent }} />
+        </div>
+      );
+
+    case 'breathing-glass-card':
+      return (
+        <div
+          className="relative w-4/5 h-16 border overflow-hidden flex items-center justify-center backdrop-blur-md"
+          style={{ backgroundColor: 'rgba(255,255,255,0.06)', borderColor: 'rgba(255,255,255,0.2)', borderRadius: `${rCard}px` }}
+        >
+          <div className="dl-buf-glass-rim absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/35 to-transparent" />
+          <span className="text-xs font-bold text-white">Glass Specular</span>
+        </div>
+      );
+
+    case 'spotlight-beam-hero':
+      return (
+        <div
+          className="relative w-4/5 h-16 border overflow-hidden flex items-center justify-center"
+          style={{ backgroundColor: '#090a0e', borderColor: border, borderRadius: `${Math.min(rCard, 12)}px` }}
+        >
+          <motion.div
+            animate={{ rotate: [-14, 10, -14] }}
+            transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute -top-2 left-6 w-14 h-20 opacity-40 blur-sm pointer-events-none"
+            style={{
+              background: `linear-gradient(180deg, ${accent}, transparent)`,
+              clipPath: 'polygon(35% 0%, 65% 0%, 100% 100%, 0% 100%)',
+            }}
+          />
+          <motion.div
+            animate={{ rotate: [14, -10, 14] }}
+            transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute -top-2 right-6 w-14 h-20 opacity-40 blur-sm pointer-events-none"
+            style={{
+              background: `linear-gradient(180deg, ${accent2}, transparent)`,
+              clipPath: 'polygon(35% 0%, 65% 0%, 100% 100%, 0% 100%)',
+            }}
+          />
+          <span className="relative z-10 text-xs font-bold text-white">Stage Beams</span>
         </div>
       );
 
