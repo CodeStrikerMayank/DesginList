@@ -1,0 +1,133 @@
+[
+  {
+    "body": "'Inter Variable', -apple-system, BlinkMacSystemFont, sans-serif",
+    "bodyWeight": 400,
+    "heading": "'Inter Variable', -apple-system, BlinkMacSystemFont, sans-serif",
+    "headingWeight": 700,
+    "id": "inter-modern",
+    "mono": "'JetBrains Mono', monospace",
+    "name": "Inter Pure",
+    "tracking": "-0.03em"
+  },
+  {
+    "body": "'Plus Jakarta Sans Variable', -apple-system, sans-serif",
+    "bodyWeight": 400,
+    "heading": "'Plus Jakarta Sans Variable', -apple-system, sans-serif",
+    "headingWeight": 700,
+    "id": "plus-jakarta",
+    "name": "Plus Jakarta",
+    "tracking": "-0.025em"
+  },
+  {
+    "body": "'Inter Variable', -apple-system, sans-serif",
+    "bodyWeight": 400,
+    "heading": "'Space Grotesk', -apple-system, sans-serif",
+    "headingWeight": 700,
+    "id": "space-grotesk",
+    "mono": "'Fira Code', monospace",
+    "name": "Space Grotesk",
+    "tracking": "-0.035em"
+  },
+  {
+    "body": "'DM Sans', sans-serif",
+    "bodyWeight": 400,
+    "heading": "'DM Sans', sans-serif",
+    "headingWeight": 700,
+    "id": "dm-sans",
+    "name": "DM Sans Geometric",
+    "tracking": "-0.02em"
+  },
+  {
+    "body": "'Inter Variable', -apple-system, sans-serif",
+    "bodyWeight": 400,
+    "heading": "'Playfair Display', Georgia, serif",
+    "headingWeight": 600,
+    "id": "playfair-editorial",
+    "name": "Playfair Editorial",
+    "tracking": "-0.015em"
+  },
+  {
+    "body": "'Inter Variable', sans-serif",
+    "bodyWeight": 400,
+    "heading": "'Syne Variable', -apple-system, sans-serif",
+    "headingWeight": 800,
+    "id": "syne-expressive",
+    "name": "Syne Brutal",
+    "tracking": "-0.04em"
+  },
+  {
+    "body": "'DM Sans', sans-serif",
+    "bodyWeight": 400,
+    "heading": "'Fraunces', Georgia, serif",
+    "headingWeight": 600,
+    "id": "fraunces-warm",
+    "name": "Fraunces Warmth",
+    "tracking": "-0.02em"
+  },
+  {
+    "body": "'Inter Variable', sans-serif",
+    "bodyWeight": 400,
+    "heading": "'Cinzel', 'Times New Roman', serif",
+    "headingWeight": 700,
+    "id": "cinzel-luxury",
+    "name": "Cinzel Classical",
+    "tracking": "0.08em"
+  },
+  {
+    "body": "'Outfit', sans-serif",
+    "bodyWeight": 400,
+    "heading": "'Outfit', sans-serif",
+    "headingWeight": 600,
+    "id": "outfit-contemporary",
+    "name": "Outfit Tech",
+    "tracking": "-0.02em"
+  },
+  {
+    "body": "'Inter Variable', sans-serif",
+    "bodyWeight": 400,
+    "heading": "'Bricolage Grotesque', sans-serif",
+    "headingWeight": 800,
+    "id": "bricolage-punchy",
+    "name": "Bricolage Neo",
+    "tracking": "-0.035em"
+  },
+  {
+    "body": "'JetBrains Mono', monospace",
+    "bodyWeight": 400,
+    "heading": "'JetBrains Mono', monospace",
+    "headingWeight": 700,
+    "id": "jetbrains-terminal",
+    "mono": "'JetBrains Mono', monospace",
+    "name": "JetBrains Code",
+    "tracking": "-0.01em"
+  },
+  {
+    "body": "'Source Serif 4', Georgia, serif",
+    "bodyWeight": 400,
+    "heading": "'Source Serif 4', Georgia, serif",
+    "headingWeight": 600,
+    "id": "source-serif-literary",
+    "name": "Source Serif",
+    "tracking": "-0.01em"
+  },
+  {
+    "body": "'Inter Variable', sans-serif",
+    "bodyWeight": 400,
+    "heading": "'IBM Plex Mono', monospace",
+    "headingWeight": 600,
+    "id": "ibm-plex-retro",
+    "mono": "'IBM Plex Mono', monospace",
+    "name": "IBM Plex System",
+    "tracking": "-0.02em"
+  },
+  {
+    "body": "'VT323', monospace",
+    "bodyWeight": 400,
+    "heading": "'Press Start 2P', monospace",
+    "headingWeight": 400,
+    "id": "pixel-arcade",
+    "mono": "'VT323', monospace",
+    "name": "8-Bit Arcade",
+    "tracking": "0.02em"
+  }
+]

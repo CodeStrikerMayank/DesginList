@@ -1,0 +1,445 @@
+[
+  {
+    "blocks": [
+      "A",
+      "D",
+      "B",
+      "C",
+      "E"
+    ],
+    "defaultDirection": "light neutral canvas, graphite text, cobalt accent, precise hairline separators; dense but legible hierarchy.",
+    "defaults": {
+      "fontId": "inter-modern",
+      "geometry": {
+        "blur": 0,
+        "borderWidth": 1,
+        "gap": 16,
+        "radius": 8,
+        "shadow": "none"
+      },
+      "motion": "subtle",
+      "palette": {
+        "accent": "#2F5BEA",
+        "accent2": "#4F46E5",
+        "bg": "#F6F7F9",
+        "border": "#E3E6EB",
+        "danger": "#EF4444",
+        "muted": "#6B7280",
+        "success": "#10B981",
+        "surface": "#FFFFFF",
+        "surface2": "#F0F2F5",
+        "text": "#1C1F24"
+      }
+    },
+    "deliverable": "an interactive frontend prototype with explicitly labeled demo data",
+    "group": "Product UI",
+    "id": "workspace-dashboard",
+    "interactive": true,
+    "name": "Project Workspace Dashboard",
+    "placeholders": [
+      "PROJECT",
+      "AUDIENCE",
+      "APPROVED_CONTENT",
+      "BRAND_RULES"
+    ],
+    "renderer": "WorkspaceDashboard",
+    "tagline": "Where do I resume?",
+    "unique": {
+      "acceptance": [
+        "Distinguish personal actions from team activity and preserve empty states.",
+        "Test three cases: a brand-new workspace, an overdue task, and a project with no recent activity.",
+        "Do not fill empty space with fictional productivity numbers."
+      ],
+      "contentPrep": "Choose the user's most important daily decisions. Supply projects, assigned tasks, deadlines and activity records. Distinguish personal responsibility from general team updates.",
+      "layout": "Prioritize work that needs action first, then recent projects, then supporting activity. Do not make every metric or event equally prominent; the dashboard should explain where to resume. Keep the next action clear.",
+      "required": "Show recent work, assigned tasks, deadlines and project activity with clear priorities."
+    }
+  },
+  {
+    "blocks": [
+      "A",
+      "D",
+      "B",
+      "C",
+      "E"
+    ],
+    "defaultDirection": "warm white, ink text, restrained mint selected states; generous spacing and simple controls.",
+    "defaults": {
+      "fontId": "dm-sans",
+      "geometry": {
+        "blur": 0,
+        "borderWidth": 1,
+        "gap": 16,
+        "radius": 12,
+        "shadow": "soft"
+      },
+      "motion": "subtle",
+      "palette": {
+        "accent": "#1F9D6B",
+        "accent2": "#10B981",
+        "bg": "#FAF8F4",
+        "border": "#E8E3DA",
+        "danger": "#D94848",
+        "muted": "#6B6760",
+        "success": "#1F9D6B",
+        "surface": "#FFFFFF",
+        "surface2": "#F4EFEA",
+        "text": "#1B1B1B"
+      }
+    },
+    "deliverable": "an interactive frontend prototype with labeled demo data",
+    "group": "Product UI",
+    "id": "analytics-dashboard",
+    "interactive": true,
+    "name": "Analytics Overview Dashboard",
+    "placeholders": [
+      "PROJECT",
+      "AUDIENCE",
+      "APPROVED_CONTENT",
+      "BRAND_RULES"
+    ],
+    "renderer": "AnalyticsDashboard",
+    "tagline": "Numbers you can trust.",
+    "unique": {
+      "acceptance": [
+        "Change periods and verify every value updates consistently.",
+        "Test a zero denominator, a missing day and a negative change.",
+        "Empty data must not render as zero, and percentages must use the stated calculation."
+      ],
+      "contentPrep": "Define each metric's unit, denominator, aggregation and date range. Prepare comparison-period values and explicit missing-data cases before choosing charts.",
+      "extras": "Calculation rules:\n- Percentage change = (current - previous) / previous x 100, shown with the sign.\n- If previous is 0 or missing, show \"n/a\" instead of 0% or infinity.\n- Missing data renders as a gap or \"no data\", never as zero.\n- Show units and denominators next to every value.\n- Negative change must be understandable without relying on color alone.",
+      "layout": "Give the primary metric a clear place, then explain changes with relevant breakdowns. Keep the active period and comparison basis next to the values they affect.",
+      "required": "Present a primary metric, a date range, a comparison period and supporting breakdowns."
+    }
+  },
+  {
+    "blocks": [
+      "A",
+      "B",
+      "C",
+      "E"
+    ],
+    "defaultDirection": "ivory, charcoal and a single lime accent; oversized headlines, deliberate whitespace, clear hierarchy.",
+    "defaults": {
+      "fontId": "space-grotesk",
+      "geometry": {
+        "blur": 0,
+        "borderWidth": 1,
+        "gap": 20,
+        "radius": 8,
+        "shadow": "soft"
+      },
+      "motion": "subtle",
+      "palette": {
+        "accent": "#C6F135",
+        "accent2": "#84CC16",
+        "bg": "#FAF7EE",
+        "border": "#E4DFCF",
+        "danger": "#EF4444",
+        "muted": "#737370",
+        "success": "#10B981",
+        "surface": "#FFFFFF",
+        "surface2": "#F2EDE0",
+        "text": "#1F1F1D"
+      }
+    },
+    "deliverable": "an editable HTML presentation, 16:9 canvas",
+    "group": "Presentation & Story",
+    "id": "story-presentation",
+    "interactive": true,
+    "name": "Product Story Presentation",
+    "placeholders": [
+      "PROJECT",
+      "AUDIENCE",
+      "APPROVED_CONTENT",
+      "BRAND_RULES"
+    ],
+    "renderer": "StoryPresentation",
+    "tagline": "Six slides, one story.",
+    "unique": {
+      "acceptance": [
+        "Use evidence placeholders instead of invented customer or performance claims.",
+        "Check that the narrative still makes sense without invented quotes or growth figures.",
+        "An evidence placeholder is more useful than a persuasive but unsupported claim."
+      ],
+      "contentPrep": "Choose the user problem, current workflow, proposed approach, three supported capabilities, available evidence and the next action. Keep missing evidence clearly identified.",
+      "extras": "Presentation behavior:\n- 16:9 canvas that scales to the window.\n- Previous and next buttons, left/right arrow-key navigation, and a slide counter (e.g. 2 / 6).\n- Print layout with exactly one slide per page.\n- Keep navigation outside exported/printed slide content.\n- Keep speaker notes separate from visible slide content.\n- One main idea per slide.\n- Use charts only when real comparable values are supplied; include units, source dates and limitations.",
+      "layout": "Use six slides to tell one connected story. Let each capability support the same workflow instead of introducing unrelated features. Reserve the evidence slide for supplied proof.",
+      "required": "Build six slides: problem, current workflow, approach, three capabilities, evidence and next action."
+    }
+  },
+  {
+    "blocks": [
+      "A",
+      "D",
+      "B",
+      "C",
+      "E"
+    ],
+    "defaultDirection": "white, charcoal and vivid green highlights; clearly labeled start, transition and end states.",
+    "defaults": {
+      "fontId": "inter-modern",
+      "geometry": {
+        "blur": 0,
+        "borderWidth": 1,
+        "gap": 24,
+        "radius": 8,
+        "shadow": "soft"
+      },
+      "motion": "expressive",
+      "palette": {
+        "accent": "#22C55E",
+        "accent2": "#15803D",
+        "bg": "#FFFFFF",
+        "border": "#E5E7EB",
+        "danger": "#EF4444",
+        "muted": "#6B7280",
+        "success": "#22C55E",
+        "surface": "#F4F5F6",
+        "surface2": "#E9EBEF",
+        "text": "#17191C"
+      }
+    },
+    "deliverable": "an HTML/CSS/JS interaction study",
+    "group": "Presentation & Story",
+    "id": "scroll-story",
+    "interactive": true,
+    "name": "Scroll Story Section",
+    "placeholders": [
+      "PROJECT",
+      "AUDIENCE",
+      "APPROVED_CONTENT",
+      "BRAND_RULES"
+    ],
+    "renderer": "ScrollStory",
+    "tagline": "Three stages, no scroll hijacking.",
+    "unique": {
+      "acceptance": [
+        "All three stages stay readable without animation, with no trapped or skipped content.",
+        "Scroll in both directions, resize midway, and enable reduced motion."
+      ],
+      "contentPrep": "Prepare three narrative stages and the content that belongs to each. Define a bounded section and a complete static reading order.",
+      "extras": "Interaction rules:\n- Never block or hijack native scroll (no wheel preventDefault, no scroll locking).\n- Drive stage changes from real scroll progress (IntersectionObserver or scroll-linked), never from a decorative timer.\n- Document each trigger and transition.\n- Provide a pause or skip control where motion plays automatically.\n- prefers-reduced-motion: all three stages stack as normal readable content with no animation.",
+      "layout": "Use scroll position to reveal the narrative without taking control away from the reader. Keep captions and images connected. Do not pin more content than the screen can display.",
+      "required": "Reveal three narrative stages as the reader scrolls through a bounded section. Provide explicit start, active and completed states."
+    }
+  },
+  {
+    "blocks": [
+      "A",
+      "B",
+      "C",
+      "E"
+    ],
+    "defaultDirection": "paper white, deep navy and quiet pale-blue panels; precise grid and spacious typography.",
+    "defaults": {
+      "fontId": "plus-jakarta",
+      "geometry": {
+        "blur": 0,
+        "borderWidth": 1,
+        "gap": 20,
+        "radius": 12,
+        "shadow": "soft"
+      },
+      "motion": "subtle",
+      "palette": {
+        "accent": "#2B5FD9",
+        "accent2": "#1D4ED8",
+        "bg": "#FBFBF8",
+        "border": "#D5E0EF",
+        "danger": "#EF4444",
+        "muted": "#52627A",
+        "success": "#10B981",
+        "surface": "#E8F0FA",
+        "surface2": "#D7E5F7",
+        "text": "#0B1F3A"
+      }
+    },
+    "deliverable": "a responsive HTML website",
+    "group": "Marketing",
+    "id": "launch-page",
+    "interactive": false,
+    "name": "Product Launch Page",
+    "placeholders": [
+      "PROJECT",
+      "AUDIENCE",
+      "APPROVED_CONTENT",
+      "BRAND_RULES"
+    ],
+    "renderer": "LaunchPage",
+    "tagline": "One promise, shown working.",
+    "unique": {
+      "acceptance": [
+        "Remove unsupported metrics, testimonials and fake partner logos.",
+        "Follow the page as a first-time visitor.",
+        "Every claim must be visible in the workflow or backed by approved evidence. Replace invented testimonials and metrics with concrete product explanation."
+      ],
+      "contentPrep": "Choose one audience problem. Gather approved product screenshots, three supported capabilities and a real next-action destination. Write a product promise that the supplied workflow can demonstrate.",
+      "layout": "Use the hero to state the promise, then walk through the task from input to result. Place each capability explanation beside the relevant screenshot instead of building an unrelated feature-card wall.",
+      "required": "Explain one product promise, show its core workflow, list three verified capabilities and offer one next action."
+    }
+  },
+  {
+    "blocks": [
+      "A",
+      "B",
+      "C",
+      "E"
+    ],
+    "defaultDirection": "dark theme, rounded tiles, thin borders, violet and cyan accents.",
+    "defaults": {
+      "fontId": "inter-modern",
+      "geometry": {
+        "blur": 12,
+        "borderWidth": 1,
+        "gap": 20,
+        "radius": 24,
+        "shadow": "glow"
+      },
+      "motion": "expressive",
+      "palette": {
+        "accent": "#8B5CF6",
+        "accent2": "#22D3EE",
+        "bg": "#0B0B12",
+        "border": "rgba(255,255,255,0.08)",
+        "danger": "#EF4444",
+        "muted": "#9A9AB0",
+        "success": "#10B981",
+        "surface": "#14141F",
+        "surface2": "#1D1D2C",
+        "text": "#F5F5FA"
+      }
+    },
+    "deliverable": "one dark features section",
+    "group": "Marketing",
+    "id": "bento-features",
+    "interactive": false,
+    "name": "Bento Features Section",
+    "placeholders": [
+      "PROJECT",
+      "AUDIENCE",
+      "APPROVED_CONTENT",
+      "BRAND_RULES"
+    ],
+    "renderer": "BentoFeatures",
+    "tagline": "Everything your team needs. Nothing it does not.",
+    "unique": {
+      "acceptance": [
+        "The 99.99% and 14 regions figures come from the brief; keep them editable and flag them as \"confirm before publishing\".",
+        "Mobile stacks all tiles in one vertical column cleanly.",
+        "Respect prefers-reduced-motion with instant static rendering."
+      ],
+      "extras": "Motion rules:\n- Bars grow once on first view (IntersectionObserver), staggered 80ms.\n- The ring rotates slowly (about 40s per turn, linear, infinite).\n- prefers-reduced-motion: bars appear at full height and the ring stays still.",
+      "layout": "Style: rounded tiles, thin borders, violet and cyan accents. Mobile: stack all tiles in one column.",
+      "required": "Create a dark features section laid out as a bento grid.\nHeadline: \"Everything your team needs. Nothing it does not.\"\nFour tiles of different sizes:\n1. Large tile: Real-time sync.\n2. Live analytics: small bars that grow when the tile scrolls into view.\n3. 99.99% uptime across 14 regions: a slowly spinning ring.\n4. SSO with Okta, Google and Azure: a lock icon."
+    }
+  },
+  {
+    "blocks": [
+      "A",
+      "B",
+      "C",
+      "E"
+    ],
+    "defaultDirection": "dark warm background, cream text, amber accents, serif headings.",
+    "defaults": {
+      "fontId": "playfair-editorial",
+      "geometry": {
+        "blur": 0,
+        "borderWidth": 1,
+        "gap": 16,
+        "radius": 8,
+        "shadow": "soft"
+      },
+      "motion": "subtle",
+      "palette": {
+        "accent": "#E0A030",
+        "accent2": "#C28322",
+        "bg": "#1A1411",
+        "border": "#3A2D25",
+        "danger": "#EF4444",
+        "muted": "#BFAE95",
+        "success": "#10B981",
+        "surface": "#241B16",
+        "surface2": "#32251E",
+        "text": "#F3E9D7"
+      }
+    },
+    "deliverable": "a restaurant homepage",
+    "group": "Industry Homepages",
+    "id": "osteria-lume",
+    "interactive": false,
+    "name": "Wood-Fire Restaurant Homepage",
+    "placeholders": [
+      "PROJECT",
+      "AUDIENCE",
+      "APPROVED_CONTENT",
+      "BRAND_RULES"
+    ],
+    "renderer": "RestaurantHome",
+    "tagline": "Slow food, quick to love.",
+    "unique": {
+      "acceptance": [
+        "Hours, address and phone were not supplied. Show clearly labeled placeholders (\"[Hours to confirm]\"), never invented values.",
+        "Mobile sticky reserve bar provides seamless booking access.",
+        "Warm wood-fire atmospheric depth with legible cream typography."
+      ],
+      "layout": "Mobile: make booking easy to reach with a sticky bottom \"Reserve\" bar (44px minimum touch target).",
+      "required": "Create a homepage for a wood-fire Italian restaurant called Osteria Lume.\nHeader: Menu, Wine, Private dining, Story, and a \"Reserve\" button.\nHero:\n- Small label: \"Wood fire · Fresh pasta\"\n- Headline: \"Slow food, quick to love.\"\n- One sentence about handmade pasta and the wine list.\n- \"Book a table\" button and a \"View the menu\" link.\nBelow the hero: three info blocks: hours, address, and private dining for groups."
+    }
+  },
+  {
+    "blocks": [
+      "A",
+      "B",
+      "C",
+      "E"
+    ],
+    "defaultDirection": "navy and muted gold on warm off-white, serif headings.",
+    "defaults": {
+      "fontId": "source-serif-literary",
+      "geometry": {
+        "blur": 0,
+        "borderWidth": 1,
+        "gap": 18,
+        "radius": 6,
+        "shadow": "none"
+      },
+      "motion": "subtle",
+      "palette": {
+        "accent": "#B8975A",
+        "accent2": "#8E713A",
+        "bg": "#F8F5EE",
+        "border": "#E4DDCC",
+        "danger": "#EF4444",
+        "muted": "#5B6478",
+        "success": "#10B981",
+        "surface": "#FFFFFF",
+        "surface2": "#F1ECDF",
+        "text": "#14213D"
+      }
+    },
+    "deliverable": "a complete law firm homepage",
+    "group": "Industry Homepages",
+    "id": "law-firm",
+    "interactive": false,
+    "name": "Law Firm Homepage",
+    "placeholders": [
+      "PROJECT",
+      "AUDIENCE",
+      "APPROVED_CONTENT",
+      "BRAND_RULES"
+    ],
+    "renderer": "LawFirmHome",
+    "tagline": "Counsel that stands beside you, not above you.",
+    "unique": {
+      "acceptance": [
+        "Proof numbers and case results were not supplied. Use labeled placeholders (\"[Figure to confirm]\"), never invented outcomes or guarantees.",
+        "Leave a visible slot for the legal disclaimer and bar/regulatory wording the firm must supply.",
+        "Gold used with restraint, ensuring high contrast text readability."
+      ],
+      "layout": "Desktop: refined editorial columns. Mobile: stack everything cleanly.",
+      "required": "Design a complete homepage for a law firm called Ashford & Reyes.\nHeader: firm name, links for Practice areas, Our team, Results and Insights, and a \"Free consultation\" button.\nHero:\n- Headline: \"Counsel that stands beside you, not above you\"\n- One sentence about employment, family and business law.\n- \"Book a consultation\" button and a \"See our results\" link.\nThen: a row of three proof numbers, practice-area cards, and a contact footer."
+    }
+  }
+]

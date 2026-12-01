@@ -1,0 +1,62 @@
+[
+  {
+    "description": "0px corners, high precision, architectural lines",
+    "geometry": {
+      "blur": 0,
+      "borderWidth": 1,
+      "gap": 16,
+      "radius": 0,
+      "shadow": "none"
+    },
+    "id": "sharp-0",
+    "name": "Sharp"
+  },
+  {
+    "description": "8px subtle radius, balanced and versatile",
+    "geometry": {
+      "blur": 0,
+      "borderWidth": 1,
+      "gap": 16,
+      "radius": 8,
+      "shadow": "soft"
+    },
+    "id": "soft-8",
+    "name": "Soft"
+  },
+  {
+    "description": "16px playful & friendly modern SaaS curves",
+    "geometry": {
+      "blur": 0,
+      "borderWidth": 1,
+      "gap": 16,
+      "radius": 16,
+      "shadow": "soft"
+    },
+    "id": "rounded-16",
+    "name": "Rounded"
+  },
+  {
+    "description": "24px generous Bento container curvature",
+    "geometry": {
+      "blur": 8,
+      "borderWidth": 1,
+      "gap": 20,
+      "radius": 24,
+      "shadow": "soft"
+    },
+    "id": "bento-24",
+    "name": "Bento"
+  },
+  {
+    "description": "Maximal organic curvature & rounded capsules",
+    "geometry": {
+      "blur": 0,
+      "borderWidth": 1,
+      "gap": 16,
+      "radius": 999,
+      "shadow": "soft"
+    },
+    "id": "pill-999",
+    "name": "Pill"
+  }
+]

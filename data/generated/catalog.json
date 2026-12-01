@@ -1,0 +1,594 @@
+[
+  {
+    "best_for": "Premium products, portfolios, studios, single-product launches",
+    "family": "Clean & Structured",
+    "file": "styles/01-minimalism.json",
+    "id": "01",
+    "name": "Minimalism",
+    "palette": [
+      "#FAFAF8",
+      "#111111",
+      "#8A8A85",
+      "#E6E4DF",
+      "#C9A27E"
+    ],
+    "slug": "minimalism",
+    "tagline": "Say more with less.",
+    "typefaces": [
+      "Inter",
+      "Helvetica Now",
+      "Neue Montreal"
+    ]
+  },
+  {
+    "best_for": "Agencies, conferences, architecture, data-heavy sites",
+    "family": "Clean & Structured",
+    "file": "styles/02-swiss-design.json",
+    "id": "02",
+    "name": "Swiss Design",
+    "palette": [
+      "#FFFFFF",
+      "#111111",
+      "#E30613",
+      "#F2F2F2",
+      "#9B9B9B"
+    ],
+    "slug": "swiss-design",
+    "tagline": "The grid is the hero.",
+    "typefaces": [
+      "Helvetica Neue",
+      "Inter",
+      "Neue Haas Grotesk"
+    ]
+  },
+  {
+    "best_for": "SaaS feature sections, product launches, portfolios, dashboards",
+    "family": "Clean & Structured",
+    "file": "styles/03-bento-grid.json",
+    "id": "03",
+    "name": "Bento Grid",
+    "palette": [
+      "#0B0B0F",
+      "#17171D",
+      "#7C5CFF",
+      "#3DDC97",
+      "#F5F5F7"
+    ],
+    "slug": "bento-grid",
+    "tagline": "Everything in its box.",
+    "typefaces": [
+      "SF Pro",
+      "Inter",
+      "Geist"
+    ]
+  },
+  {
+    "best_for": "Blogs, publications, long-form stories, brand journals",
+    "family": "Clean & Structured",
+    "file": "styles/04-editorial-design.json",
+    "id": "04",
+    "name": "Editorial Design",
+    "palette": [
+      "#F4EFE6",
+      "#1A1A1A",
+      "#B23A2B",
+      "#D9D0C1",
+      "#6B6358"
+    ],
+    "slug": "editorial-design",
+    "tagline": "Read it like a magazine.",
+    "typefaces": [
+      "Playfair Display",
+      "GT Super",
+      "Canela",
+      "Inter"
+    ]
+  },
+  {
+    "best_for": "Fashion, jewellery, hotels, perfume, fine dining",
+    "family": "Clean & Structured",
+    "file": "styles/05-luxury-typography.json",
+    "id": "05",
+    "name": "Luxury Typography",
+    "palette": [
+      "#0E0D0B",
+      "#F3EDE2",
+      "#C6A15B",
+      "#2A2723",
+      "#8C8475"
+    ],
+    "slug": "luxury-typography",
+    "tagline": "Type that whispers money.",
+    "typefaces": [
+      "Cormorant Garamond",
+      "Didot",
+      "Bodoni Moda",
+      "a fine sans"
+    ]
+  },
+  {
+    "best_for": "Creative studios, museums, education, posters & events",
+    "family": "Clean & Structured",
+    "file": "styles/06-bauhaus.json",
+    "id": "06",
+    "name": "Bauhaus",
+    "palette": [
+      "#F2EBDD",
+      "#D7263D",
+      "#F4B400",
+      "#1E4CA1",
+      "#111111"
+    ],
+    "slug": "bauhaus",
+    "tagline": "Circle, square, triangle.",
+    "typefaces": [
+      "Futura",
+      "Josefin Sans",
+      "Archivo Black"
+    ]
+  },
+  {
+    "best_for": "Smart-home controls, music players, calculators, widgets",
+    "family": "Soft & Tactile",
+    "file": "styles/07-neumorphism.json",
+    "id": "07",
+    "name": "Neumorphism",
+    "palette": [
+      "#E0E5EC",
+      "#A3B1C6",
+      "#FFFFFF",
+      "#4D5B7C",
+      "#6C63FF"
+    ],
+    "slug": "neumorphism",
+    "tagline": "Soft plastic, pressed into the page.",
+    "typefaces": [
+      "Nunito",
+      "Poppins",
+      "Manrope"
+    ]
+  },
+  {
+    "best_for": "Fintech cards, music & weather apps, dashboards, OS-style UIs",
+    "family": "Soft & Tactile",
+    "file": "styles/08-glassmorphism.json",
+    "id": "08",
+    "name": "Glassmorphism",
+    "palette": [
+      "#1B1640",
+      "#FF5ACD",
+      "#5B8CFF",
+      "#FFFFFF",
+      "#FFFFFF"
+    ],
+    "slug": "glassmorphism",
+    "tagline": "Frosted glass over colour.",
+    "typefaces": [
+      "SF Pro",
+      "Inter",
+      "Plus Jakarta Sans"
+    ]
+  },
+  {
+    "best_for": "Kids & education, habit trackers, playful fintech, onboarding",
+    "family": "Soft & Tactile",
+    "file": "styles/09-claymorphism.json",
+    "id": "09",
+    "name": "Claymorphism",
+    "palette": [
+      "#EFE7FF",
+      "#FF8FB1",
+      "#7CC6FE",
+      "#FFD36E",
+      "#3B2A63"
+    ],
+    "slug": "claymorphism",
+    "tagline": "Puffy, squishy, friendly 3D.",
+    "typefaces": [
+      "Fredoka",
+      "Baloo 2",
+      "Nunito"
+    ]
+  },
+  {
+    "best_for": "Audio/music tools, camera apps, retro-tech products, games",
+    "family": "Soft & Tactile",
+    "file": "styles/10-skeuomorphism.json",
+    "id": "10",
+    "name": "Skeuomorphism",
+    "palette": [
+      "#2B2B2E",
+      "#C9CCD1",
+      "#6E4B2A",
+      "#F2D16B",
+      "#E04A3A"
+    ],
+    "slug": "skeuomorphism",
+    "tagline": "Make it look real.",
+    "typefaces": [
+      "SF Pro",
+      "Helvetica Neue",
+      "Lucida Grande"
+    ]
+  },
+  {
+    "best_for": "Wellness, meditation, skincare, spiritual & beauty brands",
+    "family": "Soft & Tactile",
+    "file": "styles/11-ethereal.json",
+    "id": "11",
+    "name": "Ethereal",
+    "palette": [
+      "#F7F3FF",
+      "#D9C8FF",
+      "#FFD9E8",
+      "#CDEBFF",
+      "#5E5873"
+    ],
+    "slug": "ethereal",
+    "tagline": "Light, mist and quiet glow.",
+    "typefaces": [
+      "Cormorant",
+      "Fraunces Light",
+      "Inter Light"
+    ]
+  },
+  {
+    "best_for": "AI products, SaaS launches, crypto, developer tools",
+    "family": "Soft & Tactile",
+    "file": "styles/12-aurora-gradient.json",
+    "id": "12",
+    "name": "Aurora Gradient",
+    "palette": [
+      "#07070C",
+      "#6A5BFF",
+      "#00D1B2",
+      "#FF4FD8",
+      "#F2F2F7"
+    ],
+    "slug": "aurora-gradient",
+    "tagline": "Living colour mesh.",
+    "typefaces": [
+      "Geist",
+      "Inter",
+      "Satoshi"
+    ]
+  },
+  {
+    "best_for": "Startups, indie tools, creator brands, Gen-Z products",
+    "family": "Bold & Expressive",
+    "file": "styles/13-neo-brutalism.json",
+    "id": "13",
+    "name": "Neo-Brutalism",
+    "palette": [
+      "#FFE94A",
+      "#FF6B9E",
+      "#4D7CFE",
+      "#00C48C",
+      "#111111"
+    ],
+    "slug": "neo-brutalism",
+    "tagline": "Loud, raw, unapologetic.",
+    "typefaces": [
+      "Archivo Black",
+      "Space Grotesk",
+      "Lexend Mega"
+    ]
+  },
+  {
+    "best_for": "Fashion drops, festivals, music, creative agencies, youth brands",
+    "family": "Bold & Expressive",
+    "file": "styles/14-maximalism.json",
+    "id": "14",
+    "name": "Maximalism",
+    "palette": [
+      "#FF3D7F",
+      "#FFD400",
+      "#2B59FF",
+      "#00B37E",
+      "#FF7A00"
+    ],
+    "slug": "maximalism",
+    "tagline": "More is more.",
+    "typefaces": [
+      "Abril Fatface",
+      "Monoton",
+      "Space Grotesk (mix!)"
+    ]
+  },
+  {
+    "best_for": "Kids brands, snacks & drinks, creative events, social apps",
+    "family": "Bold & Expressive",
+    "file": "styles/15-memphis.json",
+    "id": "15",
+    "name": "Memphis",
+    "palette": [
+      "#FFF4E0",
+      "#FF6F91",
+      "#3EC1D3",
+      "#FFC93C",
+      "#7A5CFA"
+    ],
+    "slug": "memphis",
+    "tagline": "80s confetti geometry.",
+    "typefaces": [
+      "Fredoka",
+      "Righteous",
+      "Poppins Black"
+    ]
+  },
+  {
+    "best_for": "Travel blogs, personal portfolios, community & lifestyle brands",
+    "family": "Bold & Expressive",
+    "file": "styles/16-scrapbook.json",
+    "id": "16",
+    "name": "Scrapbook",
+    "palette": [
+      "#E9DCC4",
+      "#FFFDF6",
+      "#F2A7A0",
+      "#9CC9B5",
+      "#2E2A26"
+    ],
+    "slug": "scrapbook",
+    "tagline": "Cut, tape, stick, scribble.",
+    "typefaces": [
+      "Caveat",
+      "Permanent Marker",
+      "Special Elite"
+    ]
+  },
+  {
+    "best_for": "Design tools, whiteboard apps, agencies, tutorials, pitch pages",
+    "family": "Bold & Expressive",
+    "file": "styles/17-conceptual-sketch.json",
+    "id": "17",
+    "name": "Conceptual Sketch",
+    "palette": [
+      "#FBFAF5",
+      "#2B4C7E",
+      "#1F1F1F",
+      "#FFE45E",
+      "#E85D4A"
+    ],
+    "slug": "conceptual-sketch",
+    "tagline": "Ideas, still in pencil.",
+    "typefaces": [
+      "Caveat",
+      "Kalam",
+      "Architects Daughter"
+    ]
+  },
+  {
+    "best_for": "Gaming, creative agencies, indie products, playful portfolios",
+    "family": "Retro & Digital",
+    "file": "styles/18-pixel-art.json",
+    "id": "18",
+    "name": "Pixel Art",
+    "palette": [
+      "#F1F1F4",
+      "#2A1FE0",
+      "#111111",
+      "#FF4FB8",
+      "#E23B3B"
+    ],
+    "slug": "pixel-art",
+    "tagline": "8-bit charm, modern layout.",
+    "typefaces": [
+      "Press Start 2P",
+      "VT323",
+      "Silkscreen",
+      "PP NeueBit"
+    ]
+  },
+  {
+    "best_for": "Fashion, beauty, music, Gen-Z apps, merch drops",
+    "family": "Retro & Digital",
+    "file": "styles/19-y2k-aesthetic.json",
+    "id": "19",
+    "name": "Y2K Aesthetic",
+    "palette": [
+      "#E8E4FF",
+      "#FF9DE2",
+      "#8FD3FF",
+      "#C9B6FF",
+      "#B8C0CC"
+    ],
+    "slug": "y2k-aesthetic",
+    "tagline": "Chrome, bubbles and futuristic optimism.",
+    "typefaces": [
+      "Monoton",
+      "Syne",
+      "Michroma",
+      "chrome effects"
+    ]
+  },
+  {
+    "best_for": "Music & playlists, art projects, streetwear, meme savvy brands",
+    "family": "Retro & Digital",
+    "file": "styles/20-vaporwave.json",
+    "id": "20",
+    "name": "Vaporwave",
+    "palette": [
+      "#FF71CE",
+      "#01CDFE",
+      "#05FFA1",
+      "#B967FF",
+      "#FFFB96"
+    ],
+    "slug": "vaporwave",
+    "tagline": "Statues, sunsets and old Windows.",
+    "typefaces": [
+      "VT323",
+      "MS Sans Serif-style",
+      "wide-spaced serif"
+    ]
+  },
+  {
+    "best_for": "Music, gaming, events, nightlife, retro-themed launches",
+    "family": "Retro & Digital",
+    "file": "styles/21-synthwave.json",
+    "id": "21",
+    "name": "Synthwave",
+    "palette": [
+      "#0D0221",
+      "#FF2A6D",
+      "#05D9E8",
+      "#F9C80E",
+      "#7B2CBF"
+    ],
+    "slug": "synthwave",
+    "tagline": "Neon sunsets on an endless grid.",
+    "typefaces": [
+      "Monoton",
+      "Orbitron",
+      "Audiowide"
+    ]
+  },
+  {
+    "best_for": "Developer tools, hackathons, security, music & digital art",
+    "family": "Retro & Digital",
+    "file": "styles/22-cybercore.json",
+    "id": "22",
+    "name": "Cybercore",
+    "palette": [
+      "#050505",
+      "#39FF14",
+      "#00F0FF",
+      "#FF00E5",
+      "#C0C0C0"
+    ],
+    "slug": "cybercore",
+    "tagline": "The early internet, overclocked.",
+    "typefaces": [
+      "JetBrains Mono",
+      "VT323",
+      "Orbitron"
+    ]
+  },
+  {
+    "best_for": "Games, esports, tech launches, streetwear, sci-fi content",
+    "family": "Retro & Digital",
+    "file": "styles/23-cyberpunk.json",
+    "id": "23",
+    "name": "Cyberpunk",
+    "palette": [
+      "#0A0A12",
+      "#FCEE0A",
+      "#FF003C",
+      "#00F0FF",
+      "#1E1E2E"
+    ],
+    "slug": "cyberpunk",
+    "tagline": "High tech, low life, neon rain.",
+    "typefaces": [
+      "Orbitron",
+      "Rajdhani",
+      "Chakra Petch"
+    ]
+  },
+  {
+    "best_for": "Art & culture, creative agencies, fragrances, music, storytelling",
+    "family": "Artful & Heritage",
+    "file": "styles/24-surrealism.json",
+    "id": "24",
+    "name": "Surrealism",
+    "palette": [
+      "#9EC9F0",
+      "#F4D9B8",
+      "#E86A4A",
+      "#2D3A6B",
+      "#FFF8EC"
+    ],
+    "slug": "surrealism",
+    "tagline": "Dream logic as interface.",
+    "typefaces": [
+      "DM Serif Display",
+      "Syne",
+      "Fraunces"
+    ]
+  },
+  {
+    "best_for": "Hotels & bars, weddings, events & galas, premium spirits",
+    "family": "Artful & Heritage",
+    "file": "styles/25-art-deco.json",
+    "id": "25",
+    "name": "Art Deco",
+    "palette": [
+      "#0B1A17",
+      "#D4AF37",
+      "#0F4C3A",
+      "#F3E9D2",
+      "#1C1C1C"
+    ],
+    "slug": "art-deco",
+    "tagline": "Gatsby-era glamour.",
+    "typefaces": [
+      "Poiret One",
+      "Limelight",
+      "Josefin Sans"
+    ]
+  },
+  {
+    "best_for": "Tea, whisky, perfumers, bookshops, heritage & antique brands",
+    "family": "Artful & Heritage",
+    "file": "styles/26-victorian.json",
+    "id": "26",
+    "name": "Victorian",
+    "palette": [
+      "#2B0F14",
+      "#5B1A24",
+      "#1F3B2D",
+      "#C9A54C",
+      "#F2E6CC"
+    ],
+    "slug": "victorian",
+    "tagline": "Ornate, gilded, storied.",
+    "typefaces": [
+      "UnifrakturMaguntia",
+      "Playfair Display",
+      "IM Fell"
+    ]
+  },
+  {
+    "best_for": "Home décor, ceramics, yoga retreats, travel, handmade goods",
+    "family": "Artful & Heritage",
+    "file": "styles/27-bohemian.json",
+    "id": "27",
+    "name": "Bohemian",
+    "palette": [
+      "#F3E5D0",
+      "#C8633F",
+      "#8A9A5B",
+      "#E0A84E",
+      "#5A3A2E"
+    ],
+    "slug": "bohemian",
+    "tagline": "Sun-baked, handmade, free.",
+    "typefaces": [
+      "DM Serif Display",
+      "Fraunces",
+      "Caveat"
+    ]
+  },
+  {
+    "best_for": "Ceramics, tea houses, architecture, skincare, mindful products",
+    "family": "Artful & Heritage",
+    "file": "styles/28-wabi-sabi.json",
+    "id": "28",
+    "name": "Wabi-Sabi",
+    "palette": [
+      "#EEE9E0",
+      "#C8BFB0",
+      "#8B7E6A",
+      "#4A4238",
+      "#A65E3A"
+    ],
+    "slug": "wabi-sabi",
+    "tagline": "Beauty in imperfection.",
+    "typefaces": [
+      "Shippori Mincho",
+      "Cormorant",
+      "Noto Serif JP"
+    ]
+  }
+]
