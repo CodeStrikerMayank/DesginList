@@ -148,9 +148,12 @@ describe('stdio MCP server tools, resources, prompts, and security guards', () =
       { id: 10, method: 'tools/call', params: { name: 'compose_design_system', arguments: { styleId: 'cyberpunk', paletteId: 'cyberpunk-neon', fontPairId: 'jetbrains-terminal', radius: 4, motion: 'expressive' } } },
       { id: 11, method: 'tools/call', params: { name: 'compose_bento', arguments: { title: 'Metrics', styleId: 'neo-brutalism', cards: [{ title: 'Hero', type: 'hero' }, { title: 'KPI', type: 'compact_badge' }] } } },
       { id: 12, method: 'tools/call', params: { name: 'get_audit_rubric', arguments: { rubric_id: 'accessibility-review' } } },
-      { id: 13, method: 'resources/read', params: { uri: 'designlist://catalog' } },
-      { id: 14, method: 'resources/read', params: { uri: 'designlist://styles/minimalism' } },
-      { id: 15, method: 'prompts/get', params: { name: 'build-dashboard-in-style', arguments: { styleId: 'bento-grid', projectName: 'AcmeOps' } } },
+      { id: 13, method: 'tools/call', params: { name: 'list_motion_effects', arguments: { category: 'Hover' } } },
+      { id: 14, method: 'tools/call', params: { name: 'get_motion_effect', arguments: { id: 'spotlight-card' } } },
+      { id: 15, method: 'resources/read', params: { uri: 'designlist://catalog' } },
+      { id: 16, method: 'resources/read', params: { uri: 'designlist://styles/minimalism' } },
+      { id: 17, method: 'resources/read', params: { uri: 'designlist://motions' } },
+      { id: 18, method: 'prompts/get', params: { name: 'build-dashboard-in-style', arguments: { styleId: 'bento-grid', projectName: 'AcmeOps' } } },
     ].map((c) => ({ jsonrpc: '2.0', ...c }));
 
     const { responses, stderr } = await runStdioRpc(calls);
@@ -158,9 +161,9 @@ describe('stdio MCP server tools, resources, prompts, and security guards', () =
 
     const byId = new Map(responses.map((r) => [r.id, r]));
 
-    // All 11 tools annotated readOnlyHint: true
+    // All 13 tools annotated readOnlyHint: true
     const toolList = byId.get(1)!.result.tools;
-    expect(toolList).toHaveLength(11);
+    expect(toolList).toHaveLength(13);
     for (const t of toolList) {
       expect(t.annotations?.readOnlyHint).toBe(true);
     }
@@ -203,14 +206,19 @@ describe('stdio MCP server tools, resources, prompts, and security guards', () =
     expect(bentoBoard.layout_blueprint[0].tailwind_classes).not.toContain('#141418');
     expect(bentoBoard.layout_blueprint[0].inline_tokens.backgroundColor).toBe('#ffffff');
 
-    // rubric
+    // rubric & motion playbook
     const rubric = JSON.parse(byId.get(12)!.result.content[0].text);
     expect(rubric.id).toBe('accessibility-review');
+    const motionsList = JSON.parse(byId.get(13)!.result.content[0].text);
+    expect(motionsList.matched).toBeGreaterThanOrEqual(8);
+    const spotMotion = JSON.parse(byId.get(14)!.result.content[0].text);
+    expect(spotMotion.id).toBe('spotlight-card');
 
     // resources & prompts
-    expect(JSON.parse(byId.get(13)!.result.contents[0].text)).toHaveLength(28);
-    expect(JSON.parse(byId.get(14)!.result.contents[0].text).id).toBe('minimalism');
-    expect(byId.get(15)!.result.messages[0].content.text).toContain('AcmeOps');
+    expect(JSON.parse(byId.get(15)!.result.contents[0].text)).toHaveLength(28);
+    expect(JSON.parse(byId.get(16)!.result.contents[0].text).id).toBe('minimalism');
+    expect(JSON.parse(byId.get(17)!.result.contents[0].text).effects.length).toBeGreaterThanOrEqual(35);
+    expect(byId.get(18)!.result.messages[0].content.text).toContain('AcmeOps');
   });
 
   it('rejects invalid IDs, path traversal, null bytes, and oversized inputs cleanly', async () => {

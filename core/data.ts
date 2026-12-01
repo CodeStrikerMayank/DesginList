@@ -5,6 +5,7 @@ import fontsData from '../data/generated/fonts.json' with { type: 'json' };
 import geometryData from '../data/generated/geometry.json' with { type: 'json' };
 import blueprintsData from '../data/generated/blueprints.json' with { type: 'json' };
 import rubricsData from '../data/generated/rubrics.json' with { type: 'json' };
+import motionsData from '../data/generated/motions.json' with { type: 'json' };
 import type {
   Blueprint,
   CatalogEntry,
@@ -13,6 +14,8 @@ import type {
   EnrichedStyle,
   FontPairMeta,
   GeometryPreset,
+  MotionEffectSpec,
+  MotionLibraryData,
   Palette,
   RubricJson,
 } from './types.js';
@@ -74,6 +77,12 @@ export function buildDesignIndex(dataset: DesignDataset): DesignIndex {
     rubricsById.set(k, v);
   }
 
+  const motionsById = new Map<string, MotionEffectSpec>();
+  for (const fx of dataset.motions?.effects ?? []) {
+    if (motionsById.has(fx.id)) throw new Error(`Duplicate motion effect: ${fx.id}`);
+    motionsById.set(fx.id, fx);
+  }
+
   return {
     dataset,
     stylesBySlug,
@@ -84,6 +93,7 @@ export function buildDesignIndex(dataset: DesignDataset): DesignIndex {
     fontsById,
     blueprintsById,
     rubricsById,
+    motionsById,
   };
 }
 
@@ -95,6 +105,7 @@ const DEFAULT_DATASET: DesignDataset = deepFreeze({
   geometry: geometryData as GeometryPreset[],
   blueprints: blueprintsData as Blueprint[],
   rubrics: rubricsData as Record<string, RubricJson>,
+  motions: motionsData as MotionLibraryData,
 });
 
 let cachedIndex: DesignIndex | null = null;

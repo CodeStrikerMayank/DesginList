@@ -57,7 +57,7 @@ describe('Cloudflare Worker remote /mcp and /api hardening', () => {
     const listRes = await worker.fetch(listReq, env);
     expect(listRes.status).toBe(200);
     const listJson = (await parseMcpResponse(listRes)) as any;
-    expect(listJson.result.tools).toHaveLength(11);
+    expect(listJson.result.tools).toHaveLength(13);
 
     const callReq = mcpPost({
       jsonrpc: '2.0',

@@ -3238,6 +3238,1110 @@ var rubrics_default = {
   }
 };
 
+// data/generated/motions.json
+var motions_default = {
+  easings: [
+    {
+      duration: "150\u2013700 ms",
+      id: "ease-out",
+      name: "Ease Out Expo",
+      useCase: "Entrances & arriving UI panels (most common)",
+      value: "cubic-bezier(0.16, 1, 0.3, 1)"
+    },
+    {
+      duration: "200\u2013300 ms",
+      id: "ease-in",
+      name: "Ease In Expo",
+      useCase: "Exits, dismissing toasts & closing drawers",
+      value: "cubic-bezier(0.7, 0, 0.84, 0)"
+    },
+    {
+      duration: "300\u2013600 ms",
+      id: "ease-in-out",
+      name: "Ease In-Out",
+      useCase: "State transitions between two visible frames",
+      value: "cubic-bezier(0.65, 0, 0.35, 1)"
+    },
+    {
+      duration: "300\u2013550 ms",
+      id: "ease-back",
+      name: "Back / Overshoot",
+      useCase: "Playful pops, pills, switches & badges",
+      value: "cubic-bezier(0.34, 1.56, 0.64, 1)"
+    },
+    {
+      duration: "500\u2013700 ms",
+      id: "spring",
+      name: "Linear() Spring",
+      useCase: "Natural physics overshoot without JS",
+      value: "linear(0, 0.6 20%, 1.1 45%, 0.97 70%, 1)"
+    },
+    {
+      duration: "0.8\u201330 s",
+      id: "linear",
+      name: "Linear",
+      useCase: "Spinners, marquees, progress & scroll-linked motion",
+      value: "linear"
+    }
+  ],
+  effects: [
+    {
+      category: "Entrances",
+      cssCode: ".fade-up { animation: fadeUp 700ms var(--ease-out) both; }\n@keyframes fadeUp {\n  from { opacity: 0; transform: translateY(30px); }\n  to   { opacity: 1; transform: translateY(0); }\n}",
+      difficulty: "Easy",
+      duration: "700 ms",
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      id: "fade-up",
+      movement: "Opacity 0 -> 1 + translateY(30px -> 0)",
+      name: "Fade Up",
+      section: "3.2",
+      slotAssignment: {
+        label: "Use as Entrance",
+        slot: "entrance",
+        value: "fade-up"
+      },
+      summary: "The signature modern web entrance: glides up softly and settles cleanly.",
+      target: "Headings, cards, hero blocks",
+      trigger: "Load"
+    },
+    {
+      category: "Entrances",
+      cssCode: ".stagger > * { opacity: 0; animation: fadeUp 600ms var(--ease-out) forwards; }\n.stagger > *:nth-child(2) { animation-delay: 90ms; }\n.stagger > *:nth-child(3) { animation-delay: 180ms; }",
+      difficulty: "Easy",
+      duration: "600 ms (+90 ms step)",
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      id: "stagger-cascade",
+      movement: "Each child fades up with 90ms offset",
+      name: "Stagger Cascade",
+      section: "3.7",
+      slotAssignment: {
+        label: "Use as Entrance",
+        slot: "entrance",
+        value: "stagger"
+      },
+      summary: "Rhythmic wave arrival for grid items so the page feels orchestrated.",
+      target: "Feature grids, nav lists, Bento tiles",
+      trigger: "Load"
+    },
+    {
+      category: "Entrances",
+      cssCode: "@keyframes blurIn {\n  from { opacity: 0; filter: blur(20px); }\n  to   { opacity: 1; filter: blur(0); }\n}",
+      difficulty: "Easy",
+      duration: "850 ms",
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      id: "blur-in",
+      movement: "filter: blur(20px) -> 0 + opacity 0 -> 1",
+      name: "Blur-to-Sharp Reveal",
+      section: "3.5",
+      slotAssignment: {
+        label: "Use as Entrance",
+        slot: "entrance",
+        value: "blur-in"
+      },
+      summary: "Camera-lens rack focus effect that makes display type feel cinematic.",
+      target: "Hero headlines, photography",
+      trigger: "Load"
+    },
+    {
+      category: "Entrances",
+      cssCode: "@keyframes wipe {\n  from { clip-path: inset(0 100% 0 0); }\n  to   { clip-path: inset(0 0 0 0); }\n}",
+      difficulty: "Easy",
+      duration: "950 ms",
+      easing: "cubic-bezier(0.65, 0, 0.35, 1)",
+      id: "clip-wipe",
+      movement: "clip-path: inset(0 100% 0 0) -> inset(0)",
+      name: "Clip-Path Curtain Wipe",
+      section: "3.6",
+      slotAssignment: {
+        label: "Use as Entrance",
+        slot: "entrance",
+        value: "clip-wipe"
+      },
+      summary: "Uncovers an element cleanly like a sharp editorial curtain.",
+      target: "Images, banners, posters",
+      trigger: "Load"
+    },
+    {
+      category: "Entrances",
+      cssCode: "@keyframes circleReveal {\n  from { clip-path: circle(0% at 50% 50%); }\n  to   { clip-path: circle(75% at 50% 50%); }\n}",
+      difficulty: "Easy",
+      duration: "950 ms",
+      easing: "cubic-bezier(0.65, 0, 0.35, 1)",
+      id: "circle-reveal",
+      movement: "clip-path: circle(0% -> 75% at 50% 50%)",
+      name: "Radial Circle Reveal",
+      section: "21.8",
+      slotAssignment: {
+        label: "Use as View Switch",
+        slot: "transition",
+        value: "circle-reveal"
+      },
+      summary: "Iris expansion from center \u2014 ideal for focal cards or full-screen reveals.",
+      target: "Hero panels, theme reveals",
+      trigger: "Load"
+    },
+    {
+      category: "Entrances",
+      cssCode: ".zoom-in { animation: zoomIn 550ms var(--ease-back) both; }",
+      difficulty: "Easy",
+      duration: "550 ms",
+      easing: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+      id: "zoom-back",
+      movement: "scale(0.75) -> 1 with slight overshoot",
+      name: "Zoom Pop (Back Easing)",
+      section: "3.4",
+      slotAssignment: {
+        label: "Use as Entrance",
+        slot: "entrance",
+        value: "zoom-back"
+      },
+      summary: "Crisp scale arrival with a subtle playful overshoot at settle.",
+      target: "Modals, logos, badges",
+      trigger: "Load"
+    },
+    {
+      category: "Entrances",
+      cssCode: "@keyframes bounceIn { 0% { opacity: 0; transform: scale(.3); } 50% { opacity: 1; transform: scale(1.08); } 100% { transform: scale(1); } }",
+      difficulty: "Easy",
+      duration: "700 ms",
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      id: "bounce-in",
+      movement: "scale(0.3 -> 1.08 -> 0.95 -> 1)",
+      name: "Bounce Drop In",
+      section: "21.1",
+      summary: "Multi-step keyframe rebound for lively micro-badges and empty states.",
+      target: "Status pills, notifications, icons",
+      trigger: "Load"
+    },
+    {
+      category: "Entrances",
+      cssCode: "@keyframes flipInX { from { opacity: 0; transform: perspective(600px) rotateX(-85deg); } }",
+      difficulty: "Easy",
+      duration: "650 ms",
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      id: "flip-x",
+      movement: "perspective(600px) rotateX(-85deg -> 0)",
+      name: "3D Flip In X / Y",
+      section: "21.2",
+      summary: "Architectural hinge entrance along the horizontal 3D axis.",
+      target: "Metric cards, dashboard tiles",
+      trigger: "Load"
+    },
+    {
+      category: "Entrances",
+      cssCode: "@keyframes skewSlide { from { opacity: 0; transform: translateX(-56px) skewX(18deg); } }",
+      difficulty: "Easy",
+      duration: "700 ms",
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      id: "skew-slide",
+      movement: "translateX(-56px) skewX(18deg) -> none",
+      name: "Light-Speed Skew Slide",
+      section: "21.4",
+      summary: "Conveys high velocity by leaning into the slide before snapping upright.",
+      target: "Banners, kinetic hero text",
+      trigger: "Load"
+    },
+    {
+      category: "Hover & 3D",
+      cssCode: ".btn:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(99, 102, 241, 0.45); }",
+      difficulty: "Easy",
+      duration: "200 ms",
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      id: "btn-lift",
+      movement: "translateY(-4px) + colored shadow; scale(0.97) on active",
+      name: "Button Lift + Glow",
+      section: "5.1",
+      slotAssignment: {
+        label: "Use on Buttons",
+        slot: "buttonClick",
+        value: "lift-glow"
+      },
+      summary: "Tactile primary action feel \u2014 lifts on hover and depresses cleanly on click.",
+      target: "Primary CTA buttons",
+      trigger: "Hover"
+    },
+    {
+      category: "Hover & 3D",
+      cssCode: ".shine:hover::after { left: 140%; transition: left 650ms var(--ease-out); }",
+      difficulty: "Easy",
+      duration: "650 ms",
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      id: "shine-sweep",
+      movement: "Skewed specular sheen glides left-to-right",
+      name: "Glossy Shine Sweep",
+      section: "24.1",
+      slotAssignment: {
+        label: "Use on Buttons",
+        slot: "buttonClick",
+        value: "shine-sweep"
+      },
+      summary: "Diagonal light reflection sweeping across the surface on hover.",
+      target: "Hero CTAs, premium tier badges",
+      trigger: "Hover"
+    },
+    {
+      category: "Hover & 3D",
+      cssCode: ".btn-sweep:hover::before { transform: translateX(0); }",
+      difficulty: "Easy",
+      duration: "350 ms",
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      id: "fill-sweep",
+      movement: "Accent layer sweeps from left (-100% -> 0)",
+      name: "Button Fill Sweep",
+      section: "5.2",
+      slotAssignment: {
+        label: "Use on Buttons",
+        slot: "buttonClick",
+        value: "fill-sweep"
+      },
+      summary: "Sharp directional color fill replacing plain background fades.",
+      target: "Outline / ghost buttons",
+      trigger: "Hover"
+    },
+    {
+      category: "Hover & 3D",
+      cssCode: ".border-draw:hover::before, .border-draw:hover::after { width: 100%; height: 100%; }",
+      difficulty: "Easy",
+      duration: "400\u2013720 ms",
+      easing: "ease",
+      id: "border-draw",
+      movement: "Top/right then bottom/left borders trace sequentially",
+      name: "Sequential Border Draw",
+      section: "24.2",
+      slotAssignment: {
+        label: "Use on Card Hover",
+        slot: "cardHover",
+        value: "border-trace"
+      },
+      summary: "Blueprint perimeter line draws around the frame on pointer entry.",
+      target: "Feature cards, architectural buttons",
+      trigger: "Hover"
+    },
+    {
+      category: "Hover & 3D",
+      cssCode: ".spot::before { background: radial-gradient(240px circle at var(--mx) var(--my), rgba(99,102,241,.35), transparent 65%); }",
+      difficulty: "Medium",
+      duration: "Real time",
+      easing: "pointer-linked",
+      id: "spotlight-card",
+      jsCode: "card.addEventListener('pointermove', (e) => {\n  const r = card.getBoundingClientRect();\n  card.style.setProperty('--mx', `${e.clientX - r.left}px`);\n  card.style.setProperty('--my', `${e.clientY - r.top}px`);\n});",
+      movement: "Radial glow tracks cursor (--mx, --my) inside frame",
+      name: "Cursor Spotlight Card",
+      section: "24.6",
+      slotAssignment: {
+        label: "Use on Card Hover",
+        slot: "cardHover",
+        value: "spotlight"
+      },
+      summary: "Linear/Vercel signature: radial light pool illuminates surfaces near pointer.",
+      target: "Feature & SaaS pricing cards",
+      trigger: "Interactive"
+    },
+    {
+      category: "Hover & 3D",
+      cssCode: ".tilt-card { transform-style: preserve-3d; perspective: 800px; }",
+      difficulty: "Medium",
+      duration: "Real time",
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      id: "glare-tilt",
+      jsCode: "const x = (e.clientX - rect.left) / rect.width - 0.5;\nconst y = (e.clientY - rect.top) / rect.height - 0.5;\nel.style.transform = `perspective(800px) rotateY(${x * 18}deg) rotateX(${-y * 18}deg)`;",
+      movement: "rotateX/Y(\xB118deg) + specular light reflection",
+      name: "3D Glare Perspective Tilt",
+      section: "24.7",
+      slotAssignment: {
+        label: "Use on Card Hover",
+        slot: "cardHover",
+        value: "glare-tilt"
+      },
+      summary: "Physical depth pitching cleanly toward your cursor with white glare.",
+      target: "Showcase cards, trading IDs, pricing heroes",
+      trigger: "Interactive"
+    },
+    {
+      category: "Hover & 3D",
+      cssCode: ".magnetic { transition: transform 250ms var(--ease-back); }",
+      difficulty: "Medium",
+      duration: "Spring return",
+      easing: "stiffness: 260, damping: 20",
+      id: "magnetic-btn",
+      jsCode: "const dx = (e.clientX - (r.left + r.width / 2)) * 0.35;\nconst dy = (e.clientY - (r.top + r.height / 2)) * 0.35;",
+      movement: "Translates smoothly toward cursor within hover zone",
+      name: "Magnetic Button Pull",
+      section: "5.8",
+      summary: "Button gently attracts to nearby cursor coordinates and springs back.",
+      target: "Primary hero CTAs & dock icons",
+      trigger: "Interactive"
+    },
+    {
+      category: "Hover & 3D",
+      cssCode: "@property --angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }\n.glow-border { animation: spinAngle 4s linear infinite; }",
+      difficulty: "Medium",
+      duration: "4 s infinite",
+      easing: "linear",
+      id: "conic-border",
+      movement: "CSS @property --angle 0deg -> 360deg gradient border",
+      name: "Rotating Conic Glow Border",
+      section: "5.10",
+      slotAssignment: {
+        label: "Use on Card Hover",
+        slot: "cardHover",
+        value: "conic-glow"
+      },
+      summary: "Houdini @property animates a luminous conic perimeter in pure CSS.",
+      target: "Featured plan cards, AI command bars",
+      trigger: "Loop"
+    },
+    {
+      category: "Hover & 3D",
+      cssCode: ".roll:hover span { transform: translateY(-100%); }",
+      difficulty: "Easy",
+      duration: "300\u2013320 ms",
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      id: "text-roll",
+      movement: "Duplicate label rolls upward (-100%) + sliding underline",
+      name: "Rolling Text + Animated Underline",
+      section: "24.3",
+      summary: "Crisp editorial link polish replacing static color swaps.",
+      target: "Header nav links, inline CTAs",
+      trigger: "Hover"
+    },
+    {
+      category: "Hover & 3D",
+      cssCode: ".grid:hover .item { opacity: 0.35; } .grid .item:hover { opacity: 1; transform: scale(1.05); }",
+      difficulty: "Easy",
+      duration: "240 ms",
+      easing: "ease",
+      id: "dim-siblings",
+      movement: "Hovered item scales 1.05 while siblings fade to 35%",
+      name: "Focus Spotlight (Dim Siblings)",
+      section: "24.8",
+      summary: "Parent container dims unselected neighbors automatically in pure CSS.",
+      target: "Nav links, bento grids, logo strips",
+      trigger: "Hover"
+    },
+    {
+      category: "Hover & 3D",
+      cssCode: ".btn-3d:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--border); }",
+      difficulty: "Easy",
+      duration: "100\u2013600 ms",
+      easing: "var(--spring)",
+      id: "press-3d",
+      movement: "translateY(5px) collapses solid lip; spring card rebounds",
+      name: "Press-Down 3D & Spring Card",
+      section: "24.10",
+      slotAssignment: {
+        label: "Use on Buttons",
+        slot: "buttonClick",
+        value: "press-3d"
+      },
+      summary: "Mechanical key click feel paired with CSS linear() spring card overshoot.",
+      target: "Gamified buttons, retro/brutal CTAs",
+      trigger: "Click"
+    },
+    {
+      category: "Hover & 3D",
+      cssCode: ".card:hover .thumb { transform: scale(1.1); } .card:hover .caption { transform: translateY(0); opacity: 1; }",
+      difficulty: "Easy",
+      duration: "350\u2013600 ms",
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      id: "image-caption-overlay",
+      movement: "Visual zooms 1.1x while gradient scrim + caption slide up",
+      name: "Image Zoom & Caption Reveal",
+      section: "24.11",
+      summary: "Rich media card overlay with staggered title and action arrow.",
+      target: "Portfolio items, gallery thumbnails",
+      trigger: "Hover"
+    },
+    {
+      category: "Clicks & Transitions",
+      cssCode: "/* Paired with spring scale press on CTA */\n.btn-confetti:active { transform: scale(0.94); }",
+      difficulty: "Easy",
+      duration: "900 ms burst",
+      easing: "physics",
+      id: "confetti-click",
+      jsCode: "confetti({ particleCount: 45, spread: 65, origin: { x, y }, disableForReducedMotion: true });",
+      movement: "Particle confetti bursts outward from button coordinates",
+      name: "Click Confetti Celebration",
+      section: "12 / 29",
+      slotAssignment: {
+        label: "Use on Buttons",
+        slot: "buttonClick",
+        value: "confetti-pop"
+      },
+      summary: "Delightful real canvas-confetti explosion triggered right on CTA click.",
+      target: "Submit, Upgrade, Purchase CTAs",
+      trigger: "Click"
+    },
+    {
+      category: "Clicks & Transitions",
+      cssCode: "@keyframes rippleWave { to { transform: scale(3.6); opacity: 0; } }",
+      difficulty: "Medium",
+      duration: "550 ms",
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      id: "ripple-click",
+      jsCode: "const x = e.clientX - rect.left; const y = e.clientY - rect.top;",
+      movement: "Translucent wave expands outward from exact pointer click point",
+      name: "Coordinate Click Ripple",
+      section: "12.1",
+      slotAssignment: {
+        label: "Use on Buttons",
+        slot: "buttonClick",
+        value: "ripple-pop"
+      },
+      summary: "Material ripple anchored dynamically to (offsetX, offsetY) on every click.",
+      target: "Buttons, list tiles, mobile touch surfaces",
+      trigger: "Click"
+    },
+    {
+      category: "Clicks & Transitions",
+      cssCode: ".liquid-wave { transform: translateY(105%); transition: transform 550ms var(--ease-out); }\n.liquid-btn:hover .liquid-wave { transform: translateY(-10%); }",
+      difficulty: "Medium",
+      duration: "550 ms",
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      id: "liquid-fill",
+      movement: "Wave crest rises cleanly upward filling button body",
+      name: "Liquid Wave Fill Button",
+      section: "24.12",
+      summary: "Organic fluid wave sweeps upward to flood the pill on hover or click.",
+      target: "Hero CTAs, interactive promo chips",
+      trigger: "Hover"
+    },
+    {
+      category: "Clicks & Transitions",
+      cssCode: "document.documentElement.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] });",
+      difficulty: "Medium",
+      duration: "550 ms",
+      easing: "cubic-bezier(0.65, 0, 0.35, 1)",
+      id: "circle-theme",
+      movement: "Circular clip-path expands from toggle click across card",
+      name: "Circular Clip Theme Toggle",
+      section: "49",
+      slotAssignment: {
+        label: "Use as View Switch",
+        slot: "transition",
+        value: "circle-reveal"
+      },
+      summary: "Click anywhere inside the card to morph dark <-> light cleanly from pointer.",
+      target: "Dark/light mode toggles, theme switchers",
+      trigger: "Click"
+    },
+    {
+      category: "Clicks & Transitions",
+      cssCode: ".cta:hover .arrow { transform: translateX(6px); } .cta:hover .icon { transform: rotate(360deg); }",
+      difficulty: "Easy",
+      duration: "300 ms",
+      easing: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+      id: "arrow-slide-cta",
+      movement: "Arrow glides +6px right while icon badge rotates 360deg",
+      name: "Arrow Glide & Icon Spin CTA",
+      section: "5.9 / 24.4",
+      summary: "Dual micro-interaction communicating forward momentum instantly.",
+      target: "Action links, navigation buttons, toolbar icons",
+      trigger: "Hover"
+    },
+    {
+      category: "Clicks & Transitions",
+      cssCode: ".digit-col { transition: transform 450ms var(--ease-out); }",
+      difficulty: "Medium",
+      duration: "450 ms",
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      id: "pricing-roll",
+      movement: "Toggle pill slides with spring + price digits roll vertically",
+      name: "Rolling Price & Plan Switch",
+      section: "48.1",
+      summary: "Flip Monthly <-> Annual cleanly with animated numeric roll & active badge.",
+      target: "SaaS pricing toggles, KPI metric tickers",
+      trigger: "Click"
+    },
+    {
+      category: "Clicks & Transitions",
+      cssCode: "/* Powered by Framer Motion drag + dragElastic={0.45} */",
+      difficulty: "Medium",
+      duration: "Spring physics",
+      easing: "stiffness: 260, damping: 20",
+      id: "swipe-deck",
+      movement: "Follows pointer drag, rotates slightly, snaps or flings away",
+      name: "Interactive Draggable Card Deck",
+      section: "34.2",
+      summary: "Drag the top card left or right with real spring inertia or click Next.",
+      target: "Testimonial stacks, onboarding flashcards",
+      trigger: "Interactive"
+    },
+    {
+      category: "Clicks & Transitions",
+      cssCode: "/* Scales each icon from 1.0x up to 1.48x inversely proportional to |dx| */",
+      difficulty: "Advanced",
+      duration: "Real time",
+      easing: "spring interpolation",
+      id: "dock-magnify",
+      movement: "Icons scale dynamically based on horizontal distance from pointer",
+      name: "macOS Proximity Dock Magnify",
+      section: "46.7",
+      summary: "Move your cursor across the dock pills to watch proximity magnification.",
+      target: "Floating bottom toolbars, stage rails",
+      trigger: "Interactive"
+    },
+    {
+      category: "Text",
+      cssCode: ".type { animation: typing 2.6s steps(24) forwards, blink 0.7s step-end infinite; }",
+      difficulty: "Easy",
+      duration: "2.6 s",
+      easing: "steps(24)",
+      id: "typewriter",
+      movement: "steps(24) ch width growth + step-end caret blink",
+      name: "Typewriter + Blinking Cursor",
+      section: "6.1",
+      summary: "Stepped monospace character reveal that echoes CLI prompts cleanly.",
+      target: "Hero taglines, terminal headers",
+      trigger: "Load"
+    },
+    {
+      category: "Text",
+      cssCode: ".gradient-text { background-size: 300% 100%; animation: shift 5s linear infinite; }",
+      difficulty: "Easy",
+      duration: "5 s infinite",
+      easing: "linear",
+      id: "gradient-text",
+      movement: "background-position 0% -> 300% clipped to text",
+      name: "Gradient Text Shift",
+      section: "6.3",
+      summary: "Liquid chromatic shimmer flowing continuously across display typography.",
+      target: "Hero keywords, brand marks",
+      trigger: "Loop"
+    },
+    {
+      category: "Text",
+      cssCode: ".scramble { font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }",
+      difficulty: "Medium",
+      duration: "600 ms",
+      easing: "frame-stepped",
+      id: "text-scramble",
+      jsCode: "const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%';",
+      movement: "Random glyphs resolve left-to-right into target string",
+      name: "Cyber Text Scramble / Decode",
+      section: "6.5",
+      summary: "Hover card or click to decode monospace characters from matrix glyphs.",
+      target: "Futuristic / tech headings, nav hover",
+      trigger: "Interactive"
+    },
+    {
+      category: "Text",
+      cssCode: ".rotator-track { animation: rotateWords 6s var(--ease-in-out) infinite; }",
+      difficulty: "Easy",
+      duration: "6 s cycle",
+      easing: "cubic-bezier(0.65, 0, 0.35, 1)",
+      id: "rotating-words",
+      movement: "Vertical translateY steps inside 1.25em masked box",
+      name: "Vertical Word Rotator",
+      section: "6.6",
+      summary: "Swaps value-prop keywords vertically in place without layout shift.",
+      target: 'Hero headlines ("Ship [Interfaces / Animations / Tokens]")',
+      trigger: "Loop"
+    },
+    {
+      category: "Text",
+      cssCode: ".marquee:hover .marquee-track { animation-play-state: paused; }",
+      difficulty: "Easy",
+      duration: "14 s linear",
+      easing: "linear",
+      id: "marquee",
+      movement: "Continuous translateX(0 -> -50%) on duplicated track",
+      name: "Infinite Ticker Marquee (Pause on Hover)",
+      section: "6.4",
+      summary: "Seamless dual-track ticker with gradient edge mask and hover pause.",
+      target: "Logo clouds, style strip, announcement ticker",
+      trigger: "Loop"
+    },
+    {
+      category: "Text",
+      cssCode: ".mark { background: linear-gradient(var(--accent), var(--accent2)) no-repeat 0 88% / 0% 42%; }",
+      difficulty: "Easy",
+      duration: "1 s",
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      id: "highlight-marker",
+      movement: "Linear-gradient underline sweeps 0% -> 100% width",
+      name: "Highlight Marker Draw",
+      section: "6.7",
+      summary: "Draws a translucent ink highlight behind emphasis phrases.",
+      target: "Key phrases in editorial copy",
+      trigger: "Load"
+    },
+    {
+      category: "Attention & Exits",
+      cssCode: "@keyframes ping { 75%,100% { transform: scale(2.2); opacity: 0; } }",
+      difficulty: "Easy",
+      duration: "850\u20131500 ms",
+      easing: "ease-in-out",
+      id: "attention-seekers",
+      movement: "Scale pulse, expanding ping ring, jello squash, tada wiggle",
+      name: "Attention Gallery (Pulse, Ping, Heartbeat, Jello)",
+      section: "22",
+      summary: "Switch between Pulse, Ping Ring, Heartbeat, Jello, and Tada.",
+      target: "Live indicators, CTAs, notification bells",
+      trigger: "Interactive"
+    },
+    {
+      category: "Attention & Exits",
+      cssCode: "@keyframes flyAway { to { transform: translate(90px, -36px) rotate(22deg); opacity: 0; } }",
+      difficulty: "Easy",
+      duration: "350\u2013450 ms",
+      easing: "cubic-bezier(0.7, 0, 0.84, 0)",
+      id: "exit-animations",
+      movement: "Scale out (0.92 + fade) or fly-away (translate + rotate 14deg)",
+      name: "Graceful Exit & Fly-Away Dismiss",
+      section: "23",
+      summary: "Click dismiss to preview silky removal & spring list reflow.",
+      target: "Deleted cards, closed modals, dismissed toasts",
+      trigger: "Click"
+    },
+    {
+      category: "Attention & Exits",
+      cssCode: "@keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }",
+      difficulty: "Easy",
+      duration: "200\u2013420 ms",
+      easing: "ease-in-out",
+      id: "error-shake",
+      movement: "translateX(\xB18px) shake + floating focus rise",
+      name: "Validation Shake & Floating OTP",
+      section: "12 / 28",
+      summary: "Trigger horizontal validation shake or focus input label transition.",
+      target: "Auth forms, invalid password/email/OTP inputs",
+      trigger: "Interactive"
+    },
+    {
+      category: "Loaders & Feedback",
+      cssCode: ".ring-loader { background: conic-gradient(from 0deg, transparent, var(--accent)); animation: spin 1s linear infinite; }",
+      difficulty: "Easy",
+      duration: "1\u20131.5 s infinite",
+      easing: "linear / ease-in-out",
+      id: "loaders-pack",
+      movement: "Conic spin mask, staggered EQ bars, bouncing dots, shimmer",
+      name: "Loader Suite (Conic, EQ, Dots, Shimmer)",
+      section: "11 / 32",
+      summary: "Four pure-CSS loading indicators adapting cleanly to your palette.",
+      target: "Pending buttons, data skeletons, AI streaming status",
+      trigger: "Loop"
+    },
+    {
+      category: "Loaders & Feedback",
+      cssCode: ".ring-fg { stroke-dasharray: 176; transition: stroke-dashoffset 450ms var(--ease-out); }",
+      difficulty: "Easy",
+      duration: "650 ms",
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      id: "svg-check-ring",
+      movement: "stroke-dashoffset animates circle + check + live % slider",
+      name: "SVG Check Draw & Progress Ring",
+      section: "29 / 30",
+      summary: "Drag percentage slider or replay SVG checkmark stroke drawing.",
+      target: "Order confirmation, live upload meters",
+      trigger: "Interactive"
+    },
+    {
+      category: "Loaders & Feedback",
+      cssCode: ".bar { transform-origin: bottom; animation: grow 600ms var(--ease-out) forwards; }",
+      difficulty: "Easy",
+      duration: "600 ms",
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      id: "animated-chart",
+      movement: "Bars grow upward sequentially with 90ms stagger & hover pop",
+      name: "Animated SVG Bar Chart",
+      section: "30.6",
+      summary: "Staggered chart entrance synchronized cleanly with hover highlights.",
+      target: "Analytics dashboards, SaaS telemetry cards",
+      trigger: "Load"
+    },
+    {
+      category: "Loaders & Feedback",
+      cssCode: ".switch-knob { transition: transform 250ms var(--ease-back); }",
+      difficulty: "Medium",
+      duration: "250\u2013300 ms",
+      easing: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+      id: "toast-ripple",
+      movement: "Slide-in spring toast + overshoot switch knob",
+      name: "Toast Slide-In & Overshoot Switch",
+      section: "12 / 29",
+      summary: "Trigger dismissible notification pills and flip a spring toggle switch.",
+      target: "Live alerts, settings toggles, copy confirmation",
+      trigger: "Click"
+    },
+    {
+      category: "Scroll & Layout",
+      cssCode: ".progress { transform-origin: left; width: var(--scroll-pct); }",
+      difficulty: "Easy",
+      duration: "scroll-linked",
+      easing: "linear",
+      id: "scroll-progress-reveal",
+      movement: "Top bar fills 0-100% smoothly inside scroll container",
+      name: "Scroll Progress & Row Reveal",
+      section: "4.1 / 4.4",
+      summary: "Scroll inside the mini container to drive progress in real time.",
+      target: "Reading bars, long-form feature blocks",
+      trigger: "Scroll"
+    },
+    {
+      category: "Scroll & Layout",
+      cssCode: ".compare .top { clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0); }",
+      difficulty: "Medium",
+      duration: "Real time",
+      easing: "input-driven",
+      id: "before-after",
+      movement: "clip-path: inset(0 calc(100% - --pos) 0 0) tracks range input",
+      name: "Before / After Comparison Slider",
+      section: "27.3",
+      summary: "Drag the handle to slice smoothly between wireframe and styled UI.",
+      target: "Design comparisons, theme previews, photo edits",
+      trigger: "Interactive"
+    },
+    {
+      category: "Scroll & Layout",
+      cssCode: ".panel { flex: 1; transition: flex 500ms var(--ease-out); } .panel:hover { flex: 4; }",
+      difficulty: "Easy",
+      duration: "500 ms",
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      id: "expanding-panels",
+      movement: "Hovered flex panel grows flex: 1 -> 4 while peers compress",
+      name: "Expanding Gallery Panels",
+      section: "27.1",
+      summary: "Fluid flexbox accordion gallery powered purely by CSS flex transitions.",
+      target: "Service showcases, portfolio strips",
+      trigger: "Hover"
+    },
+    {
+      category: "Scroll & Layout",
+      cssCode: ".flip.flipped .flip-inner { transform: rotateY(180deg); }",
+      difficulty: "Easy",
+      duration: "600 ms",
+      easing: "cubic-bezier(0.65, 0, 0.35, 1)",
+      id: "flip-card-3d",
+      movement: "rotateY(180deg) with preserve-3d and backface-visibility: hidden",
+      name: "3D Two-Sided Card Flip",
+      section: "14.1",
+      summary: "Click to flip cleanly between front visual spec and back token card.",
+      target: "Pricing annual/details, interactive flashcards",
+      trigger: "Click"
+    },
+    {
+      category: "Backgrounds & UI",
+      cssCode: ".blob { filter: blur(40px); animation: float 8s ease-in-out infinite alternate; }",
+      difficulty: "Easy",
+      duration: "7\u20139 s infinite",
+      easing: "ease-in-out alternate",
+      id: "aurora-gradient",
+      movement: "Drifting blurred orbs behind frosted glass chip",
+      name: "Aurora Glass & Drifting Orbs",
+      section: "9.1 / 9.4",
+      slotAssignment: {
+        label: "Use as Ambient BG",
+        slot: "background",
+        value: "aurora-glow"
+      },
+      summary: "Atmospheric ambient backdrop pairing frosted glass with drifting orbs.",
+      target: "Hero backdrops, glassmorphism stages",
+      trigger: "Loop"
+    },
+    {
+      category: "Backgrounds & UI",
+      cssCode: "@keyframes morphBlob { 0%,100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; } 50% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; } }",
+      difficulty: "Medium",
+      duration: "6 s infinite",
+      easing: "ease-in-out",
+      id: "svg-blob-morph",
+      movement: "Organic border-radius / scale keyframes morph fluidly over 6s",
+      name: "Liquid SVG Blob Morph",
+      section: "14.6",
+      summary: "Smooth organic silhouette continuously breathing behind focal content.",
+      target: "Hero illustrations, organic avatar frames",
+      trigger: "Loop"
+    },
+    {
+      category: "Backgrounds & UI",
+      cssCode: ".grid-floor { transform: perspective(220px) rotateX(60deg); animation: gridMove 2.2s linear infinite; }",
+      difficulty: "Easy",
+      duration: "2.2 s linear",
+      easing: "linear",
+      id: "synth-grid-stripes",
+      movement: "perspective(220px) rotateX(60deg) infinite forward grid scroll",
+      name: "Perspective Synthwave Grid & Stripes",
+      section: "31.2 / 31.9",
+      slotAssignment: {
+        label: "Use as Ambient BG",
+        slot: "background",
+        value: "grid-floor"
+      },
+      summary: "3D tilted cyber horizon floor sliding infinitely toward viewport.",
+      target: "Retro / synthwave heroes, progress banners",
+      trigger: "Loop"
+    },
+    {
+      category: "Backgrounds & UI",
+      cssCode: ".faq-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 300ms var(--ease-out); }",
+      difficulty: "Medium",
+      duration: "250\u2013350 ms",
+      easing: "spring / ease-out",
+      id: "tabs-accordion-nav",
+      movement: "Spring layoutId pill glide, 3-bar hamburger -> X, grid rows 0fr->1fr",
+      name: "Sliding Pill Tabs, Burger->X & FAQ Accordion",
+      section: "7 / 46 / 50",
+      slotAssignment: {
+        label: "Use as View Switch",
+        slot: "transition",
+        value: "spring-morph"
+      },
+      summary: "Interactive navigation trio: Framer layoutId pill, burger menu, & FAQ.",
+      target: "Navbars, segmented controls, FAQ blocks",
+      trigger: "Click"
+    }
+  ],
+  recipes: [
+    {
+      id: "saas",
+      name: "Recipe A: Modern SaaS Landing",
+      profile: {
+        background: "aurora-glow",
+        buttonClick: "shine-sweep",
+        cardHover: "spotlight",
+        entrance: "stagger",
+        transition: "spring-morph"
+      },
+      stack: [
+        "Sticky Blur Nav",
+        "Fade-Up Headline",
+        "Bento Stagger",
+        "Spotlight Pricing Cards",
+        "Scroll Progress Bar"
+      ],
+      summary: "Sharp ease-out arrivals, quiet 80ms bento stagger, and subtle spotlight hover cues."
+    },
+    {
+      id: "portfolio",
+      name: "Recipe B: Agency & Portfolio",
+      profile: {
+        background: "none",
+        buttonClick: "fill-sweep",
+        cardHover: "glare-tilt",
+        entrance: "clip-wipe",
+        transition: "circle-reveal"
+      },
+      stack: [
+        "Clip-Path Curtain Wipe",
+        "3D Perspective Tilt",
+        "Expanding Gallery Panels",
+        "Animated Underline Links"
+      ],
+      summary: "Editorial masks paired with tactile cursor-reactive depth and smooth page transitions."
+    },
+    {
+      id: "ecommerce",
+      name: "Recipe C: Storefront & Conversion",
+      profile: {
+        background: "aurora-glow",
+        buttonClick: "confetti-pop",
+        cardHover: "spring-pop",
+        entrance: "zoom-back",
+        transition: "slide-fade"
+      },
+      stack: [
+        "Image Zoom in Frame",
+        "3D Press Button",
+        "Click Confetti + Ripple",
+        "Toast Notification",
+        "Skeleton Shimmer"
+      ],
+      summary: "Instant 100ms press response, celebratory add-to-cart micro-feedback, and fast skeletons."
+    },
+    {
+      id: "cyber",
+      name: "Recipe D: Tech / Gaming Dark UI",
+      profile: {
+        background: "grid-floor",
+        buttonClick: "press-3d",
+        cardHover: "conic-glow",
+        entrance: "blur-in",
+        transition: "circle-reveal"
+      },
+      stack: [
+        "Perspective Grid Floor",
+        "Conic Rotating Border",
+        "Text Scramble",
+        "Glow Pulse CTA"
+      ],
+      summary: "High-contrast synthwave grids, glowing edges, and crisp decoded monospace headings."
+    }
+  ],
+  slots: {
+    background: {
+      choices: [
+        {
+          badge: "Ambient",
+          id: "aurora-glow",
+          label: "Drifting Accent Glow"
+        },
+        {
+          badge: "3D Grid",
+          id: "grid-floor",
+          label: "Synthwave Perspective Grid"
+        },
+        {
+          badge: "Texture",
+          id: "moving-stripes",
+          label: "Animated Subtle Matrix"
+        },
+        {
+          badge: "Static",
+          id: "none",
+          label: "Clean Canvas (Off)"
+        }
+      ],
+      description: "Background atmosphere behind the active blueprint",
+      label: "Ambient Canvas"
+    },
+    buttonClick: {
+      choices: [
+        {
+          badge: "Hover",
+          id: "lift-glow",
+          label: "Tactile Lift + Glow"
+        },
+        {
+          badge: "Sheen",
+          id: "shine-sweep",
+          label: "Glossy Shine Sweep"
+        },
+        {
+          badge: "Slide",
+          id: "fill-sweep",
+          label: "Directional Fill Sweep"
+        },
+        {
+          badge: "Active",
+          id: "press-3d",
+          label: "3D Key Depress"
+        },
+        {
+          badge: "Spring",
+          id: "ripple-pop",
+          label: "Scale Spring Bounce"
+        },
+        {
+          badge: "Burst",
+          id: "confetti-pop",
+          label: "Hero Click Confetti"
+        },
+        {
+          badge: "0ms",
+          id: "none",
+          label: "Static (Off)"
+        }
+      ],
+      description: "Applies to .btn-primary & .btn-secondary actions",
+      label: "Buttons & Clicks"
+    },
+    cardHover: {
+      choices: [
+        {
+          badge: "220ms",
+          id: "lift-glow",
+          label: "Lift + Accent Halo"
+        },
+        {
+          badge: "Live",
+          id: "spotlight",
+          label: "Cursor Spotlight Glow"
+        },
+        {
+          badge: "Perspective",
+          id: "glare-tilt",
+          label: "3D Lift & Specular Tilt"
+        },
+        {
+          badge: "Houdini",
+          id: "conic-glow",
+          label: "Rotating Conic Border"
+        },
+        {
+          badge: "Architectural",
+          id: "border-trace",
+          label: "Perimeter Outline"
+        },
+        {
+          badge: "Physics",
+          id: "spring-pop",
+          label: "Spring Overshoot Pop"
+        },
+        {
+          badge: "0ms",
+          id: "none",
+          label: "Static (Off)"
+        }
+      ],
+      description: "Applies to every .card inside Mix & Prototype",
+      label: "Card Hover"
+    },
+    entrance: {
+      choices: [
+        {
+          badge: "700ms",
+          id: "fade-up",
+          label: "Clean Fade Up"
+        },
+        {
+          badge: "+90ms",
+          id: "stagger",
+          label: "Stagger Cascade"
+        },
+        {
+          badge: "850ms",
+          id: "blur-in",
+          label: "Blur-to-Sharp Focus"
+        },
+        {
+          badge: "Pop",
+          id: "zoom-back",
+          label: "Back-Easing Zoom"
+        },
+        {
+          badge: "950ms",
+          id: "clip-wipe",
+          label: "Curtain Clip Wipe"
+        },
+        {
+          badge: "0ms",
+          id: "none",
+          label: "Instant (Off)"
+        }
+      ],
+      description: "Drives how cards & blocks enter on load/replay",
+      label: "Section Entrance"
+    },
+    transition: {
+      choices: [
+        {
+          badge: "Spring",
+          id: "spring-morph",
+          label: "Spring Scale Morph"
+        },
+        {
+          badge: "Clip",
+          id: "circle-reveal",
+          label: "Iris Circle Reveal"
+        },
+        {
+          badge: "350ms",
+          id: "slide-fade",
+          label: "Editorial Slide Fade"
+        },
+        {
+          badge: "0ms",
+          id: "none",
+          label: "Instant Cut"
+        }
+      ],
+      description: "Transition feel when changing Blueprints or Themes",
+      label: "View Switch"
+    }
+  }
+};
+
 // core/data.ts
 function deepFreeze(value) {
   if (value && typeof value === "object" && !Object.isFrozen(value)) {
@@ -3288,6 +4392,11 @@ function buildDesignIndex(dataset) {
   for (const [k, v] of Object.entries(dataset.rubrics)) {
     rubricsById.set(k, v);
   }
+  const motionsById = /* @__PURE__ */ new Map();
+  for (const fx of dataset.motions?.effects ?? []) {
+    if (motionsById.has(fx.id)) throw new Error(`Duplicate motion effect: ${fx.id}`);
+    motionsById.set(fx.id, fx);
+  }
   return {
     dataset,
     stylesBySlug,
@@ -3297,7 +4406,8 @@ function buildDesignIndex(dataset) {
     palettesById,
     fontsById,
     blueprintsById,
-    rubricsById
+    rubricsById,
+    motionsById
   };
 }
 var DEFAULT_DATASET = deepFreeze({
@@ -3307,7 +4417,8 @@ var DEFAULT_DATASET = deepFreeze({
   fonts: fonts_default,
   geometry: geometry_default,
   blueprints: blueprints_default,
-  rubrics: rubrics_default
+  rubrics: rubrics_default,
+  motions: motions_default
 });
 var cachedIndex = null;
 function getDefaultIndex() {
@@ -4465,6 +5576,68 @@ function createDesignListMcpServer(index2, options = {}) {
       return formatResponse(rubric);
     })
   );
+  server.registerTool(
+    "list_motion_effects",
+    {
+      title: "List Motion & Transition Effects",
+      description: "List interactive animation and transition effects from the DesignList Motion Playbook, plus easing curves and 5-slot role assignments.",
+      inputSchema: z2.strictObject({
+        category: SafeOptionalFamilySchema.describe("Optional category filter (e.g. Entrances, Hover & 3D, Clicks & Transitions, Text)"),
+        query: SafeTextQuerySchema.optional().describe('Optional keyword filter (e.g. "confetti", "spotlight", "blur", "3d")'),
+        limit: z2.number().int().min(1).max(50).optional().describe("Max results to return (default 25)")
+      }),
+      annotations: READ_ONLY_ANNOTATIONS
+    },
+    safeTool(async ({ category, query, limit }) => {
+      const allEffects = index2.dataset.motions?.effects ?? [];
+      const catNeedle = category?.toLowerCase();
+      const qNeedle = query?.toLowerCase();
+      const filtered = allEffects.filter((fx) => {
+        if (catNeedle && !fx.category.toLowerCase().includes(catNeedle)) return false;
+        if (qNeedle) {
+          const hay = `${fx.name} ${fx.summary} ${fx.target} ${fx.category} ${fx.movement}`.toLowerCase();
+          if (!hay.includes(qNeedle)) return false;
+        }
+        return true;
+      });
+      const maxCount = Math.min(Math.max(limit ?? 25, 1), 50);
+      return formatResponse({
+        total: allEffects.length,
+        matched: filtered.length,
+        effects: filtered.slice(0, maxCount).map((fx) => ({
+          id: fx.id,
+          section: fx.section,
+          name: fx.name,
+          category: fx.category,
+          trigger: fx.trigger,
+          duration: fx.duration,
+          easing: fx.easing,
+          slotAssignment: fx.slotAssignment,
+          summary: fx.summary
+        })),
+        easings: index2.dataset.motions?.easings ?? [],
+        recipes: index2.dataset.motions?.recipes ?? []
+      });
+    })
+  );
+  server.registerTool(
+    "get_motion_effect",
+    {
+      title: "Get Motion Effect Implementation",
+      description: "Retrieve full target, movement, timing/easing, Prototype slot mapping, and copy-paste CSS/JS implementation for one motion effect ID.",
+      inputSchema: z2.strictObject({
+        id: SafeIdSchema.describe('Motion effect ID (e.g. "fade-up", "spotlight-card", "confetti-click", "circle-theme")')
+      }),
+      annotations: READ_ONLY_ANNOTATIONS
+    },
+    safeTool(async ({ id }) => {
+      const fx = index2.motionsById.get(id.toLowerCase());
+      if (!fx) {
+        return errorResult(`Motion effect "${sanitizeSafeText(id, 64)}" not found.`);
+      }
+      return formatResponse(fx);
+    })
+  );
   server.registerResource(
     "catalog",
     "designlist://catalog",
@@ -4477,6 +5650,30 @@ function createDesignListMcpServer(index2, options = {}) {
       const text = JSON.stringify(index2.dataset.catalog, null, 2);
       if (utf8ByteLength(text) > MAX_RESPONSE_BYTES) {
         throw new ProtocolError(ProtocolErrorCode.InternalError, "Catalog resource exceeded size limit");
+      }
+      return {
+        contents: [
+          {
+            uri: uri.href,
+            mimeType: "application/json",
+            text
+          }
+        ]
+      };
+    }
+  );
+  server.registerResource(
+    "motions",
+    "designlist://motions",
+    {
+      title: "DesignList Motion & Transition Playbook",
+      description: "Live UI animations, easing presets, agency recipes, and 5-slot role assignments",
+      mimeType: "application/json"
+    },
+    async (uri) => {
+      const text = JSON.stringify(index2.dataset.motions, null, 2);
+      if (utf8ByteLength(text) > MAX_RESPONSE_BYTES) {
+        throw new ProtocolError(ProtocolErrorCode.InternalError, "Motions resource exceeded size limit");
       }
       return {
         contents: [

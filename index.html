@@ -4,12 +4,35 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>StyleLab — Design Combo Builder &amp; Living UI Spec</title>
-    <meta name="description" content="Visual-first design combo builder: mix design styles, typography, color palettes, and geometry live on realistic UI." />
+    <meta name="description" content="Visual-first UI Design Studio & AI Design Engine: 28 design styles, 24 palettes, 14 font pairings, 8 blueprints, 38+ live auto-looping motion effects, remote /mcp server, and open JSON API." />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="ai-endpoints" content="mcp=/mcp, llms=/llms.txt, llms-full=/llms-full.txt, openapi=/openapi.json, motions=/api/v1/motions.json, catalog=/api/v1/catalog.json" />
+    <link rel="alternate" type="text/plain" title="LLM Context Guide (llms.txt)" href="/llms.txt" />
+    <link rel="alternate" type="text/plain" title="Complete Design & Motion Reference (llms-full.txt)" href="/llms-full.txt" />
+    <link rel="service-desc" type="application/json" title="OpenAPI 3.1 Specification" href="/openapi.json" />
+    <link rel="mcp" href="/mcp" />
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='m4.93 4.93 4.24 4.24'/><path d='m14.83 9.17 4.24-4.24'/><path d='m14.83 14.83 4.24 4.24'/><path d='m9.17 14.83-4.24 4.24'/></svg>" />
   </head>
   <body class="bg-[#0b0c10] text-[#e0e2ec] antialiased selection:bg-indigo-500/30 selection:text-white min-h-screen overflow-x-hidden font-sans">
     <div id="root"></div>
+    <noscript>
+      <main>
+        <h1>DesignList / StyleLab — Interactive UI Design Studio &amp; AI Design Engine</h1>
+        <p>Explore 28 UI design styles, 24 semantic color palettes, 14 font pairings, 8 real-world blueprints, 38+ continuous motion &amp; transition effects, and 4 senior UI audit rubrics.</p>
+        <ul>
+          <li>Remote MCP Endpoint (POST Streamable HTTP, 13 read-only tools): <code>/mcp</code></li>
+          <li>LLM Discovery Index: <a href="/llms.txt">/llms.txt</a></li>
+          <li>Complete AI Context Reference: <a href="/llms-full.txt">/llms-full.txt</a></li>
+          <li>OpenAPI 3.1 Spec: <a href="/openapi.json">/openapi.json</a></li>
+          <li>Styles Catalog JSON: <a href="/api/v1/catalog.json">/api/v1/catalog.json</a></li>
+          <li>Motion &amp; Transition Playbook JSON: <a href="/api/v1/motions.json">/api/v1/motions.json</a></li>
+          <li>Color Palettes JSON: <a href="/api/v1/palettes.json">/api/v1/palettes.json</a></li>
+          <li>Font Pairings JSON: <a href="/api/v1/fonts.json">/api/v1/fonts.json</a></li>
+          <li>Geometry Presets JSON: <a href="/api/v1/geometry.json">/api/v1/geometry.json</a></li>
+          <li>UI Blueprints JSON: <a href="/api/v1/blueprints.json">/api/v1/blueprints.json</a></li>
+        </ul>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

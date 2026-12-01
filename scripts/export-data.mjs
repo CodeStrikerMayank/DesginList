@@ -102,7 +102,17 @@ function writeFileAtomic(targetPath, content) {
 }
 
 async function main() {
-  const { STYLES, PALETTES, FONT_PAIRS, GEOMETRY_PRESETS, BLUEPRINTS } = await loadTsSources();
+  const {
+    STYLES,
+    PALETTES,
+    FONT_PAIRS,
+    GEOMETRY_PRESETS,
+    BLUEPRINTS,
+    MOTION_EFFECTS,
+    EASING_PRESETS,
+    MOTION_RECIPES,
+    MOTION_SLOT_OPTIONS,
+  } = await loadTsSources();
 
   const catalog = readJsonUtf8(resolveContainedPath(DATA_DIR, 'catalog.json'));
   if (!Array.isArray(catalog)) {
@@ -171,6 +181,12 @@ async function main() {
     'geometry.json': stableStringify(GEOMETRY_PRESETS),
     'blueprints.json': stableStringify(BLUEPRINTS),
     'rubrics.json': stableStringify(rubrics),
+    'motions.json': stableStringify({
+      effects: MOTION_EFFECTS,
+      easings: EASING_PRESETS,
+      recipes: MOTION_RECIPES,
+      slots: MOTION_SLOT_OPTIONS,
+    }),
   };
 
   if (CHECK_MODE) {

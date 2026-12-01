@@ -24,7 +24,7 @@ const DEFAULT_RATE_MAX = 60;
 const MAX_RATE_BUCKETS = 2000;
 
 const API_ALLOWLIST_RE =
-  /^\/api\/v1\/(?:catalog|palettes|fonts|geometry|blueprints|(?:styles|rubrics)\/[a-z0-9-]+)\.json$/;
+  /^\/api\/v1\/(?:catalog|palettes|fonts|geometry|blueprints|motions|(?:styles|rubrics)\/[a-z0-9-]+)\.json$/;
 
 // Best-effort per-isolate sliding-window timestamps capped at MAX_RATE_BUCKETS
 const rateBuckets = new Map<string, number[]>();
@@ -421,6 +421,7 @@ export default {
     if (rawPath === '/api' || rawPath.startsWith('/api/') || hasUnsafePathChars(rawPath)) {
       const apiCorsHeaders: Record<string, string> = {
         ...BASE_SECURITY_HEADERS,
+        'Cross-Origin-Resource-Policy': 'cross-origin',
         'Access-Control-Allow-Origin': '*',
         'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
         'Access-Control-Max-Age': '86400',

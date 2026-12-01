@@ -472,6 +472,74 @@ export function createDesignListMcpServer(
     })
   );
 
+  // 12. list_motion_effects
+  server.registerTool(
+    'list_motion_effects',
+    {
+      title: 'List Motion & Transition Effects',
+      description:
+        'List interactive animation and transition effects from the DesignList Motion Playbook, plus easing curves and 5-slot role assignments.',
+      inputSchema: z.strictObject({
+        category: SafeOptionalFamilySchema.describe('Optional category filter (e.g. Entrances, Hover & 3D, Clicks & Transitions, Text)'),
+        query: SafeTextQuerySchema.optional().describe('Optional keyword filter (e.g. "confetti", "spotlight", "blur", "3d")'),
+        limit: z.number().int().min(1).max(50).optional().describe('Max results to return (default 25)'),
+      }),
+      annotations: READ_ONLY_ANNOTATIONS,
+    },
+    safeTool(async ({ category, query, limit }) => {
+      const allEffects = index.dataset.motions?.effects ?? [];
+      const catNeedle = category?.toLowerCase();
+      const qNeedle = query?.toLowerCase();
+      const filtered = allEffects.filter((fx) => {
+        if (catNeedle && !fx.category.toLowerCase().includes(catNeedle)) return false;
+        if (qNeedle) {
+          const hay = `${fx.name} ${fx.summary} ${fx.target} ${fx.category} ${fx.movement}`.toLowerCase();
+          if (!hay.includes(qNeedle)) return false;
+        }
+        return true;
+      });
+      const maxCount = Math.min(Math.max(limit ?? 25, 1), 50);
+      return formatResponse({
+        total: allEffects.length,
+        matched: filtered.length,
+        effects: filtered.slice(0, maxCount).map((fx) => ({
+          id: fx.id,
+          section: fx.section,
+          name: fx.name,
+          category: fx.category,
+          trigger: fx.trigger,
+          duration: fx.duration,
+          easing: fx.easing,
+          slotAssignment: fx.slotAssignment,
+          summary: fx.summary,
+        })),
+        easings: index.dataset.motions?.easings ?? [],
+        recipes: index.dataset.motions?.recipes ?? [],
+      });
+    })
+  );
+
+  // 13. get_motion_effect
+  server.registerTool(
+    'get_motion_effect',
+    {
+      title: 'Get Motion Effect Implementation',
+      description:
+        'Retrieve full target, movement, timing/easing, Prototype slot mapping, and copy-paste CSS/JS implementation for one motion effect ID.',
+      inputSchema: z.strictObject({
+        id: SafeIdSchema.describe('Motion effect ID (e.g. "fade-up", "spotlight-card", "confetti-click", "circle-theme")'),
+      }),
+      annotations: READ_ONLY_ANNOTATIONS,
+    },
+    safeTool(async ({ id }) => {
+      const fx = index.motionsById.get(id.toLowerCase());
+      if (!fx) {
+        return errorResult(`Motion effect "${sanitizeSafeText(id, 64)}" not found.`);
+      }
+      return formatResponse(fx);
+    })
+  );
+
   // Resources
   server.registerResource(
     'catalog',
@@ -485,6 +553,31 @@ export function createDesignListMcpServer(
       const text = JSON.stringify(index.dataset.catalog, null, 2);
       if (utf8ByteLength(text) > MAX_RESPONSE_BYTES) {
         throw new ProtocolError(ProtocolErrorCode.InternalError, 'Catalog resource exceeded size limit');
+      }
+      return {
+        contents: [
+          {
+            uri: uri.href,
+            mimeType: 'application/json',
+            text,
+          },
+        ],
+      };
+    }
+  );
+
+  server.registerResource(
+    'motions',
+    'designlist://motions',
+    {
+      title: 'DesignList Motion & Transition Playbook',
+      description: 'Live UI animations, easing presets, agency recipes, and 5-slot role assignments',
+      mimeType: 'application/json',
+    },
+    async (uri) => {
+      const text = JSON.stringify(index.dataset.motions, null, 2);
+      if (utf8ByteLength(text) > MAX_RESPONSE_BYTES) {
+        throw new ProtocolError(ProtocolErrorCode.InternalError, 'Motions resource exceeded size limit');
       }
       return {
         contents: [

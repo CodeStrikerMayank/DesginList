@@ -62,6 +62,8 @@ const fonts = readGen('fonts.json');
 const geometry = readGen('geometry.json');
 const blueprints = readGen('blueprints.json');
 const rubrics = readGen('rubrics.json');
+const motions = readGen('motions.json');
+const motionEffects = motions.effects ?? [];
 
 // Remove stale dist/api/v1 artifacts before writing fresh ones
 fs.rmSync(API_DIR, { recursive: true, force: true });
@@ -72,6 +74,7 @@ writeJson('api/v1/palettes.json', palettes);
 writeJson('api/v1/fonts.json', fonts);
 writeJson('api/v1/geometry.json', geometry);
 writeJson('api/v1/blueprints.json', blueprints);
+writeJson('api/v1/motions.json', motions);
 
 for (const style of styles) {
   const id = assertSafeId(style.id, 'style');
@@ -96,7 +99,7 @@ const openApi = {
     title: 'DesignList AI-Readable Design Engine API',
     version: '1.0.0',
     description:
-      `Read-only static JSON API exposing ${styles.length} UI design styles, ${palettes.length} curated color palettes, ${fonts.length} font pairings, ${geometry.length} geometry presets, ${blueprints.length} real-world blueprints, and ${rubricIds.length} senior UI audit rubrics.`,
+      `Read-only static JSON API exposing ${styles.length} UI design styles, ${palettes.length} curated color palettes, ${fonts.length} font pairings, ${geometry.length} geometry presets, ${blueprints.length} real-world blueprints, ${motionEffects.length} motion & transition effects, and ${rubricIds.length} senior UI audit rubrics.`,
   },
   servers: [{ url: '/' }],
   paths: {
@@ -148,6 +151,12 @@ const openApi = {
         responses: { '200': jsonResponse('Blueprints array', { type: 'array' }) },
       },
     },
+    '/api/v1/motions.json': {
+      get: {
+        summary: `List all ${motionEffects.length} interactive motion & transition effects, easings, recipes, and slot roles`,
+        responses: { '200': jsonResponse('Motion playbook JSON', { type: 'object' }) },
+      },
+    },
     '/api/v1/rubrics/{id}.json': {
       get: {
         summary: 'Get a senior UI audit rubric',
@@ -177,19 +186,25 @@ writeJson('openapi.json', openApi);
 const llmsTxt = [
   '# DesignList (UI Design Engine)',
   '',
-  `> Interactive Design Studio for humans + read-only MCP server and static JSON API for AI agents: ${styles.length} UI design styles, ${palettes.length} color palettes, ${fonts.length} font pairings, ${geometry.length} geometry presets, ${blueprints.length} real-world blueprints, and ${rubricIds.length} senior UI audit rubrics.`,
+  `> Interactive Design Studio for humans + read-only MCP server (13 tools) and static JSON API for AI agents: ${styles.length} UI design styles, ${palettes.length} color palettes, ${fonts.length} font pairings, ${geometry.length} geometry presets, ${blueprints.length} real-world blueprints, ${motionEffects.length} interactive motion & transition effects, and ${rubricIds.length} senior UI audit rubrics.`,
   '',
   '## Endpoints',
-  '- Remote MCP (Streamable HTTP, stateless, read-only, POST only): `/mcp`',
+  '- Remote MCP (Streamable HTTP, stateless, read-only, POST only, 13 tools): `/mcp`',
   '- OpenAPI Specification: `/openapi.json`',
   '- Full Context Dump: `/llms-full.txt`',
   '- Style Catalog: `/api/v1/catalog.json`',
+  '- Motion & Transition Effects Playbook: `/api/v1/motions.json`',
   '- Palettes: `/api/v1/palettes.json`',
   '- Font Pairs: `/api/v1/fonts.json`',
   '- Geometry Presets: `/api/v1/geometry.json`',
   '- Blueprints: `/api/v1/blueprints.json`',
   '- Style Detail: `/api/v1/styles/{id}.json`',
   `- Audit Rubrics: \`/api/v1/rubrics/{id}.json\` (${rubricIds.map((id) => `\`${id}\``).join(', ')})`,
+  '',
+  `## Motion & Transition Effects (${motionEffects.length})`,
+  ...motionEffects.map(
+    (m) => `- \`${escapeInlineCode(m.id)}\` (${escapeMarkdownText(m.category)}): ${escapeMarkdownText(m.name)} — ${escapeMarkdownText(m.duration)}, ${escapeMarkdownText(m.easing)}`
+  ),
   '',
   `## Styles (${styles.length})`,
   ...styles.map(
@@ -247,6 +262,13 @@ const fullLines = [
   ...blueprints.map(
     (b) =>
       `- \`${escapeInlineCode(b.id)}\` (${escapeMarkdownText(b.name)}, ${escapeMarkdownText(b.group)}): ${escapeMarkdownText(b.tagline)} — deliverable: ${escapeMarkdownText(b.deliverable)}`
+  ),
+  '',
+  `## Motion & Transition Effects (${motionEffects.length})`,
+  '',
+  ...motionEffects.map(
+    (m) =>
+      `- \`${escapeInlineCode(m.id)}\` (${escapeMarkdownText(m.category)}, ${escapeMarkdownText(m.trigger)}): ${escapeMarkdownText(m.name)} — target: ${escapeMarkdownText(m.target)}, movement: ${escapeMarkdownText(m.movement)}, timing: ${escapeMarkdownText(m.duration)} (${escapeMarkdownText(m.easing)})`
   ),
   '',
   '## Audit Rubrics',

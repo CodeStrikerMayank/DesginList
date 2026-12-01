@@ -131,6 +131,46 @@ export type EnrichedStyle = StyleDef & {
   prompt_template: string;
 };
 
+export type MotionEffectSpec = {
+  id: string;
+  section: string;
+  name: string;
+  category: string;
+  difficulty: 'Easy' | 'Medium' | 'Advanced';
+  trigger: string;
+  target: string;
+  movement: string;
+  duration: string;
+  easing: string;
+  summary: string;
+  slotAssignment?: {
+    slot: string;
+    value: string;
+    label: string;
+  };
+  cssCode: string;
+  jsCode?: string;
+};
+
+export type MotionLibraryData = {
+  effects: MotionEffectSpec[];
+  easings: Array<{
+    id: string;
+    name: string;
+    value: string;
+    duration: string;
+    useCase: string;
+  }>;
+  recipes: Array<{
+    id: string;
+    name: string;
+    stack: string[];
+    summary: string;
+    profile: Record<string, string>;
+  }>;
+  slots: Record<string, unknown>;
+};
+
 export type DesignDataset = {
   catalog: CatalogEntry[];
   styles: EnrichedStyle[];
@@ -139,6 +179,7 @@ export type DesignDataset = {
   geometry: GeometryPreset[];
   blueprints: Blueprint[];
   rubrics: Record<string, RubricJson>;
+  motions: MotionLibraryData;
 };
 
 export type DesignIndex = {
@@ -151,6 +192,7 @@ export type DesignIndex = {
   fontsById: Map<string, FontPairMeta>;
   blueprintsById: Map<string, Blueprint>;
   rubricsById: Map<string, RubricJson>;
+  motionsById: Map<string, MotionEffectSpec>;
 };
 
 export type { CatalogEntry, RubricJson, StyleJson };
