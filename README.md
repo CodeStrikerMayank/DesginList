@@ -1,6 +1,82 @@
-# DesignList — Interactive Design Studio & AI Design Engine
+# DesignList (StyleLab) — Interactive Design Studio & AI Design Engine
 
-> **One product with two faces:** an interactive React/Vite Design Studio for humans, and a read-only MCP server + static JSON API (`/api/v1/*`, `/llms.txt`, `/openapi.json`, `/mcp`) for AI coding agents — powered by one shared `core/` engine.
+> **One product with two faces:** an interactive React/Vite Design Studio for humans, and a read-only MCP server + static JSON API (`/api/v1/*`, `/llms.txt`, `/openapi.json`, `/mcp`) for AI coding agents — powered by one shared `core/` engine.  
+> **Crafted by [Mayank](https://github.com/CodeStrikerMayank/DesginList).**
+
+**Live Deployment:**
+- **Design Studio UI:** https://desginlist.rexclave66.workers.dev/
+- **Remote MCP Endpoint:** https://desginlist.rexclave66.workers.dev/mcp
+- **AI Discovery & API:** [`/llms.txt`](https://desginlist.rexclave66.workers.dev/llms.txt) · [`/llms-full.txt`](https://desginlist.rexclave66.workers.dev/llms-full.txt) · [`/openapi.json`](https://desginlist.rexclave66.workers.dev/openapi.json) · [`/api/v1/catalog.json`](https://desginlist.rexclave66.workers.dev/api/v1/catalog.json)
+- **Full Multi-Device & Multi-Client Setup Guide:** **[SETUP.md](SETUP.md)**
+
+---
+
+## Quick Live Setup (All Devices & Clients)
+
+> For full step-by-step instructions (Antigravity, Cursor, Windsurf, VS Code, Claude Desktop, Claude Code, Gemini CLI, ChatGPT/Web/Mobile, Linux, macOS, Windows, and Self-Hosting), see **[SETUP.md](SETUP.md)**.
+
+### 1. Live Remote MCP (Windows / macOS / Linux — Zero Install)
+
+For **Antigravity** (`~/.gemini/antigravity/mcp_config.json` or `%USERPROFILE%\.gemini\antigravity\mcp_config.json`), **Cursor** (`~/.cursor/mcp.json`), or any Streamable HTTP client:
+```json
+{
+  "mcpServers": {
+    "ui-design-engine": {
+      "url": "https://desginlist.rexclave66.workers.dev/mcp"
+    }
+  }
+}
+```
+
+For **Claude Code CLI**:
+```bash
+claude mcp add --transport http ui-design-engine https://desginlist.rexclave66.workers.dev/mcp
+```
+
+For **Claude Desktop (Windows & macOS)** via `mcp-remote`:
+```json
+{
+  "mcpServers": {
+    "ui-design-engine": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://desginlist.rexclave66.workers.dev/mcp"]
+    }
+  }
+}
+```
+
+### 2. Local stdio MCP Server (Offline / Self-Hosted)
+
+Install dependencies once (`npm ci --ignore-scripts` and `npm --prefix server ci --ignore-scripts`; on Windows PowerShell use `npm.cmd` or enable `RemoteSigned`):
+
+- **Windows** (`%APPDATA%\Claude\claude_desktop_config.json` or `%USERPROFILE%\.gemini\antigravity\mcp_config.json`):
+  ```json
+  {
+    "mcpServers": {
+      "ui-design-engine": {
+        "command": "node",
+        "args": ["C:\\path\\to\\DesginList\\server\\index.mjs"]
+      }
+    }
+  }
+  ```
+
+- **macOS / Linux** (`~/Library/Application Support/Claude/claude_desktop_config.json` or `~/.gemini/antigravity/mcp_config.json`):
+  ```json
+  {
+    "mcpServers": {
+      "ui-design-engine": {
+        "command": "node",
+        "args": ["/path/to/DesginList/server/index.mjs"]
+      }
+    }
+  }
+  ```
+
+### 3. Agent Skill (Zero-Server File Drop-In)
+
+- **Windows (PowerShell):** `Copy-Item -Recurse -Force ".\skills\ui-design-engine" "$HOME\.gemini\config\skills\ui-design-engine"`
+- **macOS / Linux:** `cp -r ./skills/ui-design-engine ~/.gemini/config/skills/ui-design-engine`
 
 ---
 
@@ -32,90 +108,9 @@ DesginList/
 │   └── generated/         # Deterministic export from TS + JSON sources
 ├── scripts/               # validate-data.ts, export-data.mjs, build-server.mjs, generate-web-api.mjs
 ├── skills/                # Agent Skill (SKILL.md + catalog reference)
-└── public/                # Static headers (CSP) & robots.txt
-```
-
----
-
-## Three Ways to Install & Connect
-
-### 1. Local stdio MCP Server (Recommended for local editors)
-
-Build or install server dependencies once:
-```bash
-npm ci --ignore-scripts
-npm --prefix server ci --ignore-scripts
-```
-
-**Windows** (`%APPDATA%\Claude\claude_desktop_config.json` or `%USERPROFILE%\.gemini\antigravity\mcp_config.json`):
-```json
-{
-  "mcpServers": {
-    "ui-design-engine": {
-      "command": "node",
-      "args": ["D:\\Drive\\ProjectDesgin\\DesginList\\server\\index.mjs"]
-    }
-  }
-}
-```
-
-**macOS** (`~/Library/Application Support/Claude/claude_desktop_config.json` or `~/.gemini/antigravity/mcp_config.json`):
-```json
-{
-  "mcpServers": {
-    "ui-design-engine": {
-      "command": "node",
-      "args": ["/path/to/DesginList/server/index.mjs"]
-    }
-  }
-}
-```
-
-### 2. Remote MCP Server (`/mcp` on Cloudflare Workers)
-
-Stateless, read-only Streamable HTTP endpoint at `https://<your-domain>/mcp`.
-
-**Windows / macOS (MCP clients supporting remote HTTP URLs):**
-```json
-{
-  "mcpServers": {
-    "ui-design-engine": {
-      "url": "https://<your-domain>/mcp"
-    }
-  }
-}
-```
-
-**Bridge fallback via `mcp-remote`** (for stdio-only desktop clients):
-
-Windows (`%APPDATA%\Claude\claude_desktop_config.json`) & macOS (`~/Library/Application Support/Claude/claude_desktop_config.json`):
-```json
-{
-  "mcpServers": {
-    "ui-design-engine": {
-      "command": "npx",
-      "args": ["-y", "mcp-remote", "https://<your-domain>/mcp"]
-    }
-  }
-}
-```
-
-#### Optional Remote Auth Switch (Off by Default)
-Public read-only access is enabled by default (`REQUIRE_AUTH = "false"` in `wrangler.json`). To require Bearer authentication on `/mcp`:
-1. Set `"REQUIRE_AUTH": "true"` in `wrangler.json` (or Worker vars).
-2. Store a secret token via Wrangler: `wrangler secret put MCP_AUTH_TOKEN`.
-3. Optional hardening vars: `ALLOWED_ORIGINS` (comma-separated extra origin hostnames) and `RATE_LIMIT_MAX` (default `60` requests/60s per IP).
-
-### 3. Agent Skill (Zero-Server File Drop-In)
-
-**Windows (PowerShell):**
-```powershell
-Copy-Item -Recurse -Force "skills\ui-design-engine" "$HOME\.gemini\config\skills\ui-design-engine"
-```
-
-**macOS / Linux:**
-```bash
-cp -r skills/ui-design-engine ~/.gemini/config/skills/ui-design-engine
+├── public/                # Static headers (CSP) & robots.txt
+├── SETUP.md               # Complete multi-device & multi-client setup guide
+└── SECURITY.md            # Threat model, exclusions, and third-party attribution
 ```
 
 ---
@@ -143,18 +138,19 @@ cp -r skills/ui-design-engine ~/.gemini/config/skills/ui-design-engine
 
 ## AI-Readable Static Web API
 
-Built into `dist/` by `npm run build`:
+Built into `dist/` by `npm run build` and served live at `https://desginlist.rexclave66.workers.dev`:
 - `/api/v1/catalog.json`
 - `/api/v1/styles/{id}.json`
 - `/api/v1/palettes.json`
 - `/api/v1/fonts.json`
+- `/api/v1/geometry.json`
 - `/api/v1/blueprints.json`
 - `/api/v1/rubrics/{id}.json`
 - `/openapi.json`, `/llms.txt`, `/llms-full.txt`, `/robots.txt`
 
 ---
 
-## Development & Verification Scripts
+## Development, Deployment & Verification Scripts
 
 ```bash
 npm run validate:data      # Zod + cross-reference validation (catalog <-> styles <-> TS)
@@ -164,6 +160,7 @@ npm run build:server       # Bundle server/src/index.ts -> server/index.mjs
 npm run typecheck:worker   # Type-check Cloudflare Worker
 npm run build              # tsc + vite build + generate /api/v1/*, /llms*.txt, /openapi.json
 npm test                   # Run Vitest security, parity, and MCP tool suite
+npx wrangler deploy        # Deploy Worker (/mcp + dist/ static assets) to Cloudflare
 ```
 
 ---
