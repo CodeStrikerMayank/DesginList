@@ -3,20 +3,19 @@ import { getAllRegisteredStyles } from '@/data/styleRegistry';
 import { PALETTES } from '@/data/palettes';
 import { FONT_PAIRS } from '@/data/fonts';
 import { BLUEPRINTS } from '@/data/blueprints';
+import { serializeStudioQuery } from '../../core/compose';
 
 let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 
 export function serializeThemeToQuery(theme: Theme, blueprintId?: string | null): string {
-  const params = new URLSearchParams();
-  params.set('s', theme.styleId);
-  params.set('p', theme.paletteId);
-  params.set('f', theme.fontId);
-  params.set('r', theme.geometry.radius.toString());
-  params.set('m', theme.motion);
-  if (blueprintId) {
-    params.set('b', blueprintId);
-  }
-  return params.toString();
+  return serializeStudioQuery({
+    styleId: theme.styleId,
+    paletteId: theme.paletteId,
+    fontId: theme.fontId,
+    radius: theme.geometry.radius,
+    motion: theme.motion,
+    blueprintId,
+  });
 }
 
 export function syncThemeToUrl(theme: Theme, blueprintId?: string | null): void {
