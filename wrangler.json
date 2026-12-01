@@ -7,12 +7,15 @@
     "enabled": true
   },
   "vars": {
-    "REQUIRE_AUTH": "false"
+    "REQUIRE_AUTH": "false",
+    "ALLOW_LOCALHOST_ORIGINS": "false",
+    "PUBLIC_ORIGIN": "https://desginlist.rexclave66.workers.dev",
+    "ALLOWED_HOSTS": "desginlist.rexclave66.workers.dev"
   },
   "assets": {
     "directory": "dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/mcp", "/api/*"]
+    "run_worker_first": ["/mcp", "/mcp/*", "/api", "/api/*"]
   }
 }

@@ -1,5 +1,10 @@
-import { createMcpHandler, localhostAllowedOrigins, validateOriginHeader } from '@modelcontextprotocol/server';
+import {
+  createMcpHandler,
+  hostHeaderValidationResponse,
+  localhostAllowedHostnames,
+} from '@modelcontextprotocol/server';
 import { getDefaultIndex } from '../core/data.js';
+import { validateSafeBaseUrl } from '../core/compose.js';
 import { createDesignListMcpServer } from '../core/mcpServer.js';
 
 export interface Env {
@@ -7,78 +12,224 @@ export interface Env {
   REQUIRE_AUTH?: string;
   MCP_AUTH_TOKEN?: string;
   ALLOWED_ORIGINS?: string;
+  ALLOWED_HOSTS?: string;
+  ALLOW_LOCALHOST_ORIGINS?: string;
+  PUBLIC_ORIGIN?: string;
   RATE_LIMIT_MAX?: string;
 }
 
 const MAX_MCP_BODY_BYTES = 64 * 1024;
 const RATE_WINDOW_MS = 60_000;
 const DEFAULT_RATE_MAX = 60;
+const MAX_RATE_BUCKETS = 2000;
 
-// Best-effort per-isolate sliding window rate limiter
-const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+const API_ALLOWLIST_RE =
+  /^\/api\/v1\/(?:catalog|palettes|fonts|geometry|blueprints|(?:styles|rubrics)\/[a-z0-9-]+)\.json$/;
 
+// Best-effort per-isolate sliding-window timestamps capped at MAX_RATE_BUCKETS
+const rateBuckets = new Map<string, number[]>();
 const index = getDefaultIndex();
+const encoder = new TextEncoder();
 
-function getAllowedOriginHosts(requestUrl: URL, env: Env): string[] {
-  const hosts = new Set<string>([requestUrl.hostname, ...localhostAllowedOrigins()]);
-  if (env.ALLOWED_ORIGINS) {
-    for (const raw of env.ALLOWED_ORIGINS.split(',')) {
-      const trimmed = raw.trim().toLowerCase();
-      if (trimmed) hosts.add(trimmed);
+const BASE_SECURITY_HEADERS: Record<string, string> = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy':
+    'accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()',
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+};
+
+function parseCsvList(raw?: string): string[] {
+  if (!raw) return [];
+  return raw
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function getAllowedHosts(requestUrl: URL, env: Env): string[] {
+  const configured = parseCsvList(env.ALLOWED_HOSTS).map((h) => h.toLowerCase());
+  const hosts = new Set<string>(configured);
+
+  if (env.PUBLIC_ORIGIN) {
+    try {
+      hosts.add(new URL(env.PUBLIC_ORIGIN).hostname.toLowerCase());
+    } catch {
+      // Ignore malformed PUBLIC_ORIGIN
+    }
+  }
+
+  if (hosts.size === 0) {
+    hosts.add(requestUrl.hostname.toLowerCase());
+  }
+
+  if (env.ALLOW_LOCALHOST_ORIGINS?.trim().toLowerCase() === 'true') {
+    for (const lh of localhostAllowedHostnames()) {
+      hosts.add(lh);
     }
   }
   return Array.from(hosts);
 }
 
-function timingSafeEqualStr(a: string, b: string): boolean {
-  const enc = new TextEncoder();
-  const ab = enc.encode(a);
-  const bb = enc.encode(b);
-  if (ab.length !== bb.length) return false;
+function getAllowedExactOrigins(requestUrl: URL, env: Env, allowedHosts: string[]): Set<string> {
+  const origins = new Set<string>();
+
+  if (env.PUBLIC_ORIGIN) {
+    try {
+      const pub = new URL(env.PUBLIC_ORIGIN);
+      if (pub.protocol === 'https:') {
+        origins.add(pub.origin);
+      }
+    } catch {
+      // Ignore invalid PUBLIC_ORIGIN
+    }
+  }
+
+  for (const host of allowedHosts) {
+    if (host !== 'localhost' && host !== '127.0.0.1' && host !== '[::1]') {
+      origins.add(`https://${host}`);
+    }
+  }
+
+  if (origins.size === 0) {
+    origins.add(requestUrl.origin);
+  }
+
+  for (const entry of parseCsvList(env.ALLOWED_ORIGINS)) {
+    try {
+      const normalized = entry.includes('://') ? new URL(entry) : new URL(`https://${entry}`);
+      if (normalized.protocol === 'https:') {
+        origins.add(normalized.origin);
+      }
+    } catch {
+      // Ignore malformed ALLOWED_ORIGINS entry
+    }
+  }
+
+  return origins;
+}
+
+function validateStrictOrigin(
+  originHeader: string | null,
+  allowedOrigins: Set<string>,
+  allowLocalhost: boolean
+): { ok: true; origin?: string } | { ok: false } {
+  // Non-browser MCP clients do not send Origin
+  if (originHeader === null) {
+    return { ok: true };
+  }
+  const trimmed = originHeader.trim();
+  if (!trimmed || trimmed.toLowerCase() === 'null') {
+    return { ok: false };
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return { ok: false };
+  }
+
+  if (parsed.username || parsed.password || parsed.search || parsed.hash || parsed.pathname !== '/') {
+    return { ok: false };
+  }
+
+  if (parsed.protocol === 'https:' && allowedOrigins.has(parsed.origin)) {
+    return { ok: true, origin: parsed.origin };
+  }
+
+  if (
+    allowLocalhost &&
+    (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+    (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1' || parsed.hostname === '[::1]')
+  ) {
+    return { ok: true, origin: parsed.origin };
+  }
+
+  return { ok: false };
+}
+
+async function timingSafeTokenEquals(candidate: string, expected: string): Promise<boolean> {
+  const [candDigest, expDigest] = await Promise.all([
+    crypto.subtle.digest('SHA-256', encoder.encode(candidate)),
+    crypto.subtle.digest('SHA-256', encoder.encode(expected)),
+  ]);
+  // Compare fixed 32-byte SHA-256 digests so lengths never leak
+  const subt = crypto.subtle as SubtleCrypto & {
+    timingSafeEqual?: (a: ArrayBuffer, b: ArrayBuffer) => boolean;
+  };
+  if (typeof subt.timingSafeEqual === 'function') {
+    return subt.timingSafeEqual(candDigest, expDigest);
+  }
+  const a = new Uint8Array(candDigest);
+  const b = new Uint8Array(expDigest);
   let diff = 0;
-  for (let i = 0; i < ab.length; i++) {
-    diff |= ab[i] ^ bb[i];
+  for (let i = 0; i < a.length; i++) {
+    diff |= a[i] ^ b[i];
   }
   return diff === 0;
 }
 
+function normalizeClientKey(rawIp: string | null): string {
+  if (!rawIp) return 'anonymous';
+  const ip = rawIp.trim().toLowerCase();
+  if (!ip) return 'anonymous';
+  // Collapse IPv6 clients to /64 prefix to limit rotation bypass
+  if (ip.includes(':')) {
+    const groups = ip.split(':').slice(0, 4);
+    return `v6:${groups.join(':')}`;
+  }
+  return `v4:${ip}`;
+}
+
 function checkRateLimit(clientKey: string, maxRequests: number): { allowed: boolean; retryAfter: number } {
   const now = Date.now();
-  if (rateBuckets.size > 2000) {
-    for (const [k, v] of rateBuckets) {
-      if (v.resetAt <= now) rateBuckets.delete(k);
+  const cutoff = now - RATE_WINDOW_MS;
+
+  if (rateBuckets.size >= MAX_RATE_BUCKETS && !rateBuckets.has(clientKey)) {
+    for (const [k, stamps] of rateBuckets) {
+      if (stamps.length === 0 || stamps[stamps.length - 1] <= cutoff) {
+        rateBuckets.delete(k);
+      }
+      if (rateBuckets.size < MAX_RATE_BUCKETS) break;
+    }
+    if (rateBuckets.size >= MAX_RATE_BUCKETS) {
+      const oldestKey = rateBuckets.keys().next().value;
+      if (oldestKey !== undefined) rateBuckets.delete(oldestKey);
     }
   }
-  const existing = rateBuckets.get(clientKey);
-  if (!existing || existing.resetAt <= now) {
-    rateBuckets.set(clientKey, { count: 1, resetAt: now + RATE_WINDOW_MS });
-    return { allowed: true, retryAfter: 0 };
+
+  const prev = (rateBuckets.get(clientKey) ?? []).filter((ts) => ts > cutoff);
+  if (prev.length >= maxRequests) {
+    rateBuckets.set(clientKey, prev);
+    const retryAfter = Math.max(1, Math.ceil((prev[0] + RATE_WINDOW_MS - now) / 1000));
+    return { allowed: false, retryAfter };
   }
-  if (existing.count >= maxRequests) {
-    return { allowed: false, retryAfter: Math.max(1, Math.ceil((existing.resetAt - now) / 1000)) };
-  }
-  existing.count += 1;
+
+  prev.push(now);
+  rateBuckets.set(clientKey, prev);
   return { allowed: true, retryAfter: 0 };
 }
 
-function buildCorsHeaders(origin: string | null, allowedHosts: string[], methods: string): HeadersInit {
+function buildMcpHeaders(validatedOrigin?: string): Record<string, string> {
   const headers: Record<string, string> = {
-    'Access-Control-Allow-Methods': methods,
-    'Access-Control-Allow-Headers': 'Content-Type, Accept, Authorization, MCP-Protocol-Version',
+    ...BASE_SECURITY_HEADERS,
+    'Cache-Control': 'no-store',
+    Vary: 'Origin',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Headers':
+      'Content-Type, Accept, Authorization, MCP-Protocol-Version, Mcp-Method, Mcp-Name',
     'Access-Control-Max-Age': '86400',
-    'X-Content-Type-Options': 'nosniff',
   };
-  if (origin) {
-    const check = validateOriginHeader(origin, allowedHosts);
-    if (check.ok && check.origin) {
-      headers['Access-Control-Allow-Origin'] = check.origin;
-      headers['Vary'] = 'Origin';
-    }
+  if (validatedOrigin) {
+    headers['Access-Control-Allow-Origin'] = validatedOrigin;
   }
   return headers;
 }
 
-function withHeaders(response: Response, extra: HeadersInit): Response {
+function withHeaders(response: Response, extra: Record<string, string>): Response {
   const merged = new Headers(response.headers);
   for (const [k, v] of Object.entries(extra)) {
     merged.set(k, v);
@@ -90,74 +241,168 @@ function withHeaders(response: Response, extra: HeadersInit): Response {
   });
 }
 
-function jsonError(status: number, message: string, extraHeaders: HeadersInit = {}): Response {
+function jsonError(status: number, message: string, extraHeaders: Record<string, string> = {}): Response {
   return new Response(JSON.stringify({ error: message }), {
     status,
     headers: {
+      ...BASE_SECURITY_HEADERS,
+      'Cache-Control': 'no-store',
       'Content-Type': 'application/json; charset=utf-8',
-      'X-Content-Type-Options': 'nosniff',
       ...extraHeaders,
     },
   });
 }
 
+async function readBoundedRequestBody(
+  request: Request,
+  maxBytes: number
+): Promise<{ ok: true; bodyBytes: Uint8Array } | { ok: false; status: 400 | 413; message: string }> {
+  const clHeader = request.headers.get('Content-Length');
+  if (clHeader !== null) {
+    if (!/^\d+$/.test(clHeader.trim())) {
+      return { ok: false, status: 400, message: 'Invalid Content-Length header' };
+    }
+    if (Number(clHeader.trim()) > maxBytes) {
+      return { ok: false, status: 413, message: 'Request payload too large' };
+    }
+  }
+
+  if (!request.body) {
+    return { ok: true, bodyBytes: new Uint8Array(0) };
+  }
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) {
+        total += value.byteLength;
+        if (total > maxBytes) {
+          await reader.cancel();
+          return { ok: false, status: 413, message: 'Request payload too large' };
+        }
+        chunks.push(value);
+      }
+    }
+  } catch {
+    return { ok: false, status: 400, message: 'Malformed request body stream' };
+  }
+
+  const combined = new Uint8Array(total);
+  let offset = 0;
+  for (const c of chunks) {
+    combined.set(c, offset);
+    offset += c.byteLength;
+  }
+  return { ok: true, bodyBytes: combined };
+}
+
+function hasUnsafePathChars(rawPathname: string): boolean {
+  return (
+    rawPathname.includes('//') ||
+    rawPathname.includes('..') ||
+    rawPathname.includes('%') ||
+    rawPathname.includes('\\')
+  );
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    const rawPath = url.pathname;
 
     // 1. Remote stateless Streamable HTTP MCP endpoint (/mcp)
-    if (url.pathname === '/mcp') {
-      const originHeader = request.headers.get('Origin');
-      const allowedHosts = getAllowedOriginHosts(url, env);
-      const originCheck = validateOriginHeader(originHeader, allowedHosts);
-
-      if (!originCheck.ok) {
-        return jsonError(403, 'Forbidden origin');
+    if (rawPath === '/mcp' || rawPath.startsWith('/mcp/') || rawPath === '/%6dcp') {
+      if (rawPath !== '/mcp' || hasUnsafePathChars(rawPath)) {
+        return jsonError(404, 'MCP endpoint is /mcp', { Vary: 'Origin' });
       }
 
-      const corsHeaders = buildCorsHeaders(originHeader, allowedHosts, 'GET, POST, OPTIONS');
+      const allowLocalhost = env.ALLOW_LOCALHOST_ORIGINS?.trim().toLowerCase() === 'true';
+      const allowedHosts = getAllowedHosts(url, env);
+      if (request.headers.get('host') !== null) {
+        const hostRejected = hostHeaderValidationResponse(request, allowedHosts);
+        if (hostRejected) {
+          return jsonError(403, 'Forbidden host', { Vary: 'Origin' });
+        }
+      } else if (!allowedHosts.includes(url.hostname.toLowerCase())) {
+        return jsonError(403, 'Forbidden host', { Vary: 'Origin' });
+      }
+
+      const allowedOrigins = getAllowedExactOrigins(url, env, allowedHosts);
+      const originCheck = validateStrictOrigin(
+        request.headers.get('Origin'),
+        allowedOrigins,
+        allowLocalhost
+      );
+      if (!originCheck.ok) {
+        return jsonError(403, 'Forbidden origin', { Vary: 'Origin' });
+      }
+
+      const mcpHeaders = buildMcpHeaders(originCheck.origin);
 
       if (request.method === 'OPTIONS') {
-        return new Response(null, { status: 204, headers: corsHeaders });
+        return new Response(null, { status: 204, headers: mcpHeaders });
       }
 
-      if (request.method !== 'POST' && request.method !== 'GET') {
-        return jsonError(405, 'Method not allowed', { ...corsHeaders, Allow: 'GET, POST, OPTIONS' });
+      if (request.method !== 'POST') {
+        return jsonError(405, 'Method not allowed', {
+          ...mcpHeaders,
+          Allow: 'POST, OPTIONS',
+        });
       }
 
-      // Optional bearer auth switch (off by default)
-      if (env.REQUIRE_AUTH === 'true') {
+      // Rate limit BEFORE authentication to throttle brute-force attempts
+      const clientKey = normalizeClientKey(request.headers.get('CF-Connecting-IP'));
+      const parsedMax = Number.parseInt(env.RATE_LIMIT_MAX ?? '', 10);
+      const maxReqs = Number.isFinite(parsedMax) && parsedMax > 0 ? parsedMax : DEFAULT_RATE_MAX;
+      const rl = checkRateLimit(clientKey, maxReqs);
+      if (!rl.allowed) {
+        return jsonError(429, 'Rate limit exceeded', {
+          ...mcpHeaders,
+          'Retry-After': String(rl.retryAfter),
+        });
+      }
+
+      // Optional bearer auth switch (off by default, fail-closed on misconfiguration)
+      const requireAuthFlag = (env.REQUIRE_AUTH ?? 'false').trim().toLowerCase();
+      if (requireAuthFlag !== 'true' && requireAuthFlag !== 'false') {
+        return jsonError(503, 'Server auth misconfigured', mcpHeaders);
+      }
+      if (requireAuthFlag === 'true') {
         const expected = env.MCP_AUTH_TOKEN ?? '';
-        const auth = request.headers.get('Authorization') ?? '';
-        const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
-        if (!expected || !token || !timingSafeEqualStr(token, expected)) {
+        if (expected.length < 16) {
+          return jsonError(503, 'Server auth token unavailable', mcpHeaders);
+        }
+        const auth = request.headers.get('Authorization')?.trim() ?? '';
+        const match = auth.match(/^Bearer\s+(\S+)$/i);
+        const token = match ? match[1] : '';
+        if (!token || !(await timingSafeTokenEquals(token, expected))) {
           return jsonError(401, 'Unauthorized', {
-            ...corsHeaders,
+            ...mcpHeaders,
             'WWW-Authenticate': 'Bearer realm="designlist-mcp"',
           });
         }
       }
 
-      // Rate limiting
-      const clientIp = request.headers.get('CF-Connecting-IP') ?? 'unknown';
-      const parsedMax = Number.parseInt(env.RATE_LIMIT_MAX ?? '', 10);
-      const maxReqs = Number.isFinite(parsedMax) && parsedMax > 0 ? parsedMax : DEFAULT_RATE_MAX;
-      const rl = checkRateLimit(clientIp, maxReqs);
-      if (!rl.allowed) {
-        return jsonError(429, 'Rate limit exceeded', {
-          ...corsHeaders,
-          'Retry-After': String(rl.retryAfter),
-        });
+      // Enforce hard streaming byte cap before passing to MCP handler
+      const bounded = await readBoundedRequestBody(request, MAX_MCP_BODY_BYTES);
+      if (!bounded.ok) {
+        return jsonError(bounded.status, bounded.message, mcpHeaders);
       }
 
-      // Request body size pre-check
-      const contentLength = Number.parseInt(request.headers.get('Content-Length') ?? '', 10);
-      if (Number.isFinite(contentLength) && contentLength > MAX_MCP_BODY_BYTES) {
-        return jsonError(413, 'Request payload too large', corsHeaders);
-      }
+      const studioBaseUrl = validateSafeBaseUrl(env.PUBLIC_ORIGIN ?? url.origin);
+      const boundedReq = new Request(request.url, {
+        method: request.method,
+        headers: request.headers,
+        body: bounded.bodyBytes,
+      });
 
       const handler = createMcpHandler(
-        () => createDesignListMcpServer(index, { studioBaseUrl: `${url.origin}/` }),
+        () => createDesignListMcpServer(index, { studioBaseUrl }),
         {
           legacy: 'stateless',
           responseMode: 'auto',
@@ -168,42 +413,55 @@ export default {
         }
       );
 
-      const res = await handler.fetch(request);
-      return withHeaders(res, corsHeaders);
+      const res = await handler.fetch(boundedReq);
+      return withHeaders(res, mcpHeaders);
     }
 
-    // 2. Public read-only static API (/api/*) — prevent SPA HTML fallback for missing API paths
-    if (url.pathname.startsWith('/api/')) {
+    // 2. Public read-only static API (/api & /api/*)
+    if (rawPath === '/api' || rawPath.startsWith('/api/') || hasUnsafePathChars(rawPath)) {
+      const apiCorsHeaders: Record<string, string> = {
+        ...BASE_SECURITY_HEADERS,
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+        'Access-Control-Max-Age': '86400',
+      };
+
+      if (rawPath === '/api' || hasUnsafePathChars(rawPath)) {
+        return jsonError(404, 'API resource not found', apiCorsHeaders);
+      }
+
       if (request.method === 'OPTIONS') {
-        return new Response(null, {
-          status: 204,
-          headers: {
-            'Access-Control-Allow-Origin': '*',
-            'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
-            'Access-Control-Max-Age': '86400',
-          },
-        });
+        return new Response(null, { status: 204, headers: apiCorsHeaders });
       }
       if (request.method !== 'GET' && request.method !== 'HEAD') {
-        return jsonError(405, 'Method not allowed', { Allow: 'GET, HEAD, OPTIONS' });
+        return jsonError(405, 'Method not allowed', {
+          ...apiCorsHeaders,
+          Allow: 'GET, HEAD, OPTIONS',
+        });
       }
-      if (!url.pathname.startsWith('/api/v1/') || !url.pathname.endsWith('.json')) {
-        return jsonError(404, 'API resource not found');
+      if (!API_ALLOWLIST_RE.test(rawPath)) {
+        return jsonError(404, 'API resource not found', apiCorsHeaders);
       }
 
       const assetRes = await env.ASSETS.fetch(request);
+      if (assetRes.status === 304) {
+        return withHeaders(assetRes, {
+          ...apiCorsHeaders,
+          'Cache-Control': 'public, max-age=300',
+        });
+      }
       const contentType = assetRes.headers.get('Content-Type') ?? '';
       if (!assetRes.ok || !contentType.includes('application/json')) {
-        return jsonError(404, 'API resource not found');
+        await assetRes.body?.cancel();
+        return jsonError(404, 'API resource not found', apiCorsHeaders);
       }
       return withHeaders(assetRes, {
-        'Access-Control-Allow-Origin': '*',
+        ...apiCorsHeaders,
         'Cache-Control': 'public, max-age=300',
-        'X-Content-Type-Options': 'nosniff',
       });
     }
 
-    // 3. Static SPA & AI discovery files (/llms.txt, /llms-full.txt, /openapi.json, /robots.txt, website)
+    // 3. Static SPA & AI discovery files
     return env.ASSETS.fetch(request);
   },
 };
