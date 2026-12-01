@@ -2,7 +2,7 @@ import React from 'react';
 import { useStore } from '@/state/store';
 import { PALETTES } from '@/data/palettes';
 import { MOTION_SLOT_OPTIONS, MotionSlotKey } from '@/data/motionPlaybook';
-import { RotateCcw, Sparkles, Wand2, Palette as PaletteIcon } from 'lucide-react';
+import { Sparkles, Wand2, Palette as PaletteIcon } from 'lucide-react';
 
 interface MotionRoleTunerProps {
   compact?: boolean;
@@ -28,24 +28,23 @@ export const MotionRoleTuner: React.FC<MotionRoleTunerProps> = ({
     motionProfile,
     setMotionSlot,
     syncMotionToStyle,
-    triggerMotionReplay,
     setStage,
   } = useStore();
 
   return (
     <div
       className={`rounded-2xl border border-white/10 bg-[#10121d]/95 backdrop-blur-xl ${
-        compact ? 'px-4 py-3 space-y-3' : 'p-4 space-y-3.5'
+        compact ? 'px-4 py-3 space-y-2.5' : 'p-4 space-y-3'
       }`}
     >
-      {/* Top Bar: Header + Motion Intensity + Quick Actions */}
+      {/* Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1.5 text-xs font-bold text-white">
             <Wand2 className="w-3.5 h-3.5 text-indigo-400" />
             <span>Motion Role Assigner</span>
           </div>
-          <div className="flex items-center gap-1 p-0.5 rounded-lg bg-white/5 border border-white/10 text-[10px] font-mono">
+          <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-white/5 border border-white/10 text-[10px] font-mono">
             {(['none', 'subtle', 'expressive'] as const).map((lvl) => (
               <button
                 key={lvl}
@@ -63,39 +62,28 @@ export const MotionRoleTuner: React.FC<MotionRoleTunerProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={syncMotionToStyle}
             className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-white/80 cursor-pointer transition-colors"
-            title="Auto-tune motion slots to fit the active design style"
           >
             <Sparkles className="w-3 h-3 text-indigo-300" />
-            <span>Auto-Match Style</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={triggerMotionReplay}
-            className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-white/80 cursor-pointer transition-colors"
-            title="Replay section entrances inside preview"
-          >
-            <RotateCcw className="w-3 h-3 text-emerald-300" />
-            <span>Replay</span>
+            <span>Auto</span>
           </button>
 
           <button
             type="button"
             onClick={() => setStage('motion')}
-            className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/30 text-[11px] font-semibold text-indigo-200 cursor-pointer transition-colors"
+            className="px-2.5 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/30 text-[11px] font-semibold text-indigo-200 cursor-pointer transition-colors"
           >
-            <span>Explore Playbook</span>
+            Playbook
           </button>
         </div>
       </div>
 
-      {/* 5 Slot Pickers */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+      {/* 5 Minimal Slot Selectors */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
         {SLOT_ORDER.map((slotKey) => {
           const meta = MOTION_SLOT_OPTIONS[slotKey];
           const currentValue = motionProfile[slotKey];
@@ -120,7 +108,7 @@ export const MotionRoleTuner: React.FC<MotionRoleTunerProps> = ({
               >
                 {meta.choices.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.label} ({c.badge})
+                    {c.label}
                   </option>
                 ))}
               </select>
@@ -129,37 +117,31 @@ export const MotionRoleTuner: React.FC<MotionRoleTunerProps> = ({
         })}
       </div>
 
-      {/* Optional Quick Color Switcher inside Prototype so users pair colors + motions together */}
+      {/* Compact Color Swatches */}
       {showQuickColors && (
-        <div className="flex items-center gap-2 pt-1 overflow-x-auto scrollbar-none">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-white/45 flex items-center gap-1 shrink-0">
-            <PaletteIcon className="w-3 h-3 text-indigo-300" />
-            Quick Colors:
-          </span>
-          <div className="flex items-center gap-1.5">
-            {PALETTES.slice(0, 12).map((p) => {
-              const active = theme.paletteId === p.id;
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => setPalette(p.id)}
-                  className={`flex items-center gap-1.5 px-2 py-1 rounded-full border text-[10px] font-medium whitespace-nowrap cursor-pointer transition-all ${
-                    active
-                      ? 'bg-white text-black border-white font-bold'
-                      : 'bg-white/5 text-white/70 border-white/10 hover:bg-white/10'
-                  }`}
-                  title={p.name}
-                >
-                  <span
-                    className="w-2.5 h-2.5 rounded-full border border-white/20"
-                    style={{ background: `linear-gradient(135deg, ${p.bg} 45%, ${p.accent} 55%)` }}
-                  />
-                  <span>{p.name}</span>
-                </button>
-              );
-            })}
-          </div>
+        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pt-0.5">
+          <PaletteIcon className="w-3.5 h-3.5 text-indigo-300 shrink-0 mr-1" />
+          {PALETTES.slice(0, 12).map((p) => {
+            const active = theme.paletteId === p.id;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setPalette(p.id)}
+                className={`flex items-center gap-1.5 px-2 py-1 rounded-full border text-[10px] font-medium whitespace-nowrap cursor-pointer transition-all ${
+                  active
+                    ? 'bg-white text-black border-white font-bold'
+                    : 'bg-white/5 text-white/70 border-white/10 hover:bg-white/10'
+                }`}
+              >
+                <span
+                  className="w-2.5 h-2.5 rounded-full border border-white/20"
+                  style={{ background: `linear-gradient(135deg, ${p.bg} 45%, ${p.accent} 55%)` }}
+                />
+                <span>{p.name}</span>
+              </button>
+            );
+          })}
         </div>
       )}
     </div>

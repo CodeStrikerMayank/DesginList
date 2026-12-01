@@ -18,6 +18,113 @@
   --dl-speed: 1;
 }
 
+/* Smooth infinite showcase loops for the Motion Gallery (paused cleanly by prefers-reduced-motion) */
+.dl-motion-scope .dl-kf-fade-up { animation: dlLoopFadeUp calc(2.4s / var(--dl-speed)) var(--ease-out-expo) infinite; }
+.dl-motion-scope .dl-kf-zoom-in { animation: dlLoopZoomIn calc(2.4s / var(--dl-speed)) var(--ease-back) infinite; }
+.dl-motion-scope .dl-kf-blur-in { animation: dlLoopBlurIn calc(2.6s / var(--dl-speed)) var(--ease-out-expo) infinite; }
+.dl-motion-scope .dl-kf-wipe-right { animation: dlLoopWipeRight calc(2.8s / var(--dl-speed)) var(--ease-in-out-smooth) infinite; }
+.dl-motion-scope .dl-kf-bounce-in { animation: dlLoopBounceIn calc(2.4s / var(--dl-speed)) var(--ease-out-expo) infinite; }
+.dl-motion-scope .dl-kf-flip-x { animation: dlLoopFlipX calc(2.6s / var(--dl-speed)) var(--ease-out-expo) infinite; }
+.dl-motion-scope .dl-kf-skew-slide { animation: dlLoopSkewSlide calc(2.4s / var(--dl-speed)) var(--ease-out-expo) infinite; }
+.dl-motion-scope .dl-kf-circle-reveal { animation: dlLoopCircleReveal calc(2.8s / var(--dl-speed)) var(--ease-in-out-smooth) infinite; }
+.dl-motion-scope .dl-kf-jello { animation: dlJello calc(1.9s / var(--dl-speed)) ease-in-out infinite; }
+.dl-motion-scope .dl-kf-tada { animation: dlTada calc(2s / var(--dl-speed)) ease-in-out infinite; }
+.dl-motion-scope .dl-kf-wobble { animation: dlWobble calc(2s / var(--dl-speed)) ease-in-out infinite; }
+.dl-motion-scope .dl-kf-shake { animation: dlLoopShake calc(2.2s / var(--dl-speed)) ease-in-out infinite; }
+.dl-motion-scope .dl-kf-fly-away { animation: dlLoopFlyAway calc(2.6s / var(--dl-speed)) var(--ease-in-out-smooth) infinite; }
+.dl-motion-scope .dl-kf-typewriter {
+  display: inline-block;
+  width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  border-right: 2px solid currentColor;
+  animation:
+    dlLoopTyping calc(3.6s / var(--dl-speed)) steps(22) infinite,
+    dlBlink 0.7s step-end infinite;
+}
+.dl-motion-scope .dl-kf-highlight {
+  background: linear-gradient(120deg, color-mix(in srgb, var(--dl-accent, #6366f1) 45%, transparent), color-mix(in srgb, var(--dl-accent2, #a855f7) 45%, transparent)) no-repeat 0 88% / 0% 42%;
+  animation: dlLoopHighlight calc(2.6s / var(--dl-speed)) var(--ease-out-expo) infinite;
+}
+
+/* Auto-loop showcase accents for Hover/Click cards so they move visibly even before hover */
+.dl-auto-lift { animation: dlLoopLiftGlow calc(2.2s / var(--dl-speed)) var(--ease-out-expo) infinite; }
+.dl-auto-shine::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -85%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  transform: skewX(-20deg);
+  animation: dlLoopShine calc(2.4s / var(--dl-speed)) var(--ease-out-expo) infinite;
+}
+.dl-auto-sweep { position: relative; overflow: hidden; z-index: 0; }
+.dl-auto-sweep::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--dl-accent, #6366f1);
+  z-index: -1;
+  animation: dlLoopSweep calc(2.6s / var(--dl-speed)) var(--ease-in-out-smooth) infinite;
+}
+.dl-auto-press3d {
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--dl-accent, #6366f1) 60%, #000);
+  animation: dlLoopPress3d calc(1.8s / var(--dl-speed)) ease-in-out infinite;
+}
+.dl-auto-roll {
+  display: inline-block;
+  overflow: hidden;
+  height: 1.25em;
+  line-height: 1.25em;
+}
+.dl-auto-roll span {
+  display: block;
+  animation: dlLoopTextRoll calc(2.4s / var(--dl-speed)) var(--ease-in-out-smooth) infinite;
+}
+.dl-auto-liquid-wave {
+  position: absolute;
+  left: -25%;
+  width: 150%;
+  height: 150%;
+  border-radius: 42%;
+  background: var(--dl-accent2, #22d3ee);
+  z-index: -1;
+  animation: dlLoopLiquidWave calc(3s / var(--dl-speed)) var(--ease-in-out-smooth) infinite;
+}
+.dl-auto-flip3d {
+  transform-style: preserve-3d;
+  animation: dlLoopFlip3d calc(4s / var(--dl-speed)) var(--ease-in-out-smooth) infinite;
+}
+.dl-auto-compare {
+  animation: dlLoopCompare calc(3.2s / var(--dl-speed)) var(--ease-in-out-smooth) infinite;
+}
+.dl-auto-ring {
+  stroke-dasharray: 150;
+  animation: dlLoopRing calc(2.8s / var(--dl-speed)) var(--ease-in-out-smooth) infinite;
+}
+.dl-auto-border-box {
+  position: relative;
+  animation: dlLoopBorderGlow calc(2.4s / var(--dl-speed)) ease-in-out infinite;
+}
+.dl-auto-ripple-ring {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+  animation: dlRippleWave calc(1.8s / var(--dl-speed)) var(--ease-out-expo) infinite;
+}
+.dl-auto-caption-bar {
+  animation: dlLoopCaption calc(3s / var(--dl-speed)) var(--ease-in-out-smooth) infinite;
+}
+.dl-auto-chart-bar {
+  transform-origin: bottom;
+  animation: dlLoopChartBar calc(2.4s / var(--dl-speed)) var(--ease-out-expo) infinite;
+}
+
 /* Entrance animations */
 .dl-kf-fade-in { animation: dlFadeIn calc(600ms / var(--dl-speed)) var(--ease-out-expo) both; }
 .dl-kf-fade-up { animation: dlFadeUp calc(700ms / var(--dl-speed)) var(--ease-out-expo) both; }
@@ -296,6 +403,123 @@
 
 .dl-orb-float-1 { animation: dlOrb1 calc(7s / var(--dl-speed)) ease-in-out infinite alternate; }
 .dl-orb-float-2 { animation: dlOrb2 calc(9s / var(--dl-speed)) ease-in-out infinite alternate; }
+
+@keyframes dlLoopFadeUp {
+  0%, 10% { opacity: 0; transform: translateY(22px); }
+  32%, 82% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+@keyframes dlLoopZoomIn {
+  0%, 10% { opacity: 0; transform: scale(0.7); }
+  34%, 82% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.85); }
+}
+@keyframes dlLoopBlurIn {
+  0%, 10% { opacity: 0; filter: blur(18px); }
+  38%, 82% { opacity: 1; filter: blur(0); }
+  100% { opacity: 0; filter: blur(10px); }
+}
+@keyframes dlLoopWipeRight {
+  0%, 12% { clip-path: inset(0 100% 0 0); opacity: 0.6; }
+  40%, 84% { clip-path: inset(0 0 0 0); opacity: 1; }
+  100% { clip-path: inset(0 0 0 100%); opacity: 0.6; }
+}
+@keyframes dlLoopBounceIn {
+  0%, 10% { opacity: 0; transform: scale(0.35); }
+  28% { opacity: 1; transform: scale(1.1); }
+  40% { transform: scale(0.94); }
+  50%, 84% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.75); }
+}
+@keyframes dlLoopFlipX {
+  0%, 12% { opacity: 0; transform: perspective(600px) rotateX(-85deg); }
+  38%, 82% { opacity: 1; transform: perspective(600px) rotateX(0); }
+  100% { opacity: 0; transform: perspective(600px) rotateX(65deg); }
+}
+@keyframes dlLoopSkewSlide {
+  0%, 10% { opacity: 0; transform: translateX(-52px) skewX(18deg); }
+  34%, 82% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateX(28px) skewX(-8deg); }
+}
+@keyframes dlLoopCircleReveal {
+  0%, 10% { clip-path: circle(0% at 50% 50%); }
+  45%, 84% { clip-path: circle(78% at 50% 50%); }
+  100% { clip-path: circle(0% at 50% 50%); }
+}
+@keyframes dlLoopTyping {
+  0%, 10% { width: 0; }
+  55%, 88% { width: 22ch; }
+  100% { width: 0; }
+}
+@keyframes dlLoopHighlight {
+  0%, 12% { background-size: 0% 42%; }
+  42%, 84% { background-size: 100% 42%; }
+  100% { background-size: 0% 42%; }
+}
+@keyframes dlLoopShake {
+  0%, 50%, 100% { transform: translateX(0); }
+  10%, 30% { transform: translateX(-7px); }
+  20%, 40% { transform: translateX(7px); }
+}
+@keyframes dlLoopFlyAway {
+  0%, 35% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  62%, 75% { opacity: 0; transform: translate(90px, -28px) rotate(18deg); }
+  76% { opacity: 0; transform: translate(-24px, 16px) scale(0.9); }
+  95%, 100% { opacity: 1; transform: none; }
+}
+@keyframes dlLoopLiftGlow {
+  0%, 100% { transform: translateY(0); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25); }
+  45%, 65% { transform: translateY(-5px) scale(1.03); box-shadow: 0 14px 28px color-mix(in srgb, var(--dl-accent, #6366f1) 50%, transparent); }
+}
+@keyframes dlLoopShine {
+  0%, 20% { left: -85%; }
+  65%, 100% { left: 145%; }
+}
+@keyframes dlLoopSweep {
+  0%, 18% { transform: translateX(-102%); }
+  45%, 75% { transform: translateX(0); }
+  100% { transform: translateX(102%); }
+}
+@keyframes dlLoopPress3d {
+  0%, 45%, 100% { transform: translateY(0); box-shadow: 0 6px 0 color-mix(in srgb, var(--dl-accent, #6366f1) 60%, #000); }
+  60%, 75% { transform: translateY(5px); box-shadow: 0 1px 0 color-mix(in srgb, var(--dl-accent, #6366f1) 60%, #000); }
+}
+@keyframes dlLoopTextRoll {
+  0%, 35%, 100% { transform: translateY(0); }
+  50%, 82% { transform: translateY(-50%); }
+}
+@keyframes dlLoopLiquidWave {
+  0%, 15% { top: 105%; transform: rotate(0deg); }
+  50%, 78% { top: -20%; transform: rotate(12deg); }
+  100% { top: 105%; transform: rotate(24deg); }
+}
+@keyframes dlLoopFlip3d {
+  0%, 35%, 100% { transform: rotateY(0deg); }
+  50%, 82% { transform: rotateY(180deg); }
+}
+@keyframes dlLoopCompare {
+  0%, 100% { clip-path: inset(0 78% 0 0); }
+  50% { clip-path: inset(0 18% 0 0); }
+}
+@keyframes dlLoopRing {
+  0%, 15% { stroke-dashoffset: 135; }
+  55%, 82% { stroke-dashoffset: 16; }
+  100% { stroke-dashoffset: 135; }
+}
+@keyframes dlLoopBorderGlow {
+  0%, 100% { border-color: rgba(255, 255, 255, 0.14); box-shadow: none; }
+  50% { border-color: var(--dl-accent, #6366f1); box-shadow: 0 0 0 1px var(--dl-accent, #6366f1), 0 0 18px color-mix(in srgb, var(--dl-accent2, #22d3ee) 40%, transparent); }
+}
+@keyframes dlLoopCaption {
+  0%, 20% { opacity: 0.15; transform: translateY(14px); }
+  45%, 80% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0.15; transform: translateY(14px); }
+}
+@keyframes dlLoopChartBar {
+  0%, 12% { transform: scaleY(0.18); }
+  45%, 82% { transform: scaleY(1); }
+  100% { transform: scaleY(0.18); }
+}
 
 @keyframes dlFadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes dlFadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
