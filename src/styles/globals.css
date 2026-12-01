@@ -1,5 +1,6 @@
 @import './variants.css';
 @import './grain.css';
+@import './motion-demos.css';
 
 @tailwind base;
 @tailwind components;

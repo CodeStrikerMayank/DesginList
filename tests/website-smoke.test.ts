@@ -7,6 +7,8 @@ import { HeroCarousel } from '../src/components/carousel/HeroCarousel';
 import { MixStage } from '../src/components/mix/MixStage';
 import { CompareStage } from '../src/components/compare/CompareStage';
 import { PrototypeStage } from '../src/components/prototype/PrototypeStage';
+import { MotionStage } from '../src/components/motion/MotionStage';
+import { MOTION_EFFECTS } from '../src/data/motionPlaybook';
 import { ExportPanel } from '../src/components/prototype/ExportPanel';
 import { AddDesignModal } from '../src/components/styles/AddDesignModal';
 import { ThemeScope } from '../src/theme/ThemeScope';
@@ -51,6 +53,14 @@ describe('Website store flows & full React render smoke check', () => {
     const protoHtml = renderToStaticMarkup(React.createElement(PrototypeStage));
     expect(protoHtml.length).toBeGreaterThan(200);
     expect(protoHtml).toContain('Mayank');
+
+    useStore.getState().setStage('motion');
+    const motionHtml = renderToStaticMarkup(React.createElement(MotionStage));
+    expect(motionHtml).toContain('Animation &amp; Transition Playground');
+    expect(motionHtml).toContain(`${MOTION_EFFECTS.length} Live Effects`);
+    expect(motionHtml).toContain('Fade Up');
+    expect(motionHtml).toContain('Cursor Spotlight Card');
+    expect(motionHtml).not.toContain('<script');
   });
 
   it('transitions styles, palettes, fonts, geometry, motion, bucket, compare, and blueprints', () => {

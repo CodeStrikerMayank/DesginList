@@ -6,6 +6,7 @@ import { HeroCarousel } from '@/components/carousel/HeroCarousel';
 import { MixStage } from '@/components/mix/MixStage';
 import { CompareStage } from '@/components/compare/CompareStage';
 import { PrototypeStage } from '@/components/prototype/PrototypeStage';
+import { MotionStage } from '@/components/motion/MotionStage';
 import { EmblemLoader } from '@/components/intro/EmblemLoader';
 import { useIntroSeen } from '@/components/intro/useIntroSeen';
 import { CreatorSignature } from '@/components/CreatorSignature';
@@ -15,6 +16,7 @@ import {
   Sliders,
   GitCompare,
   Eye,
+  Wand2,
   Bookmark,
   Share2,
   Check,
@@ -100,6 +102,7 @@ export const App: React.FC = () => {
               { id: 'mix', label: '2. Mix', icon: Sliders },
               { id: 'compare', label: '3. Compare', icon: GitCompare },
               { id: 'prototype', label: '4. Prototype', icon: Eye },
+              { id: 'motion', label: '5. Motion', icon: Wand2 },
             ].map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
@@ -184,6 +187,7 @@ export const App: React.FC = () => {
           {stage === 'mix' && <motion.div key="mix" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.3 }}><MixStage /></motion.div>}
           {stage === 'compare' && <motion.div key="compare" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.3 }}><CompareStage /></motion.div>}
           {stage === 'prototype' && <motion.div key="prototype" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.3 }}><PrototypeStage /></motion.div>}
+          {stage === 'motion' && <motion.div key="motion" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.3 }}><MotionStage /></motion.div>}
         </AnimatePresence>
       </main>
 
@@ -191,10 +195,17 @@ export const App: React.FC = () => {
       {stage !== 'prototype' && (
         <footer className="w-full py-4 px-6 text-center text-xs text-white/40 z-10 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-3 max-w-7xl mx-auto">
           <CreatorSignature variant="footer" />
-          <div className="flex items-center gap-4 text-[11px] font-mono">
+          <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono">
             <span>28 Styles</span>
             <span>24 Palettes</span>
             <span>8 Blueprints</span>
+            <button
+              onClick={() => setStage('motion')}
+              className="text-white/50 hover:text-indigo-300 transition-colors cursor-pointer"
+              title="Open interactive Website Animation & Transition Effects Playground"
+            >
+              30+ Motion Effects
+            </button>
             <button
               onClick={() => setReplayIntro(true)}
               className="flex items-center gap-1 text-white/50 hover:text-indigo-300 transition-colors cursor-pointer"
