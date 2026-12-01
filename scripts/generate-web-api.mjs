@@ -8,12 +8,45 @@ const GEN_DIR = path.join(ROOT, 'data', 'generated');
 const DIST_DIR = path.join(ROOT, 'dist');
 const API_DIR = path.join(DIST_DIR, 'api', 'v1');
 
+const SAFE_ID_RE = /^[a-z0-9-]+$/;
+
+function assertSafeId(value, label) {
+  if (typeof value !== 'string' || !SAFE_ID_RE.test(value)) {
+    throw new Error(`Unsafe ${label} id: ${String(value)}`);
+  }
+  return value;
+}
+
+function escapeMarkdownText(value) {
+  return String(value ?? '')
+    .replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, ' ')
+    .replace(/\r?\n/g, ' ')
+    .replace(/```/g, '\\`\\`\\`')
+    .trim();
+}
+
+function escapeInlineCode(value) {
+  return String(value ?? '').replace(/[`\r\n]/g, '');
+}
+
+function resolveDistPath(relPath) {
+  if (typeof relPath !== 'string' || !relPath || path.isAbsolute(relPath) || relPath.includes('\0')) {
+    throw new Error(`Invalid dist relative path: ${String(relPath)}`);
+  }
+  const distBase = path.resolve(DIST_DIR);
+  const full = path.resolve(distBase, relPath);
+  if (full === distBase || !full.startsWith(distBase + path.sep)) {
+    throw new Error(`Dist path escapes output directory: ${relPath}`);
+  }
+  return full;
+}
+
 function readGen(file) {
   return JSON.parse(fs.readFileSync(path.join(GEN_DIR, file), 'utf8'));
 }
 
 function writeOut(relPath, content) {
-  const full = path.join(DIST_DIR, relPath);
+  const full = resolveDistPath(relPath);
   fs.mkdirSync(path.dirname(full), { recursive: true });
   fs.writeFileSync(full, content, { encoding: 'utf8' });
 }
@@ -30,6 +63,9 @@ const geometry = readGen('geometry.json');
 const blueprints = readGen('blueprints.json');
 const rubrics = readGen('rubrics.json');
 
+// Remove stale dist/api/v1 artifacts before writing fresh ones
+fs.rmSync(API_DIR, { recursive: true, force: true });
+
 // 1. Static versioned JSON API (/api/v1/*)
 writeJson('api/v1/catalog.json', catalog);
 writeJson('api/v1/palettes.json', palettes);
@@ -38,28 +74,36 @@ writeJson('api/v1/geometry.json', geometry);
 writeJson('api/v1/blueprints.json', blueprints);
 
 for (const style of styles) {
-  writeJson(`api/v1/styles/${style.id}.json`, style);
+  const id = assertSafeId(style.id, 'style');
+  writeJson(`api/v1/styles/${id}.json`, style);
 }
 
-for (const [id, rubric] of Object.entries(rubrics)) {
-  writeJson(`api/v1/rubrics/${id}.json`, rubric);
+const rubricIds = Object.keys(rubrics).map((id) => assertSafeId(id, 'rubric')).sort();
+for (const id of rubricIds) {
+  writeJson(`api/v1/rubrics/${id}.json`, rubrics[id]);
 }
 
 // 2. /openapi.json (OpenAPI 3.1.0)
+const styleIds = styles.map((s) => s.id);
+const jsonResponse = (description, schema = { type: 'object' }) => ({
+  description,
+  content: { 'application/json': { schema } },
+});
+
 const openApi = {
   openapi: '3.1.0',
   info: {
     title: 'DesignList AI-Readable Design Engine API',
     version: '1.0.0',
     description:
-      'Read-only static JSON API exposing 28 UI design styles, curated color palettes, font pairings, geometry presets, real-world blueprints, and 4 senior UI audit rubrics.',
+      `Read-only static JSON API exposing ${styles.length} UI design styles, ${palettes.length} curated color palettes, ${fonts.length} font pairings, ${geometry.length} geometry presets, ${blueprints.length} real-world blueprints, and ${rubricIds.length} senior UI audit rubrics.`,
   },
   servers: [{ url: '/' }],
   paths: {
     '/api/v1/catalog.json': {
       get: {
-        summary: 'List all 28 design styles (compact index)',
-        responses: { '200': { description: 'Catalog array' } },
+        summary: `List all ${styles.length} design styles (compact index)`,
+        responses: { '200': jsonResponse('Catalog array', { type: 'array' }) },
       },
     },
     '/api/v1/styles/{id}.json': {
@@ -70,29 +114,38 @@ const openApi = {
             name: 'id',
             in: 'path',
             required: true,
-            schema: { type: 'string', pattern: '^[a-z0-9-]+$' },
+            schema: { type: 'string', enum: styleIds, pattern: '^[a-z0-9-]+$' },
             description: 'Style slug (e.g. minimalism, bento-grid, cyberpunk)',
           },
         ],
-        responses: { '200': { description: 'Enriched style JSON' }, '404': { description: 'Not found' } },
+        responses: {
+          '200': jsonResponse('Enriched style JSON', { type: 'object' }),
+          '404': { description: 'Not found' },
+        },
       },
     },
     '/api/v1/palettes.json': {
       get: {
         summary: 'List all curated semantic color palettes',
-        responses: { '200': { description: 'Palettes array' } },
+        responses: { '200': jsonResponse('Palettes array', { type: 'array' }) },
       },
     },
     '/api/v1/fonts.json': {
       get: {
         summary: 'List all typography pairings',
-        responses: { '200': { description: 'Font pairs array' } },
+        responses: { '200': jsonResponse('Font pairs array', { type: 'array' }) },
+      },
+    },
+    '/api/v1/geometry.json': {
+      get: {
+        summary: 'List all geometry presets (radius, gap, border, shadow, blur)',
+        responses: { '200': jsonResponse('Geometry presets array', { type: 'array' }) },
       },
     },
     '/api/v1/blueprints.json': {
       get: {
         summary: 'List all real-world UI blueprints',
-        responses: { '200': { description: 'Blueprints array' } },
+        responses: { '200': jsonResponse('Blueprints array', { type: 'array' }) },
       },
     },
     '/api/v1/rubrics/{id}.json': {
@@ -105,16 +158,15 @@ const openApi = {
             required: true,
             schema: {
               type: 'string',
-              enum: [
-                'better-interface',
-                'accessibility-review',
-                'find-animation-opportunities',
-                'bento-board-ui',
-              ],
+              enum: rubricIds,
+              pattern: '^[a-z0-9-]+$',
             },
           },
         ],
-        responses: { '200': { description: 'Audit rubric JSON' }, '404': { description: 'Not found' } },
+        responses: {
+          '200': jsonResponse('Audit rubric JSON', { type: 'object' }),
+          '404': { description: 'Not found' },
+        },
       },
     },
   },
@@ -125,22 +177,24 @@ writeJson('openapi.json', openApi);
 const llmsTxt = [
   '# DesignList (UI Design Engine)',
   '',
-  '> Interactive Design Studio for humans + read-only MCP server and static JSON API for AI agents: 28 UI design styles, 24 color palettes, 14 font pairings, 8 real-world blueprints, and 4 senior UI audit rubrics.',
+  `> Interactive Design Studio for humans + read-only MCP server and static JSON API for AI agents: ${styles.length} UI design styles, ${palettes.length} color palettes, ${fonts.length} font pairings, ${geometry.length} geometry presets, ${blueprints.length} real-world blueprints, and ${rubricIds.length} senior UI audit rubrics.`,
   '',
   '## Endpoints',
-  '- Remote MCP (Streamable HTTP, stateless, read-only): `/mcp`',
+  '- Remote MCP (Streamable HTTP, stateless, read-only, POST only): `/mcp`',
   '- OpenAPI Specification: `/openapi.json`',
   '- Full Context Dump: `/llms-full.txt`',
   '- Style Catalog: `/api/v1/catalog.json`',
   '- Palettes: `/api/v1/palettes.json`',
   '- Font Pairs: `/api/v1/fonts.json`',
+  '- Geometry Presets: `/api/v1/geometry.json`',
   '- Blueprints: `/api/v1/blueprints.json`',
   '- Style Detail: `/api/v1/styles/{id}.json`',
-  '- Audit Rubrics: `/api/v1/rubrics/{id}.json` (`better-interface`, `accessibility-review`, `find-animation-opportunities`, `bento-board-ui`)',
+  `- Audit Rubrics: \`/api/v1/rubrics/{id}.json\` (${rubricIds.map((id) => `\`${id}\``).join(', ')})`,
   '',
-  '## Styles (28)',
+  `## Styles (${styles.length})`,
   ...styles.map(
-    (s) => `- [${s.numId} ${s.name}](/api/v1/styles/${s.id}.json): ${s.tagline} (${s.category}) — best for: ${s.best_for_text}`
+    (s) =>
+      `- [${escapeMarkdownText(s.numId)} ${escapeMarkdownText(s.name)}](/api/v1/styles/${s.id}.json): ${escapeMarkdownText(s.tagline)} (${escapeMarkdownText(s.category)}) — best for: ${escapeMarkdownText(s.best_for_text)}`
   ),
   '',
 ].join('\n');
@@ -150,54 +204,68 @@ writeOut('llms.txt', llmsTxt);
 const fullLines = [
   '# DesignList — Complete AI Reference',
   '',
-  'Remote MCP endpoint: `/mcp` (stateless Streamable HTTP, read-only).',
+  'Remote MCP endpoint: `/mcp` (stateless Streamable HTTP, read-only, POST only).',
   '',
-  '## Design Styles (28)',
+  `## Design Styles (${styles.length})`,
   '',
   ...styles.flatMap((s) => [
-    `### ${s.numId} — ${s.name} (\`${s.id}\`)`,
-    `- Family: ${s.category}`,
-    `- Tagline: ${s.tagline}`,
-    `- Meaning: ${s.what_it_means}`,
-    `- Default Palette: \`${s.defaults.paletteId}\` | Default Font: \`${s.defaults.fontId}\` | Geometry: radius=${s.defaults.geometry.radius}px, gap=${s.defaults.geometry.gap}px, border=${s.defaults.geometry.borderWidth}px, shadow=${s.defaults.geometry.shadow}, blur=${s.defaults.geometry.blur}px`,
-    `- Palette Hexes: ${s.paletteHexes.join(', ')}`,
-    `- Typefaces: ${s.typefaces.join(', ')}`,
-    `- Best For: ${s.best_for_text}`,
-    `- Signature Moves: ${s.signature_moves.join(' | ')}`,
-    `- Prompt Template: ${s.prompt_template}`,
+    `### ${escapeMarkdownText(s.numId)} — ${escapeMarkdownText(s.name)} (\`${escapeInlineCode(s.id)}\`)`,
+    `- Family: ${escapeMarkdownText(s.category)}`,
+    `- Tagline: ${escapeMarkdownText(s.tagline)}`,
+    `- Meaning: ${escapeMarkdownText(s.what_it_means)}`,
+    `- Default Palette: \`${escapeInlineCode(s.defaults.paletteId)}\` | Default Font: \`${escapeInlineCode(s.defaults.fontId)}\` | Geometry: radius=${Number(s.defaults.geometry.radius)}px, gap=${Number(s.defaults.geometry.gap)}px, border=${Number(s.defaults.geometry.borderWidth)}px, shadow=${escapeInlineCode(s.defaults.geometry.shadow)}, blur=${Number(s.defaults.geometry.blur)}px`,
+    `- Palette Hexes: ${s.paletteHexes.map((h) => escapeMarkdownText(h)).join(', ')}`,
+    `- Typefaces: ${s.typefaces.map((t) => escapeMarkdownText(t)).join(', ')}`,
+    `- Best For: ${escapeMarkdownText(s.best_for_text)}`,
+    `- Signature Moves: ${s.signature_moves.map((m) => escapeMarkdownText(m)).join(' | ')}`,
+    `- Prompt Template: ${escapeMarkdownText(s.prompt_template)}`,
     '',
   ]),
   '## Palettes',
   '',
   ...palettes.map(
-    (p) => `- \`${p.id}\` (${p.name}): bg=${p.bg}, surface=${p.surface}, text=${p.text}, muted=${p.muted}, accent=${p.accent}, accent2=${p.accent2}, border=${p.border}`
+    (p) =>
+      `- \`${escapeInlineCode(p.id)}\` (${escapeMarkdownText(p.name)}): bg=${escapeInlineCode(p.bg)}, surface=${escapeInlineCode(p.surface)}, text=${escapeInlineCode(p.text)}, muted=${escapeInlineCode(p.muted)}, accent=${escapeInlineCode(p.accent)}, accent2=${escapeInlineCode(p.accent2)}, border=${escapeInlineCode(p.border)}`
   ),
   '',
   '## Font Pairs',
   '',
   ...fonts.map(
-    (f) => `- \`${f.id}\` (${f.name}): heading=${f.heading} (${f.headingWeight}, tracking ${f.tracking}); body=${f.body} (${f.bodyWeight})`
+    (f) =>
+      `- \`${escapeInlineCode(f.id)}\` (${escapeMarkdownText(f.name)}): heading=${escapeMarkdownText(f.heading)} (${escapeMarkdownText(f.headingWeight)}, tracking ${escapeMarkdownText(f.tracking)}); body=${escapeMarkdownText(f.body)} (${escapeMarkdownText(f.bodyWeight)})`
+  ),
+  '',
+  '## Geometry Presets',
+  '',
+  ...geometry.map(
+    (g) =>
+      `- \`${escapeInlineCode(g.id)}\` (${escapeMarkdownText(g.name)}): radius=${Number(g.geometry.radius)}px, gap=${Number(g.geometry.gap)}px, border=${Number(g.geometry.borderWidth)}px, shadow=${escapeInlineCode(g.geometry.shadow)}, blur=${Number(g.geometry.blur)}px`
   ),
   '',
   '## Blueprints',
   '',
   ...blueprints.map(
-    (b) => `- \`${b.id}\` (${b.name}, ${b.group}): ${b.tagline} — deliverable: ${b.deliverable}`
+    (b) =>
+      `- \`${escapeInlineCode(b.id)}\` (${escapeMarkdownText(b.name)}, ${escapeMarkdownText(b.group)}): ${escapeMarkdownText(b.tagline)} — deliverable: ${escapeMarkdownText(b.deliverable)}`
   ),
   '',
   '## Audit Rubrics',
   '',
-  ...Object.values(rubrics).flatMap((r) => [
-    `### ${r.name} (\`${r.id}\`)`,
-    `${r.description}`,
-    '```json',
-    JSON.stringify(r, null, 2),
-    '```',
-    '',
-  ]),
+  ...rubricIds.flatMap((id) => {
+    const r = rubrics[id];
+    const safeJson = JSON.stringify(r, null, 2).replace(/```/g, '\\u0060\\u0060\\u0060');
+    return [
+      `### ${escapeMarkdownText(r.name)} (\`${escapeInlineCode(r.id)}\`)`,
+      `${escapeMarkdownText(r.description)}`,
+      '```json',
+      safeJson,
+      '```',
+      '',
+    ];
+  }),
 ];
 writeOut('llms-full.txt', fullLines.join('\n'));
 
 console.log(
-  `Generated web API & AI surfaces in dist/: ${styles.length} styles, ${Object.keys(rubrics).length} rubrics, catalog, palettes, fonts, geometry, blueprints, openapi.json, llms.txt, llms-full.txt.`
+  `Generated web API & AI surfaces in dist/: ${styles.length} styles, ${rubricIds.length} rubrics, catalog, palettes, fonts, geometry, blueprints, openapi.json, llms.txt, llms-full.txt.`
 );

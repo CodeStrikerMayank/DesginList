@@ -1,6 +1,10 @@
 {
   "name": "ui-design-engine-mcp",
+  "private": true,
   "version": "2.0.0",
+  "engines": {
+    "node": ">=20.10.0"
+  },
   "description": "Model Context Protocol (MCP) server for 28 UI design styles, design tokens, blueprints, and 4 senior UI audit rubrics",
   "type": "module",
   "main": "index.mjs",

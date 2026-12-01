@@ -18,7 +18,7 @@ Run locally via `node <REPO>/server/index.mjs` (read-only, zero shell/browser sp
   "mcpServers": {
     "ui-design-engine": {
       "command": "node",
-      "args": ["D:\\Drive\\ProjectDesgin\\DesginList\\server\\index.mjs"]
+      "args": ["C:\\path\\to\\DesginList\\server\\index.mjs"]
     }
   }
 }

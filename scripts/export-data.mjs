@@ -72,13 +72,54 @@ async function loadTsSources() {
   }
 }
 
+const SAFE_ID_RE = /^[a-z0-9-]+$/;
+
+function resolveContainedPath(baseDir, relPath) {
+  if (typeof relPath !== 'string' || !relPath || path.isAbsolute(relPath) || relPath.includes('\0')) {
+    throw new Error(`Invalid relative path: ${String(relPath)}`);
+  }
+  const baseReal = fs.realpathSync(baseDir);
+  const candidate = path.resolve(baseReal, relPath);
+  if (candidate === baseReal || !candidate.startsWith(baseReal + path.sep)) {
+    throw new Error(`Path escapes base directory: ${relPath}`);
+  }
+  const lstat = fs.lstatSync(candidate);
+  if (lstat.isSymbolicLink() || !lstat.isFile()) {
+    throw new Error(`Refusing symlink or non-file path: ${relPath}`);
+  }
+  const candidateReal = fs.realpathSync(candidate);
+  if (!candidateReal.startsWith(baseReal + path.sep)) {
+    throw new Error(`Resolved symlink escapes base directory: ${relPath}`);
+  }
+  return candidateReal;
+}
+
+function writeFileAtomic(targetPath, content) {
+  const dir = path.dirname(targetPath);
+  const tmpPath = path.join(dir, `.${path.basename(targetPath)}.tmp-${process.pid}`);
+  fs.writeFileSync(tmpPath, content, { encoding: 'utf8' });
+  fs.renameSync(tmpPath, targetPath);
+}
+
 async function main() {
   const { STYLES, PALETTES, FONT_PAIRS, GEOMETRY_PRESETS, BLUEPRINTS } = await loadTsSources();
 
-  const catalog = readJsonUtf8(path.join(DATA_DIR, 'catalog.json'));
+  const catalog = readJsonUtf8(resolveContainedPath(DATA_DIR, 'catalog.json'));
+  if (!Array.isArray(catalog)) {
+    throw new Error('data/catalog.json must be an array');
+  }
+  const stylesDir = path.join(DATA_DIR, 'styles');
   const styleJsonBySlug = new Map();
   for (const entry of catalog) {
-    const styleData = readJsonUtf8(path.join(DATA_DIR, entry.file));
+    if (!entry || typeof entry.slug !== 'string' || !SAFE_ID_RE.test(entry.slug)) {
+      throw new Error(`Invalid catalog slug: ${String(entry?.slug)}`);
+    }
+    if (typeof entry.file !== 'string' || !entry.file.startsWith('styles/')) {
+      throw new Error(`Invalid catalog style file path: ${String(entry?.file)}`);
+    }
+    const styleData = readJsonUtf8(
+      resolveContainedPath(stylesDir, entry.file.slice('styles/'.length))
+    );
     styleJsonBySlug.set(entry.slug, styleData);
   }
 
@@ -110,9 +151,15 @@ async function main() {
   const serializableFonts = FONT_PAIRS.map(({ loader: _loader, ...meta }) => meta);
 
   const rubricsDir = path.join(DATA_DIR, 'audit-rubrics');
-  const rubrics = {};
+  const rubrics = Object.create(null);
   for (const file of fs.readdirSync(rubricsDir).filter((f) => f.endsWith('.json')).sort()) {
-    const rubric = readJsonUtf8(path.join(rubricsDir, file));
+    const rubric = readJsonUtf8(resolveContainedPath(rubricsDir, file));
+    if (!rubric || typeof rubric.id !== 'string' || !SAFE_ID_RE.test(rubric.id)) {
+      throw new Error(`Invalid rubric id in ${file}: ${String(rubric?.id)}`);
+    }
+    if (`${rubric.id}.json` !== file) {
+      throw new Error(`Rubric id "${rubric.id}" does not match filename "${file}"`);
+    }
     rubrics[rubric.id] = rubric;
   }
 
@@ -158,8 +205,14 @@ async function main() {
   }
 
   fs.mkdirSync(OUT_DIR, { recursive: true });
+  const expectedSet = new Set(Object.keys(artifacts));
+  for (const existing of fs.readdirSync(OUT_DIR)) {
+    if (!expectedSet.has(existing)) {
+      fs.rmSync(path.join(OUT_DIR, existing), { recursive: true, force: true });
+    }
+  }
   for (const [name, content] of Object.entries(artifacts)) {
-    fs.writeFileSync(path.join(OUT_DIR, name), content, { encoding: 'utf8' });
+    writeFileAtomic(path.join(OUT_DIR, name), content);
   }
   console.log(`Exported ${Object.keys(artifacts).length} deterministic files to data/generated/.`);
 }

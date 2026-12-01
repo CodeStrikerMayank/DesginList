@@ -26,8 +26,38 @@ function recordError(scope: string, message: string) {
   errors.push(`[${scope}] ${message}`);
 }
 
+function resolveContainedPath(baseDir: string, relPath: string): string | null {
+  if (!relPath || path.isAbsolute(relPath) || relPath.includes('\0')) {
+    return null;
+  }
+  const baseReal = fs.realpathSync(baseDir);
+  const candidate = path.resolve(baseReal, relPath);
+  if (candidate === baseReal || !candidate.startsWith(baseReal + path.sep)) {
+    return null;
+  }
+  try {
+    const lstat = fs.lstatSync(candidate);
+    if (lstat.isSymbolicLink() || !lstat.isFile()) {
+      return null;
+    }
+    const candidateReal = fs.realpathSync(candidate);
+    if (!candidateReal.startsWith(baseReal + path.sep)) {
+      return null;
+    }
+    return candidateReal;
+  } catch {
+    return null;
+  }
+}
+
 function readJsonClean(absPath: string, relLabel: string): unknown | null {
-  const buf = fs.readFileSync(absPath);
+  let buf: Buffer;
+  try {
+    buf = fs.readFileSync(absPath);
+  } catch (err) {
+    recordError(relLabel, `Cannot read file: ${(err as Error).message}`);
+    return null;
+  }
   if (buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf) {
     recordError(relLabel, 'File starts with UTF-8 BOM');
   }
@@ -55,19 +85,43 @@ const catalogEntries = Array.isArray(catalogRaw) ? (catalogRaw as Array<Record<s
 
 // 2. Validate every style file and catalog <-> style file consistency
 const stylesDir = path.join(DATA_DIR, 'styles');
-const styleFilesOnDisk = fs
-  .readdirSync(stylesDir)
-  .filter((f) => f.endsWith('.json'))
-  .sort();
+const styleFilesOnDisk = fs.existsSync(stylesDir)
+  ? fs
+      .readdirSync(stylesDir)
+      .filter((f) => f.endsWith('.json'))
+      .sort()
+  : [];
 const referencedStyleFiles = new Set<string>();
+const seenCatalogIds = new Set<unknown>();
+const seenCatalogSlugs = new Set<string>();
+const seenCatalogFiles = new Set<string>();
 
 for (const entry of catalogEntries) {
+  if (seenCatalogIds.has(entry.id)) {
+    recordError('data/catalog.json', `Duplicate catalog id: ${String(entry.id)}`);
+  }
+  seenCatalogIds.add(entry.id);
+
+  if (typeof entry.slug === 'string') {
+    if (seenCatalogSlugs.has(entry.slug)) {
+      recordError('data/catalog.json', `Duplicate catalog slug: ${entry.slug}`);
+    }
+    seenCatalogSlugs.add(entry.slug);
+  }
+
   const relFile = typeof entry.file === 'string' ? entry.file : '';
-  const absFile = path.join(DATA_DIR, relFile);
+  if (relFile) {
+    if (seenCatalogFiles.has(relFile)) {
+      recordError('data/catalog.json', `Duplicate catalog file reference: ${relFile}`);
+    }
+    seenCatalogFiles.add(relFile);
+  }
+
+  const absFile = resolveContainedPath(stylesDir, relFile.replace(/^styles[\\/]/, ''));
   const label = `data/${relFile}`;
 
-  if (!relFile || !fs.existsSync(absFile)) {
-    recordError('data/catalog.json', `Missing style file: ${relFile}`);
+  if (!relFile || !relFile.startsWith('styles/') || !absFile) {
+    recordError('data/catalog.json', `Invalid or missing style file: ${relFile}`);
     continue;
   }
   referencedStyleFiles.add(path.basename(relFile));
@@ -131,7 +185,11 @@ for (const p of PALETTES) {
 
 const fontIds = new Set<string>();
 for (const f of FONT_PAIRS) {
-  const res = FontPairMetaSchema.safeParse(f);
+  const { loader, ...meta } = f;
+  if (typeof loader !== 'function') {
+    recordError(`src/data/fonts.ts (${f.id})`, 'Missing font loader function');
+  }
+  const res = FontPairMetaSchema.safeParse(meta);
   if (!res.success) {
     recordError(`src/data/fonts.ts (${f.id})`, res.error.issues.map((i) => i.message).join('; '));
   }
@@ -156,11 +214,19 @@ for (const st of STYLES) {
   }
 }
 
+const customStyleIds = new Set<string>();
 for (const cs of CODE_CUSTOM_STYLES) {
   const res = StyleDefSchema.safeParse(cs);
   if (!res.success) {
     recordError(`src/data/customStyles.ts (${cs.id})`, res.error.issues.map((i) => i.message).join('; '));
   }
+  if (customStyleIds.has(cs.id)) {
+    recordError('src/data/customStyles.ts', `Duplicate custom style id: ${cs.id}`);
+  }
+  if (tsStyleIds.has(cs.id)) {
+    recordError('src/data/customStyles.ts', `Custom style shadows built-in style id: ${cs.id}`);
+  }
+  customStyleIds.add(cs.id);
   if (!paletteIds.has(cs.defaults.paletteId)) {
     recordError(`src/data/customStyles.ts (${cs.id})`, `Unknown paletteId: "${cs.defaults.paletteId}"`);
   }
@@ -169,11 +235,16 @@ for (const cs of CODE_CUSTOM_STYLES) {
   }
 }
 
+const blueprintIds = new Set<string>();
 for (const bp of BLUEPRINTS) {
   const res = BlueprintSchema.safeParse(bp);
   if (!res.success) {
     recordError(`src/data/blueprints.ts (${bp.id})`, res.error.issues.map((i) => i.message).join('; '));
   }
+  if (blueprintIds.has(bp.id)) {
+    recordError('src/data/blueprints.ts', `Duplicate blueprint id: ${bp.id}`);
+  }
+  blueprintIds.add(bp.id);
   if (!fontIds.has(bp.defaults.fontId)) {
     recordError(`src/data/blueprints.ts (${bp.id})`, `Unknown fontId: "${bp.defaults.fontId}"`);
   }

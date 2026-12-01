@@ -3,6 +3,7 @@ node_modules/
 .pnpm-store/
 dist/
 .vite/
+.wrangler/
 
 # Python
 __pycache__/

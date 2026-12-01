@@ -144,6 +144,111 @@ describe('Cloudflare Worker remote /mcp and /api hardening', () => {
     expect(res.status).toBe(404);
     expect(res.headers.get('Content-Type')).toContain('application/json');
   });
+
+  it('blocks spoofed Host, non-HTTPS Origin, disallowed localhost, GET /mcp, and encoded /mcp paths', async () => {
+    const env = makeEnv({ ALLOWED_HOSTS: 'desginlist.rexclave66.workers.dev', ALLOW_LOCALHOST_ORIGINS: 'false' });
+
+    const spoofHost = await worker.fetch(
+      new Request('https://desginlist.rexclave66.workers.dev/mcp', {
+        method: 'POST',
+        headers: { Host: 'evil.internal', 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
+      }),
+      env
+    );
+    expect(spoofHost.status).toBe(403);
+
+    const httpOrigin = await worker.fetch(
+      new Request('https://desginlist.rexclave66.workers.dev/mcp', {
+        method: 'POST',
+        headers: {
+          Host: 'desginlist.rexclave66.workers.dev',
+          Origin: 'http://desginlist.rexclave66.workers.dev',
+          'Content-Type': 'application/json',
+          Accept: 'application/json, text/event-stream',
+        },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
+      }),
+      env
+    );
+    expect(httpOrigin.status).toBe(403);
+
+    const localhostBlocked = await worker.fetch(
+      new Request('https://desginlist.rexclave66.workers.dev/mcp', {
+        method: 'POST',
+        headers: {
+          Host: 'desginlist.rexclave66.workers.dev',
+          Origin: 'http://localhost:3000',
+          'Content-Type': 'application/json',
+          Accept: 'application/json, text/event-stream',
+        },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
+      }),
+      env
+    );
+    expect(localhostBlocked.status).toBe(403);
+
+    const getMcp = await worker.fetch(
+      new Request('https://desginlist.rexclave66.workers.dev/mcp', {
+        method: 'GET',
+        headers: { Host: 'desginlist.rexclave66.workers.dev' },
+      }),
+      env
+    );
+    expect(getMcp.status).toBe(405);
+    expect(getMcp.headers.get('Allow')).toBe('POST, OPTIONS');
+    expect(getMcp.headers.get('Cache-Control')).toBe('no-store');
+
+    const trailingSlashMcp = await worker.fetch(
+      new Request('https://desginlist.rexclave66.workers.dev/mcp/', { method: 'POST' }),
+      env
+    );
+    expect(trailingSlashMcp.status).toBe(404);
+  });
+
+  it('rejects chunked >64KB bodies, fails closed on bad auth config, and rate-limits before auth', async () => {
+    // Streaming body >64KB without Content-Length header
+    const env = makeEnv();
+    const bigStream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(new Uint8Array(70_000).fill(97));
+        controller.close();
+      },
+    });
+    const streamReq = new Request('https://designlist.example/mcp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
+      body: bigStream,
+      // @ts-expect-error Node fetch duplex hint
+      duplex: 'half',
+    });
+    expect((await worker.fetch(streamReq, env)).status).toBe(413);
+
+    // Fail-closed 503 if REQUIRE_AUTH=true and MCP_AUTH_TOKEN is missing/short
+    const badCfgEnv = makeEnv({ REQUIRE_AUTH: 'true', MCP_AUTH_TOKEN: 'short' });
+    const badCfgRes = await worker.fetch(mcpPost({ jsonrpc: '2.0', id: 1, method: 'tools/list' }), badCfgEnv);
+    expect(badCfgRes.status).toBe(503);
+
+    // Rate limit runs before auth check
+    const authRateEnv = makeEnv({ REQUIRE_AUTH: 'true', MCP_AUTH_TOKEN: 'very-strong-secret-token', RATE_LIMIT_MAX: '1' });
+    const ip = { 'CF-Connecting-IP': '198.51.100.77', Authorization: 'Bearer wrong' };
+    expect((await worker.fetch(mcpPost({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, ip), authRateEnv)).status).toBe(401);
+    expect((await worker.fetch(mcpPost({ jsonrpc: '2.0', id: 2, method: 'tools/list' }, ip), authRateEnv)).status).toBe(429);
+  });
+
+  it('blocks /api traversal and preserves 304 on /api/v1/*', async () => {
+    const env = {
+      REQUIRE_AUTH: 'false',
+      ASSETS: {
+        fetch: async () => new Response(null, { status: 304, headers: { ETag: '"abc"' } }),
+      } as unknown as Fetcher,
+    };
+    const notModified = await worker.fetch(new Request('https://designlist.example/api/v1/catalog.json'), env);
+    expect(notModified.status).toBe(304);
+
+    const traversal = await worker.fetch(new Request('https://designlist.example/api/v1/%2e%2e/secret.json'), env);
+    expect(traversal.status).toBe(404);
+  });
 });
 
 describe('Website CSS allowlist & Zod style import hardening', () => {
@@ -165,7 +270,25 @@ describe('Website CSS allowlist & Zod style import hardening', () => {
     });
   });
 
-  it('validates imported custom styles with Zod', () => {
+  it('blocks image-set(), comments, multi-block CSS, protected vars, and excessive blur/shadows', () => {
+    expect(parseSafeCustomCss(`.a { --accent: #ff0055; } .b { color: red; }`)).toEqual({});
+    const stripped = parseSafeCustomCss(`
+      --bg: #000000;
+      --gap: 999px;
+      --accent: #38bdf8;
+      background: image-set("https://evil.example/track.png" 1x);
+      color: red /* comment */;
+      backdrop-filter: blur(200px);
+      border-radius: "12px";
+      opacity: 0.9;
+    `);
+    expect(stripped).toEqual({
+      '--accent': '#38bdf8',
+      opacity: '0.9',
+    });
+  });
+
+  it('validates imported custom styles with Zod and prevents shadowing built-in styles', () => {
     const valid = parseValidStyleDef({
       name: 'Solar Glass',
       category: 'Custom',
@@ -180,6 +303,15 @@ describe('Website CSS allowlist & Zod style import hardening', () => {
     expect(valid).not.toBeNull();
     expect(valid!.id).toBe('solar-glass');
     expect(valid!.customCss).toBe('--accent: #38bdf8;');
+
+    const shadowBuiltin = parseValidStyleDef({
+      id: 'minimalism',
+      name: 'Hijack Minimalism',
+      category: 'Custom',
+      tagline: 'Shadow attempt',
+      defaults: { paletteId: 'clean-paper', fontId: 'inter-modern', geometry: { radius: 8, gap: 16, borderWidth: 1, shadow: 'soft', blur: 0 } },
+    });
+    expect(shadowBuiltin).toBeNull();
 
     const invalid = parseValidStyleDef({
       id: '../bad',

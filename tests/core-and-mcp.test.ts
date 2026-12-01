@@ -238,4 +238,63 @@ describe('stdio MCP server tools, resources, prompts, and security guards', () =
     }
     expect(byId.get(8)!.error).toBeDefined();
   });
+
+  it('rejects strict-schema extra fields, prototype keys, unknown prompt styleId, and formats Tailwind font tokens safely', async () => {
+    // 1. Tailwind config properly quotes multi-word / hyphenated font tokens and neutralizes injection
+    const composed = composeDesignSystem(index, { styleId: 'minimalism' });
+    expect(composed.tailwindConfig).toContain('"-apple-system"');
+    expect(composed.tailwindConfig).not.toContain('[-apple-system');
+
+    // 2. Rejects strict Zod extra keys on tools and unknown styleId on prompts via stdio MCP
+    const { responses } = await runStdioRpc([
+      {
+        jsonrpc: '2.0',
+        id: 101,
+        method: 'tools/call',
+        params: { name: 'get_style', arguments: { id: 'minimalism', unexpectedFlag: true } },
+      },
+      {
+        jsonrpc: '2.0',
+        id: 102,
+        method: 'prompts/get',
+        params: { name: 'design-system-for-project', arguments: { styleId: 'missing-style-999' } },
+      },
+      {
+        jsonrpc: '2.0',
+        id: 103,
+        method: 'tools/call',
+        params: {
+          name: 'compose_design_system',
+          arguments: {
+            styleId: 'minimalism',
+            paletteId: 'obsidian-gold',
+            radius: 12,
+          },
+        },
+      },
+      {
+        jsonrpc: '2.0',
+        id: 104,
+        method: 'tools/call',
+        params: {
+          name: 'compose_design_system',
+          arguments: {
+            styleId: 'minimalism',
+            radius: 12.5,
+          },
+        },
+      },
+    ]);
+
+    const byId = new Map(responses.map((r) => [r.id, r]));
+    const extraKeyResp = byId.get(101)!;
+    expect(Boolean(extraKeyResp.error) || Boolean(extraKeyResp.result?.isError)).toBe(true);
+    expect(byId.get(102)!.error).toBeDefined();
+    const composedResp = JSON.parse(byId.get(103)!.result.content[0].text);
+    expect(composedResp.studioUrl).toContain('p=obsidian-gold');
+    expect(composedResp.studioUrl).toContain('r=12');
+    expect(composedResp.tokens.geometry.radius).toBe(12);
+    const floatRadiusResp = byId.get(104)!;
+    expect(Boolean(floatRadiusResp.error) || Boolean(floatRadiusResp.result?.isError)).toBe(true);
+  });
 });

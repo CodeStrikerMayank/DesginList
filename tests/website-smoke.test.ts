@@ -87,7 +87,7 @@ describe('Website store flows & full React render smoke check', () => {
     }
   });
 
-  it('renders ExportPanel, AddDesignModal, and ThemeScope safely and validates custom style imports', () => {
+  it('renders ExportPanel, AddDesignModal, and ThemeScope safely and validates custom style imports', async () => {
     const theme = useStore.getState().theme;
     const exportHtml = renderToStaticMarkup(
       React.createElement(ExportPanel, { isOpen: true, onClose: () => {}, theme })
@@ -142,5 +142,29 @@ describe('Website store flows & full React render smoke check', () => {
 
     const badImport = useStore.getState().importCustomStyles('{"id": "../bad"}');
     expect(badImport.success).toBe(false);
+
+    const oversizedImport = useStore.getState().importCustomStyles('x'.repeat(140_000));
+    expect(oversizedImport.success).toBe(false);
+
+    // Poisoned localStorage bucket should filter out invalid items via ThemeSchema
+    mem.set(
+      'stylelab_saved_bucket_v1',
+      JSON.stringify([
+        {
+          styleId: 'minimalism',
+          paletteId: 'clean-paper',
+          fontId: 'inter-modern',
+          geometry: { radius: 8, gap: 16, borderWidth: 1, shadow: 'soft', blur: 0 },
+          motion: 'subtle',
+          locks: { style: false, palette: false, font: false, geometry: false },
+        },
+        { styleId: '../evil', paletteId: 'bad', fontId: 'bad', geometry: { radius: 99999 }, motion: 'invalid' },
+        'not-an-object',
+      ])
+    );
+    const { loadBucketFromStorage } = await import('../src/state/store');
+    const bucket = loadBucketFromStorage();
+    expect(bucket).toHaveLength(1);
+    expect(bucket[0].styleId).toBe('minimalism');
   });
 });
