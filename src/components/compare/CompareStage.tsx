@@ -75,7 +75,7 @@ export const CompareStage: React.FC = () => {
           {compareList.length < 3 && (
             <button
               onClick={() => addToCompare(theme)}
-              className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-md transition-all"
+              className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-white text-black hover:bg-white/90 text-xs font-semibold shadow-sm transition-all"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Current</span>

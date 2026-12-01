@@ -58,7 +58,7 @@ export const PrototypeStage: React.FC = () => {
           {/* Export Button for mobile */}
           <button
             onClick={() => setIsExportOpen(true)}
-            className="md:hidden flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-md"
+            className="md:hidden flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-black hover:bg-white/90 text-xs font-bold shadow-sm"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export</span>
@@ -75,7 +75,7 @@ export const PrototypeStage: React.FC = () => {
                 onClick={() => setBlueprint(bp.id)}
                 className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
                   isSelected
-                    ? 'bg-indigo-600 text-white shadow-md font-bold'
+                    ? 'bg-white text-black shadow-sm font-bold'
                     : 'bg-white/5 text-white/60 hover:text-white hover:bg-white/10'
                 }`}
                 title={bp.tagline}
@@ -89,7 +89,7 @@ export const PrototypeStage: React.FC = () => {
             onClick={() => setBlueprint(null)}
             className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
               blueprintId === null
-                ? 'bg-white text-black shadow-md font-bold'
+                ? 'bg-white text-black shadow-sm font-bold'
                 : 'bg-white/5 text-white/60 hover:text-white hover:bg-white/10'
             }`}
           >
@@ -104,7 +104,7 @@ export const PrototypeStage: React.FC = () => {
             onClick={() => setShowMotionTuner((v) => !v)}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer transition-all ${
               showMotionTuner
-                ? 'bg-indigo-600/25 border-indigo-400/50 text-indigo-200'
+                ? 'bg-white/16 border-white/30 text-white'
                 : 'bg-white/5 border-white/10 text-white/75 hover:bg-white/10'
             }`}
             title="Choose which animations apply to cards, buttons, entrances, background & transitions"
@@ -117,7 +117,7 @@ export const PrototypeStage: React.FC = () => {
 
           <button
             onClick={() => setIsExportOpen(true)}
-            className="flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-all shadow-lg active:scale-95"
+            className="flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white text-black hover:bg-white/90 text-xs font-bold transition-all shadow-sm active:scale-95"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export Spec</span>

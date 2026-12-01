@@ -209,13 +209,13 @@ export const HeroCarousel: React.FC = () => {
                   setActiveIndex(0);
                 }}
                 placeholder={`Search ${styles.length} styles...`}
-                className="w-full bg-white/5 border border-white/10 rounded-full pl-9 pr-4 py-1.5 text-xs text-white placeholder-white/40 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-all"
+                className="w-full bg-white/[0.04] border border-white/12 rounded-full pl-9 pr-4 py-1.5 text-xs text-white placeholder-white/40 focus:outline-none focus:ring-1 focus:ring-white/30 focus:border-white/25 transition-all"
               />
             </div>
 
             <button
               onClick={() => setIsAddModalOpen(true)}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs whitespace-nowrap transition-all shadow-md shadow-indigo-600/30"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/16 border border-white/15 text-white font-semibold text-xs whitespace-nowrap transition-all"
               title="Add or import a custom design"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -331,7 +331,7 @@ export const HeroCarousel: React.FC = () => {
                 setStyle(filteredStyles[idx].id);
               }
             }}
-            className="flex-1 h-1.5 bg-white/10 rounded-lg appearance-none cursor-pointer accent-indigo-500"
+            className="flex-1 h-1.5 bg-white/10 rounded-lg appearance-none cursor-pointer accent-white"
           />
 
           <button
@@ -365,7 +365,7 @@ export const HeroCarousel: React.FC = () => {
         {copiedPrompt && (
           <div className="text-[11px] font-mono text-emerald-400 flex items-center gap-1">
             <Check className="w-3.5 h-3.5" />
-            <span>AI prompt copied to clipboard!</span>
+            <span>Prompt copied to clipboard</span>
           </div>
         )}
       </motion.div>

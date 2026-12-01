@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
-import { 
-  Sparkles, 
-  ArrowRight, 
-  Check, 
-  BarChart3, 
-  Layers, 
-  ShieldCheck, 
+import {
+  ArrowRight,
+  Check,
+  BarChart3,
+  Layers,
+  ShieldCheck,
   SlidersHorizontal,
   Bell,
   Search,
@@ -31,35 +30,35 @@ export const Specimen: React.FC<SpecimenProps> = ({
         {/* Mini Navbar */}
         <div className="flex items-center justify-between pb-3 border-b border-[var(--border)]">
           <div className="flex items-center gap-2">
-            <div className="w-5 h-5 rounded-full bg-[var(--accent)] flex items-center justify-center text-white text-[10px] font-bold">
-              ✦
+            <div className="w-5 h-5 rounded-md bg-[var(--accent)] flex items-center justify-center text-white text-[9px] font-mono font-bold">
+              01
             </div>
-            <span className="text-xs font-bold text-[var(--text)] tracking-wider">LAB</span>
+            <span className="text-[11px] font-bold text-[var(--text)] tracking-wider uppercase">Surface</span>
           </div>
-          <div className="px-2 py-0.5 text-[9px] rounded-full badge-themed">LIVE</div>
+          <div className="px-2 py-0.5 text-[9px] rounded-full badge-themed">AA</div>
         </div>
 
         {/* Mini Hero */}
         <div className="my-auto py-2">
-          <div className="inline-block text-[9px] font-semibold text-[var(--accent)] mb-1">
-            SPECIMEN v2.4
+          <div className="inline-block text-[9px] font-mono uppercase tracking-wider text-[var(--accent)] mb-1">
+            Type &amp; Token Grid
           </div>
           <h4 className="text-base font-bold text-[var(--text)] leading-tight mb-1">
-            Autonomous Design
+            Editorial Clarity
           </h4>
           <p className="text-[11px] text-[var(--muted)] line-clamp-2 leading-relaxed">
-            Dynamic theme token engine running on native variables.
+            Spacing, elevation, and color hierarchy bound to live tokens.
           </p>
         </div>
 
         {/* Mini Component Cards */}
         <div className="grid grid-cols-2 gap-2 mt-auto">
           <div className="card p-2 text-left">
-            <div className="text-[9px] text-[var(--muted)]">Velocity</div>
-            <div className="text-xs font-bold text-[var(--text)]">99.8%</div>
+            <div className="text-[9px] text-[var(--muted)]">Contrast</div>
+            <div className="text-xs font-bold text-[var(--text)] tabular-nums">7.4 : 1</div>
           </div>
-          <button className="btn-primary py-1.5 px-2 text-[10px] flex items-center justify-center">
-            <span>Deploy</span>
+          <button type="button" className="btn-primary py-1.5 px-2 text-[10px] flex items-center justify-center">
+            <span>Inspect</span>
           </button>
         </div>
       </div>
@@ -72,13 +71,13 @@ export const Specimen: React.FC<SpecimenProps> = ({
       {/* 1. Navbar */}
       <header className="navbar-themed card flex items-center justify-between px-4 sm:px-6 py-3.5">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-[var(--radius)] bg-[var(--accent)] flex items-center justify-center text-white font-bold text-sm shadow-[var(--shadow)]">
-            <Sparkles className="w-4 h-4 text-white" />
+          <div className="w-8 h-8 rounded-[var(--radius)] bg-[var(--accent)] flex items-center justify-center text-white font-mono font-bold text-xs shadow-[var(--shadow)]">
+            DL
           </div>
           <div>
-            <span className="font-bold text-sm sm:text-base tracking-tight text-[var(--text)]">StyleLab Studio</span>
+            <span className="font-bold text-sm sm:text-base tracking-tight text-[var(--text)]">StyleLab Specimen</span>
             <span className="hidden sm:inline-block ml-2 text-[10px] font-mono px-2 py-0.5 rounded-full badge-themed">
-              v1.0
+              Tokens
             </span>
           </div>
         </div>
@@ -104,17 +103,17 @@ export const Specimen: React.FC<SpecimenProps> = ({
 
       {/* 2. Hero Headline + Subtext + 2 Buttons */}
       <section className="text-center max-w-2xl mx-auto py-4 sm:py-6 space-y-4">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full badge-themed text-xs">
-          <Sparkles className="w-3 h-3 text-[var(--accent)]" />
-          <span>Living Theme Variable System</span>
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full badge-themed text-[11px] font-mono uppercase tracking-wider">
+          <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
+          <span>CSS Custom Properties</span>
         </div>
 
         <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-[var(--text)] tracking-[var(--tracking)] leading-tight">
-          Harmonious Design at Pure Native Velocity
+          Deliberate surfaces with balanced visual weight
         </h1>
 
         <p className="text-xs sm:text-base text-[var(--muted)] leading-relaxed max-w-xl mx-auto">
-          Every token, radius curve, and typographic hierarchy reacts instantly across your interface with zero compilation overhead.
+          Colors, corner geometry, elevation shadows, and heading proportions respond simultaneously across every UI block.
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -165,12 +164,12 @@ export const Specimen: React.FC<SpecimenProps> = ({
           <div className="w-10 h-10 rounded-[var(--radius)] bg-[var(--surface2)] border border-[var(--border)] flex items-center justify-center text-[var(--success)]">
             <ShieldCheck className="w-5 h-5" />
           </div>
-          <h3 className="text-base font-bold text-[var(--text)]">Cloudflare Edge</h3>
+          <h3 className="text-base font-bold text-[var(--text)]">URL State Sync</h3>
           <p className="text-xs text-[var(--muted)] leading-relaxed">
-            100% static client-side performance, instant state hydration via shareable URLs.
+            Every style, palette, font pair, and corner setting serializes cleanly into shareable deep links.
           </p>
           <div className="pt-2 text-xs font-semibold text-[var(--success)] flex items-center gap-1">
-            <span>Zero server latency</span>
+            <span>Portable config</span>
             <ArrowRight className="w-3 h-3" />
           </div>
         </div>
@@ -181,7 +180,7 @@ export const Specimen: React.FC<SpecimenProps> = ({
         {/* Pricing Card (5 cols) */}
         <div className="lg:col-span-5 card p-6 space-y-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Pro Tier</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Studio Tier</span>
             <div className="flex items-center p-1 rounded-full bg-[var(--surface2)] border border-[var(--border)] text-[10px]">
               <button 
                 onClick={() => setSelectedPlan('monthly')}
@@ -206,7 +205,7 @@ export const Specimen: React.FC<SpecimenProps> = ({
           </div>
 
           <p className="text-xs text-[var(--muted)]">
-            Full access to all 28 design styles, real-time comparison sliders, and AI export generators.
+            28 visual archetypes, 24 palettes, and real-time token export for web interfaces.
           </p>
 
           <div className="space-y-2.5 pt-2 text-xs text-[var(--text)]">
@@ -214,7 +213,7 @@ export const Specimen: React.FC<SpecimenProps> = ({
               '28 Curated Design Movements',
               'Self-hosted Fontsource packages',
               'One-click Tailwind & CSS token export',
-              'Cloudflare Pages static deployment',
+              'Static JSON & MCP specification feed',
             ].map((feature, i) => (
               <div key={i} className="flex items-center gap-2.5">
                 <div className="w-4 h-4 rounded-full bg-[var(--accent)]/20 text-[var(--accent)] flex items-center justify-center shrink-0">
@@ -226,7 +225,7 @@ export const Specimen: React.FC<SpecimenProps> = ({
           </div>
 
           <button className="btn-primary w-full py-2.5 text-xs font-semibold">
-            <span>Upgrade to StyleLab Pro</span>
+            <span>Select Workspace Plan</span>
           </button>
         </div>
 

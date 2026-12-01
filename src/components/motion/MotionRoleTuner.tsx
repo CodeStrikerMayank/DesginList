@@ -2,7 +2,7 @@ import React from 'react';
 import { useStore } from '@/state/store';
 import { PALETTES } from '@/data/palettes';
 import { MOTION_SLOT_OPTIONS, MotionSlotKey } from '@/data/motionPlaybook';
-import { Sparkles, Wand2, Palette as PaletteIcon } from 'lucide-react';
+import { Wand2, Palette as PaletteIcon } from 'lucide-react';
 
 interface MotionRoleTunerProps {
   compact?: boolean;
@@ -41,7 +41,7 @@ export const MotionRoleTuner: React.FC<MotionRoleTunerProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1.5 text-xs font-bold text-white">
-            <Wand2 className="w-3.5 h-3.5 text-indigo-400" />
+            <Wand2 className="w-3.5 h-3.5 text-white/75" />
             <span>Motion Role Assigner</span>
           </div>
           <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-white/5 border border-white/10 text-[10px] font-mono">
@@ -52,7 +52,7 @@ export const MotionRoleTuner: React.FC<MotionRoleTunerProps> = ({
                 onClick={() => setMotion(lvl)}
                 className={`px-2 py-0.5 rounded-md capitalize cursor-pointer transition-colors ${
                   theme.motion === lvl
-                    ? 'bg-indigo-600 text-white font-bold'
+                    ? 'bg-white text-black font-bold'
                     : 'text-white/55 hover:text-white'
                 }`}
               >
@@ -68,14 +68,14 @@ export const MotionRoleTuner: React.FC<MotionRoleTunerProps> = ({
             onClick={syncMotionToStyle}
             className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-white/80 cursor-pointer transition-colors"
           >
-            <Sparkles className="w-3 h-3 text-indigo-300" />
+            <Wand2 className="w-3 h-3 text-white/65" />
             <span>Auto</span>
           </button>
 
           <button
             type="button"
             onClick={() => setStage('motion')}
-            className="px-2.5 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/30 text-[11px] font-semibold text-indigo-200 cursor-pointer transition-colors"
+            className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/18 border border-white/15 text-[11px] font-semibold text-white cursor-pointer transition-colors"
           >
             Playbook
           </button>
@@ -104,7 +104,7 @@ export const MotionRoleTuner: React.FC<MotionRoleTunerProps> = ({
                   )
                 }
                 aria-label={meta.label}
-                className="w-full bg-[#171a29] border border-white/10 rounded-lg px-2 py-1 text-xs font-semibold text-white focus:outline-none focus:border-indigo-500 cursor-pointer"
+                className="w-full bg-[#13151d] border border-white/12 rounded-lg px-2 py-1 text-xs font-semibold text-white focus:outline-none focus:border-white/35 cursor-pointer"
               >
                 {meta.choices.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -120,7 +120,7 @@ export const MotionRoleTuner: React.FC<MotionRoleTunerProps> = ({
       {/* Compact Color Swatches */}
       {showQuickColors && (
         <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pt-0.5">
-          <PaletteIcon className="w-3.5 h-3.5 text-indigo-300 shrink-0 mr-1" />
+          <PaletteIcon className="w-3.5 h-3.5 text-white/60 shrink-0 mr-1" />
           {PALETTES.slice(0, 12).map((p) => {
             const active = theme.paletteId === p.id;
             return (

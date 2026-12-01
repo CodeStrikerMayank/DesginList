@@ -12,7 +12,6 @@ import { useIntroSeen } from '@/components/intro/useIntroSeen';
 import { CreatorSignature } from '@/components/CreatorSignature';
 import { AiAccessModal } from '@/components/AiAccessModal';
 import {
-  Sparkles,
   Layers,
   Sliders,
   GitCompare,
@@ -74,11 +73,11 @@ export const App: React.FC = () => {
       {/* Ambient Grain Overlay */}
       <div className="bg-grain" aria-hidden="true" />
 
-      {/* Dynamic Background Morph Glow (Section 8: 600ms crossfade) */}
+      {/* Subtle Stage Glow */}
       <div
-        className="fixed inset-0 pointer-events-none z-0 opacity-20 transition-colors duration-[600ms] ease-out"
+        className="fixed inset-0 pointer-events-none z-0 opacity-10 transition-colors duration-[600ms] ease-out"
         style={{
-          background: `radial-gradient(circle at 50% 20%, var(--active-accent, #6366f1) 0%, transparent 65%)`,
+          background: `radial-gradient(circle at 50% 15%, var(--active-accent, #3b82f6) 0%, transparent 60%)`,
         }}
         aria-hidden="true"
       />
@@ -88,17 +87,23 @@ export const App: React.FC = () => {
 
       {/* Top Application Header (Hidden in full-screen Prototype mode for immersion) */}
       {stage !== 'prototype' && (
-        <header className="sticky top-0 z-40 w-full px-3 sm:px-8 py-2.5 sm:py-3 bg-[#0b0c10]/80 backdrop-blur-xl border-b border-white/10 flex items-center justify-between gap-2 sm:gap-4">
+        <header className="sticky top-0 z-40 w-full px-3 sm:px-8 py-2.5 sm:py-3 bg-[#090a0e]/85 backdrop-blur-xl border-b border-white/10 flex items-center justify-between gap-2 sm:gap-4">
           {/* Logo & Brand */}
-          <div className="flex items-center gap-2 cursor-pointer" onClick={() => setStage('pick')}>
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25 shrink-0">
-              <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
+          <div className="flex items-center gap-2.5 cursor-pointer" onClick={() => setStage('pick')}>
+            <div
+              className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#14161f] border border-white/15 flex items-center justify-center shrink-0 relative"
+              aria-hidden="true"
+            >
+              <svg viewBox="0 0 20 20" className="w-4 h-4" fill="none">
+                <rect x="2.5" y="2.5" width="9" height="9" rx="1.5" stroke="white" strokeWidth="1.6" />
+                <rect x="8.5" y="8.5" width="9" height="9" rx="1.5" stroke="var(--active-accent, #60a5fa)" strokeWidth="1.6" />
+              </svg>
             </div>
-            <div>
-              <span className="font-extrabold text-sm sm:text-base tracking-tight bg-gradient-to-r from-white via-white/90 to-white/60 bg-clip-text text-transparent">
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-sm sm:text-base tracking-tight text-white">
                 StyleLab
               </span>
-              <span className="hidden sm:inline-block ml-2 text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/10 text-white/70">
+              <span className="hidden sm:inline-block text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-white/60">
                 Studio
               </span>
             </div>
@@ -134,11 +139,11 @@ export const App: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowAiModal(true)}
-              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 hover:text-white text-xs font-bold transition-all border border-indigo-400/35 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400"
+              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-white text-xs font-semibold transition-all border border-white/15 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
               title="Copy link & MCP instructions for ChatGPT, Claude, Cursor, or any AI agent"
               aria-label="Connect AI agents or copy link for AI chat"
             >
-              <Bot className="w-3.5 h-3.5" />
+              <Bot className="w-3.5 h-3.5 text-white/80" />
               <span className="hidden sm:inline">Connect AI</span>
             </button>
 
@@ -148,13 +153,13 @@ export const App: React.FC = () => {
                 onClick={() => setShowBucketMenu(!showBucketMenu)}
                 aria-expanded={showBucketMenu}
                 aria-label="Saved combo bucket"
-                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-white/80 hover:text-white text-xs font-semibold transition-all border border-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400"
+                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-white/80 hover:text-white text-xs font-semibold transition-all border border-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
                 title="Saved combo bucket"
               >
                 <Bookmark className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Saved</span>
                 {bucket.length > 0 && (
-                  <span className="w-4 h-4 rounded-full bg-indigo-500 text-white text-[10px] flex items-center justify-center font-bold">
+                  <span className="w-4 h-4 rounded-full bg-white text-black text-[10px] flex items-center justify-center font-bold tabular-nums">
                     {bucket.length}
                   </span>
                 )}

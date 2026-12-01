@@ -183,7 +183,7 @@ export const StyleCard: React.FC<StyleCardProps> = ({
                   {styleDef.category}
                 </span>
                 {styleDef.isCustom && (
-                  <span className="px-1.5 py-0.5 rounded text-[9px] font-mono bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-bold">
+                  <span className="px-1.5 py-0.5 rounded text-[9px] font-mono bg-white/12 text-white/80 border border-white/20 font-bold">
                     CUSTOM
                   </span>
                 )}

@@ -82,12 +82,12 @@ export const AiAccessModal: React.FC<AiAccessModalProps> = ({ isOpen, onClose })
             exit={{ opacity: 0, scale: 0.96, y: 10 }}
             transition={{ duration: 0.22 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl rounded-2xl bg-[#131524] border border-white/15 shadow-2xl overflow-hidden"
+            className="w-full max-w-2xl rounded-2xl bg-[#111319] border border-white/15 shadow-2xl overflow-hidden"
           >
             {/* Header */}
             <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300">
+                <div className="w-8 h-8 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-white">
                   <Bot className="w-4 h-4" />
                 </div>
                 <div>
@@ -143,7 +143,7 @@ export const AiAccessModal: React.FC<AiAccessModalProps> = ({ isOpen, onClose })
                     <button
                       type="button"
                       onClick={() => copyItem('chat-prompt', aiChatPrompt)}
-                      className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer"
+                      className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-black hover:bg-white/90 text-xs font-bold cursor-pointer"
                     >
                       {copiedKey === 'chat-prompt' ? (
                         <Check className="w-3.5 h-3.5" />
@@ -153,12 +153,12 @@ export const AiAccessModal: React.FC<AiAccessModalProps> = ({ isOpen, onClose })
                       <span>{copiedKey === 'chat-prompt' ? 'Copied' : 'Copy Prompt'}</span>
                     </button>
                   </div>
-                  <pre className="p-3.5 rounded-xl bg-black/50 border border-white/10 text-[11px] font-mono text-indigo-100 whitespace-pre-wrap leading-relaxed">
+                  <pre className="p-3.5 rounded-xl bg-black/50 border border-white/10 text-[11px] font-mono text-white/85 whitespace-pre-wrap leading-relaxed">
                     {aiChatPrompt}
                   </pre>
                   <div className="flex flex-wrap items-center gap-2 text-[11px] text-white/55">
                     <span>Direct markdown URL for chat fetchers:</span>
-                    <code className="px-2 py-0.5 rounded bg-white/5 text-indigo-300">
+                    <code className="px-2 py-0.5 rounded bg-white/5 text-white/85">
                       {baseUrl}/?format=llms
                     </code>
                   </div>
@@ -172,12 +172,12 @@ export const AiAccessModal: React.FC<AiAccessModalProps> = ({ isOpen, onClose })
                       <div className="text-[10px] font-mono uppercase text-white/45">
                         Remote Streamable HTTP Endpoint (No Auth Required)
                       </div>
-                      <div className="text-xs font-mono text-indigo-300 truncate">{baseUrl}/mcp</div>
+                      <div className="text-xs font-mono text-white/90 truncate">{baseUrl}/mcp</div>
                     </div>
                     <button
                       type="button"
                       onClick={() => copyItem('mcp-url', `${baseUrl}/mcp`)}
-                      className="shrink-0 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+                      className="shrink-0 px-3 py-1.5 rounded-lg bg-white text-black hover:bg-white/90 text-xs font-bold flex items-center gap-1 cursor-pointer"
                     >
                       {copiedKey === 'mcp-url' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                       <span>{copiedKey === 'mcp-url' ? 'Copied' : 'Copy URL'}</span>
@@ -190,7 +190,7 @@ export const AiAccessModal: React.FC<AiAccessModalProps> = ({ isOpen, onClose })
                       <button
                         type="button"
                         onClick={() => copyItem('claude-cli', claudeCliCmd)}
-                        className="text-indigo-300 hover:text-indigo-200 font-mono text-[11px] cursor-pointer"
+                        className="text-white/75 hover:text-white font-mono text-[11px] cursor-pointer"
                       >
                         {copiedKey === 'claude-cli' ? 'Copied ✓' : 'Copy command'}
                       </button>
@@ -206,12 +206,12 @@ export const AiAccessModal: React.FC<AiAccessModalProps> = ({ isOpen, onClose })
                       <button
                         type="button"
                         onClick={() => copyItem('mcp-json', mcpJsonSnippet)}
-                        className="text-indigo-300 hover:text-indigo-200 font-mono text-[11px] cursor-pointer"
+                        className="text-white/75 hover:text-white font-mono text-[11px] cursor-pointer"
                       >
                         {copiedKey === 'mcp-json' ? 'Copied ✓' : 'Copy JSON'}
                       </button>
                     </div>
-                    <pre className="p-3 rounded-xl bg-black/50 border border-white/10 text-[11px] font-mono text-indigo-100 overflow-x-auto">
+                    <pre className="p-3 rounded-xl bg-black/50 border border-white/10 text-[11px] font-mono text-white/85 overflow-x-auto">
                       {mcpJsonSnippet}
                     </pre>
                   </div>
@@ -237,7 +237,7 @@ export const AiAccessModal: React.FC<AiAccessModalProps> = ({ isOpen, onClose })
                       >
                         <div className="min-w-0">
                           <div className="text-xs font-semibold text-white">{label}</div>
-                          <div className="text-[11px] font-mono text-indigo-300 truncate">{fullUrl}</div>
+                          <div className="text-[11px] font-mono text-white/70 truncate">{fullUrl}</div>
                         </div>
                         <div className="flex items-center gap-1.5 shrink-0">
                           <button

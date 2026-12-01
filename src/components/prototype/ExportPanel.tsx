@@ -127,7 +127,7 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
             {/* Header */}
             <div className="flex items-center justify-between p-3.5 sm:p-5 border-b border-white/10">
               <div className="flex items-center gap-2">
-                <Code className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-400 shrink-0" />
+                <Code className="w-4 h-4 sm:w-5 sm:h-5 text-white/75 shrink-0" />
                 <h3 className="text-sm sm:text-base font-bold truncate">Export Theme Specs &amp; Code</h3>
               </div>
               <button
@@ -153,7 +153,7 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
                   onClick={() => setActiveTab(id as any)}
                   className={`shrink-0 flex items-center gap-1.5 px-2.5 sm:px-3 py-2 border-b-2 font-medium transition-colors whitespace-nowrap ${
                     activeTab === id
-                      ? 'border-indigo-500 text-white font-bold'
+                      ? 'border-white text-white font-bold'
                       : 'border-transparent text-white/50 hover:text-white/80'
                   }`}
                 >
@@ -196,7 +196,7 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
                       <span>{copied ? 'Copied!' : 'Copy Tailwind'}</span>
                     </button>
                   </div>
-                  <pre className="p-3 sm:p-4 rounded-xl bg-black/60 border border-white/10 text-xs font-mono text-indigo-300 overflow-x-auto max-h-64 sm:max-h-72">
+                  <pre className="p-3 sm:p-4 rounded-xl bg-black/60 border border-white/10 text-xs font-mono text-white/85 overflow-x-auto max-h-64 sm:max-h-72">
                     {tailwindCode}
                   </pre>
                 </div>
@@ -251,7 +251,7 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
                   {currentBlueprint && (
                     <div className="p-3 sm:p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-3">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                        <span className="font-bold font-mono text-[10px] sm:text-[11px] text-indigo-300 uppercase tracking-wider">
+                        <span className="font-bold font-mono text-[10px] sm:text-[11px] text-white/75 uppercase tracking-wider">
                           Prompt Variables (Optional)
                         </span>
                         <label className="flex items-center gap-2 cursor-pointer select-none">
@@ -259,7 +259,7 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
                             type="checkbox"
                             checked={hasReferenceImage}
                             onChange={e => setHasReferenceImage(e.target.checked)}
-                            className="rounded accent-indigo-500"
+                            className="rounded accent-white"
                           />
                           <span className="text-[11px] text-white/70">I have a reference image (Adds Blocks C &amp; E)</span>
                         </label>
@@ -273,7 +273,7 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
                             value={project}
                             onChange={e => setProject(e.target.value)}
                             placeholder="e.g. Acme Cloud Console"
-                            className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/10 text-white placeholder-white/30 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                            className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/10 text-white placeholder-white/30 text-xs focus:outline-none focus:ring-1 focus:ring-white/30"
                           />
                         </div>
                         <div>
@@ -283,7 +283,7 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
                             value={audience}
                             onChange={e => setAudience(e.target.value)}
                             placeholder="e.g. Site reliability engineers"
-                            className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/10 text-white placeholder-white/30 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                            className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/10 text-white placeholder-white/30 text-xs focus:outline-none focus:ring-1 focus:ring-white/30"
                           />
                         </div>
                         <div>
@@ -293,7 +293,7 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
                             value={approvedContent}
                             onChange={e => setApprovedContent(e.target.value)}
                             placeholder="e.g. docs/approved-metrics.json"
-                            className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/10 text-white placeholder-white/30 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                            className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/10 text-white placeholder-white/30 text-xs focus:outline-none focus:ring-1 focus:ring-white/30"
                           />
                         </div>
                         <div>
@@ -303,14 +303,14 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
                             value={brandRules}
                             onChange={e => setBrandRules(e.target.value)}
                             placeholder="e.g. Acme Design System v4 tokens"
-                            className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/10 text-white placeholder-white/30 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                            className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/10 text-white placeholder-white/30 text-xs focus:outline-none focus:ring-1 focus:ring-white/30"
                           />
                         </div>
                       </div>
                     </div>
                   )}
 
-                  <pre className="p-3 sm:p-4 rounded-xl bg-black/70 border border-white/10 text-[11px] sm:text-xs text-indigo-100 leading-relaxed font-mono whitespace-pre-wrap break-words max-h-64 sm:max-h-80 overflow-y-auto overflow-x-hidden">
+                  <pre className="p-3 sm:p-4 rounded-xl bg-black/70 border border-white/10 text-[11px] sm:text-xs text-white/85 leading-relaxed font-mono whitespace-pre-wrap break-words max-h-64 sm:max-h-80 overflow-y-auto overflow-x-hidden">
                     {promptCode}
                   </pre>
 
