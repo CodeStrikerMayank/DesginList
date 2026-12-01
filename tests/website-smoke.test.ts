@@ -34,6 +34,7 @@ describe('Website store flows & full React render smoke check', () => {
   it('renders App and all 4 stages (pick, mix, compare, prototype) cleanly', () => {
     const appHtml = renderToStaticMarkup(React.createElement(App));
     expect(appHtml).toContain('StyleLab');
+    expect(appHtml).toContain('Mayank');
 
     const pickHtml = renderToStaticMarkup(React.createElement(HeroCarousel));
     expect(pickHtml).toContain('Minimalism');
@@ -49,6 +50,7 @@ describe('Website store flows & full React render smoke check', () => {
     useStore.getState().setStage('prototype');
     const protoHtml = renderToStaticMarkup(React.createElement(PrototypeStage));
     expect(protoHtml.length).toBeGreaterThan(200);
+    expect(protoHtml).toContain('Mayank');
   });
 
   it('transitions styles, palettes, fonts, geometry, motion, bucket, compare, and blueprints', () => {

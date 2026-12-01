@@ -8,6 +8,7 @@ import { CompareStage } from '@/components/compare/CompareStage';
 import { PrototypeStage } from '@/components/prototype/PrototypeStage';
 import { EmblemLoader } from '@/components/intro/EmblemLoader';
 import { useIntroSeen } from '@/components/intro/useIntroSeen';
+import { CreatorSignature } from '@/components/CreatorSignature';
 import {
   Sparkles,
   Layers,
@@ -188,10 +189,8 @@ export const App: React.FC = () => {
 
       {/* Minimal Footer */}
       {stage !== 'prototype' && (
-        <footer className="w-full py-4 px-6 text-center text-xs text-white/40 z-10 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-2 max-w-7xl mx-auto">
-          <div>
-            <span>StyleLab · Dynamic Living Theme Engine · Deployable to Cloudflare Pages</span>
-          </div>
+        <footer className="w-full py-4 px-6 text-center text-xs text-white/40 z-10 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-3 max-w-7xl mx-auto">
+          <CreatorSignature variant="footer" />
           <div className="flex items-center gap-4 text-[11px] font-mono">
             <span>28 Styles</span>
             <span>24 Palettes</span>

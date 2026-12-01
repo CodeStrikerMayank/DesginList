@@ -7,6 +7,7 @@ import { BlueprintRenderer } from '@/components/blueprints/BlueprintRenderer';
 import { BLUEPRINTS } from '@/data/blueprints';
 import { ExportPanel } from './ExportPanel';
 import { ViewportToggle } from '../mix/ViewportToggle';
+import { CreatorSignature } from '../CreatorSignature';
 import { ArrowLeft, Download } from 'lucide-react';
 
 export const PrototypeStage: React.FC = () => {
@@ -120,6 +121,9 @@ export const PrototypeStage: React.FC = () => {
           </ThemeScope>
         </motion.div>
       </main>
+
+      {/* Subtle Creator Watermark */}
+      <CreatorSignature variant="watermark" />
 
       {/* Export Dialog */}
       <ExportPanel
