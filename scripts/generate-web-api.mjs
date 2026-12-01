@@ -7,6 +7,7 @@ const ROOT = path.resolve(__dirname, '..');
 const GEN_DIR = path.join(ROOT, 'data', 'generated');
 const DIST_DIR = path.join(ROOT, 'dist');
 const API_DIR = path.join(DIST_DIR, 'api', 'v1');
+const PKG_VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version ?? '1.1.0';
 
 const SAFE_ID_RE = /^[a-z0-9-]+$/;
 
@@ -105,7 +106,7 @@ const openApi = {
   openapi: '3.1.0',
   info: {
     title: 'DesignList AI-Readable Design Engine API',
-    version: '1.0.0',
+    version: PKG_VERSION,
     description:
       `Read-only static JSON API exposing ${styles.length} UI design styles, ${palettes.length} curated color palettes, ${fonts.length} font pairings, ${geometry.length} geometry presets, ${blueprints.length} real-world blueprints, ${motionEffects.length} motion & transition effects, and ${rubricIds.length} senior UI audit rubrics.`,
   },

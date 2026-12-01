@@ -1,0 +1,71 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions: {}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Extract release notes from CHANGELOG.md
+        id: changelog
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const tag = process.env.TAG;
+            const md = fs.readFileSync("CHANGELOG.md", "utf8").replace(/\r\n/g, "\n");
+            const marker = `## [${tag}]`;
+            const start = md.indexOf(marker);
+            let title = tag;
+            let notes = "";
+            if (start !== -1) {
+              const headerEnd = md.indexOf("\n", start);
+              const headerLine = headerEnd === -1 ? md.slice(start) : md.slice(start, headerEnd);
+              const parts = headerLine.replace(marker, "").split(/\s+[—-]\s+/).map(s => s.trim()).filter(Boolean);
+              const summary = parts.length > 1 ? parts.slice(1).join(" — ") : parts[0];
+              if (summary) title = `${tag} — ${summary}`;
+              const bodyStart = headerEnd === -1 ? md.length : headerEnd + 1;
+              const nextSection = md.indexOf("\n## [", bodyStart);
+              const rawBody = nextSection === -1 ? md.slice(bodyStart) : md.slice(bodyStart, nextSection);
+              notes = rawBody.replace(/\n---\s*$/, "").trim();
+            }
+            fs.writeFileSync("/tmp/release-notes.md", notes);
+            const out = process.env.GITHUB_OUTPUT;
+            if (out) {
+              fs.appendFileSync(out, `title=${title}\nhas_notes=${notes.length > 0}\n`);
+            }
+          '
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          TITLE: ${{ steps.changelog.outputs.title }}
+          HAS_NOTES: ${{ steps.changelog.outputs.has_notes }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            if [ "$HAS_NOTES" = "true" ]; then
+              gh release edit "$TAG" --title "$TITLE" --notes-file /tmp/release-notes.md --latest
+            else
+              gh release edit "$TAG" --title "$TITLE" --latest
+            fi
+          else
+            if [ "$HAS_NOTES" = "true" ]; then
+              gh release create "$TAG" --title "$TITLE" --notes-file /tmp/release-notes.md --latest
+            else
+              gh release create "$TAG" --title "$TITLE" --generate-notes --latest
+            fi
+          fi

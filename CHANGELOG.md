@@ -1,6 +1,33 @@
 # Changelog — DesignList (UI Design Studio & MCP Engine)
 
-All notable releases for [DesignList](https://github.com/CodeStrikerMayank/DesginList) ([Live Studio](https://desginlist.rexclave66.workers.dev/)), ordered from **latest (`v1.0.0`)** to **initial release (`v0.1.0`)**.
+All notable releases for [DesignList](https://github.com/CodeStrikerMayank/DesginList) ([Live Studio](https://desginlist.rexclave66.workers.dev/)), ordered from **latest (`v1.1.0`)** to **initial release (`v0.1.0`)**.
+
+---
+
+## [v1.1.0] — 2026-12-01 — 92-Effect Motion & Buffering Playground, AI Negotiation & Studio UI Upgrade
+
+Major feature release introducing an auto-looping 92-effect Animation, Buffering & Transition Playground wired into Prototype & Mix presets, zero-config AI chat URL negotiation (`/?format=llms`, `.well-known/mcp.json`), and a studio-wide UI craft refinement.
+
+### Motion, Buffering & Transition Playground (`92 Live Effects`)
+- **Dedicated `Buffering` Category — 16 Auto-Looping Loader Patterns (`src/data/motionPlaybook.ts`, `src/components/motion/EffectSandbox.tsx`, `src/styles/motion-demos.css`):**
+  - Added concentric dual counter-spinning rings (`dual-ring-buffer`), iOS/macOS 12-blade radial spinner (`ios-spinner-blade`), Material elastic stroke-dash arc (`material-dash-arc`), 3D gyroscopic atom rings (`orbital-atom-spinner`), video player seek/buffer track (`youtube-buffer-bar`), streaming sonar pulse (`netflix-pulse-ring`), multi-bone feed skeleton (`shimmer-card-skeleton`), AI typing bubble (`typing-chat-bubble`), Newton cradle momentum (`newton-cradle-dots`), coalescing blobs (`gooey-metaball-merge`), SVG infinity ribbon (`infinity-path-loop`), indeterminate viewport rail (`indeterminate-rail`), Bauhaus 3D folding tile (`hour-sand-flip`), DNA sine strand (`dna-helix-wave`), solar dual orbits (`orbiting-planets-loader`), and CLI block/braille bar (`stepped-terminal-spinner`).
+- **26 Internet-Wide Animations & Transitions + Continuous Auto-Loop (`05cd141`, `44d1f12`):**
+  - Added View Transitions API shared morph (`view-transition-morph`), split-screen curtain reveal (`curtain-split-reveal`), Venetian diagonal shutters (`iris-shutter-wipe`), mosaic pixel dissolve (`pixel-dissolve-grid`), iOS bottom sheet (`drawer-sheet-slide`), `⌘K` command palette spotlight (`command-palette-pop`), elastic segmented pill tabs (`pill-elastic-tabs`), social heart burst (`confetti-like-heart`), holographic prism foil (`holographic-foil-card`), soft neomorphic press (`neomorphic-soft-press`), unread badge spring (`magnetic-dock-bounce`), 3-layer Z-depth parallax (`parallax-layers-depth`), Ken Burns zoom (`ken-burns-zoom`), 3D CoverFlow stack (`carousel-coverflow-3d`), shrinking glass navbar (`sticky-shrink-navbar`), dynamic Bento grid morph (`masonry-bento-shift`), RGB slice glitch (`glitch-cyber-slice`), rolling odometer ticker (`counter-odometer`), AI stream blur-word reveal (`blur-word-stagger`), pull-to-refresh (`pull-to-refresh`), chunked file upload progress (`upload-dropzone-progress`), cross-tilted double marquee (`kinetic-marquee-tilt`), flowing fluid mesh canvas (`mesh-lava-canvas`), conic telemetry radar sweep (`sonar-radar-sweep`), refractive glass specular rim (`breathing-glass-card`), and dual stage spotlights (`spotlight-beam-hero`).
+  - Replaced manual replay clutter with continuous autonomous playback loops, variable playback speed (`0.5x`, `1x`, `1.75x`), and `prefers-reduced-motion` toggle simulation.
+- **5-Slot Motion Role Assigner (`MotionRoleTuner.tsx`, `PrototypeStage.tsx`):**
+  - Expanded card hover (`holo-foil`), ambient background (`mesh-lava`, `radar-grid`), and blueprint/view transitions (`view-morph`, `curtain-split`), seamlessly integrated into live previews and exported CSS/Tailwind/AI build prompts.
+
+### AI Chat Accessibility, MCP & API Expansion
+- **URL Paste Compatibility & Content Negotiation (`worker/index.ts`, `AiAccessModal.tsx`, `scripts/generate-web-api.mjs`):**
+  - Added root content negotiation serving clean markdown specs for AI fetchers (`Accept: text/markdown` or `/?format=llms`), published `/.well-known/mcp.json`, and updated `AiAccessModal` with 1-click prompt, Remote MCP, and API discovery copy tabs.
+- **Expanded MCP Tools & Motion Catalog (`core/mcpServer.ts`, `core/data.ts`):**
+  - Added `list_motion_effects` (up to `limit: 150`), `get_motion_effect`, `designlist://motions` resource (`128 KiB` compact JSON cap), and `/api/v1/motions.json` exporting all `92` effects, easings, and studio recipes.
+
+### Studio UI Craft & Release Automation
+- **Anti-AI-Slop Visual & Copy Audit (`4b5fe91`):**
+  - Replaced generic gradient/indigo logo badges and competing CTAs across studio toolbars with a geometric dual-square SVG emblem synced to `--active-accent`, crisp obsidian `border-white/12` surfaces, monochrome primary actions, and authentic design-system specimen copy (`LandingTemplate.tsx`, `Specimen.tsx`).
+- **Automated Tag-to-Release Workflow (`.github/workflows/release.yml`):**
+  - Added SHA-pinned GitHub Actions release workflow that automatically generates GitHub Releases from `CHANGELOG.md` whenever a `v*` tag is pushed.
 
 ---
 
