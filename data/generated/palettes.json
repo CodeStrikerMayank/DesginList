@@ -390,5 +390,61 @@
     "surface": "#F3EBDD",
     "surface2": "#DCECF6",
     "text": "#162238"
+  },
+  {
+    "accent": "#D97706",
+    "accent2": "#0284C7",
+    "bg": "#FFFDF9",
+    "border": "#D6E2EC",
+    "danger": "#DC2626",
+    "id": "arctic-halo-solstice",
+    "muted": "#526474",
+    "name": "Arctic Halo Solstice",
+    "success": "#15803D",
+    "surface": "#F4F8FB",
+    "surface2": "#EAF2F8",
+    "text": "#14212B"
+  },
+  {
+    "accent": "#7B39FC",
+    "accent2": "#FF801E",
+    "bg": "#0B0718",
+    "border": "#2D2450",
+    "danger": "#FB7185",
+    "id": "velvet-indigo-core",
+    "muted": "#A69AC9",
+    "name": "Tattva Velvet Indigo",
+    "success": "#34D399",
+    "surface": "#16102B",
+    "surface2": "#231A44",
+    "text": "#F3F0FF"
+  },
+  {
+    "accent": "#5ED29C",
+    "accent2": "#60B1FF",
+    "bg": "#070B0A",
+    "border": "#1F2D27",
+    "danger": "#F87171",
+    "id": "mossy-jade-zenith",
+    "muted": "#8FA89C",
+    "name": "Mossy Jade Zenith",
+    "success": "#5ED29C",
+    "surface": "#0E1311",
+    "surface2": "#16201C",
+    "text": "#F2F7F4"
+  },
+  {
+    "accent": "#64CEFB",
+    "accent2": "#FCD34D",
+    "bg": "#010828",
+    "border": "#1E3270",
+    "danger": "#FB7185",
+    "id": "celestial-orrery-abyss",
+    "muted": "#9FB4E8",
+    "name": "Celestial Orrery Abyss",
+    "success": "#34D399",
+    "surface": "#0A153E",
+    "surface2": "#13235C",
+    "text": "#EFF4FF"
   }
 ]

@@ -2505,6 +2505,62 @@ var palettes_default = [
     surface: "#F3EBDD",
     surface2: "#DCECF6",
     text: "#162238"
+  },
+  {
+    accent: "#D97706",
+    accent2: "#0284C7",
+    bg: "#FFFDF9",
+    border: "#D6E2EC",
+    danger: "#DC2626",
+    id: "arctic-halo-solstice",
+    muted: "#526474",
+    name: "Arctic Halo Solstice",
+    success: "#15803D",
+    surface: "#F4F8FB",
+    surface2: "#EAF2F8",
+    text: "#14212B"
+  },
+  {
+    accent: "#7B39FC",
+    accent2: "#FF801E",
+    bg: "#0B0718",
+    border: "#2D2450",
+    danger: "#FB7185",
+    id: "velvet-indigo-core",
+    muted: "#A69AC9",
+    name: "Tattva Velvet Indigo",
+    success: "#34D399",
+    surface: "#16102B",
+    surface2: "#231A44",
+    text: "#F3F0FF"
+  },
+  {
+    accent: "#5ED29C",
+    accent2: "#60B1FF",
+    bg: "#070B0A",
+    border: "#1F2D27",
+    danger: "#F87171",
+    id: "mossy-jade-zenith",
+    muted: "#8FA89C",
+    name: "Mossy Jade Zenith",
+    success: "#5ED29C",
+    surface: "#0E1311",
+    surface2: "#16201C",
+    text: "#F2F7F4"
+  },
+  {
+    accent: "#64CEFB",
+    accent2: "#FCD34D",
+    bg: "#010828",
+    border: "#1E3270",
+    danger: "#FB7185",
+    id: "celestial-orrery-abyss",
+    muted: "#9FB4E8",
+    name: "Celestial Orrery Abyss",
+    success: "#34D399",
+    surface: "#0A153E",
+    surface2: "#13235C",
+    text: "#EFF4FF"
   }
 ];
 
@@ -3362,6 +3418,112 @@ var blueprints_default = [
       ],
       layout: "Warm literary negative space across editorial spreads, horizontally scrollable mobile shelf spines, and peaceful static 2D layout when prefers-reduced-motion is active.",
       required: "Build a warm, literary independent bookshop & creative archive structured across atmospheric physical rooms:\n1. Opening Sky Scene: soft cerulean sky with perspective floating hardcover books reacting gently to pointer motion and serif room navigation.\n2. The Oak Shelf: tactile row of hardcover spines varying in height, thickness, and cloth tint; picking any spine elevates it into an editorial two-column book spread (synopsis, excerpt, pull quote, next/previous navigation).\n3. Author Biographical Spread, Listening Room turntable player (play/pause, progress scrubber, track switching, volume, zero autoplay), and Computer Room vintage hypertext archive.\n4. Keep in Touch Letter Ending: intimate warm paper correspondence form with validation and local preview state."
+    }
+  },
+  {
+    blocks: [
+      "A",
+      "B",
+      "D"
+    ],
+    defaultDirection: "deep observatory cobalt (#010828), orbital sky blue (#64CEFB), ephemeris gold (#FCD34D), monospaced shader formulas, and pointer-driven procedural canvas.",
+    defaults: {
+      fontId: "jetbrains-terminal",
+      geometry: {
+        blur: 8,
+        borderWidth: 1,
+        gap: 16,
+        radius: 4,
+        shadow: "glow"
+      },
+      motion: "expressive",
+      palette: {
+        accent: "#64CEFB",
+        accent2: "#FCD34D",
+        bg: "#010828",
+        border: "#1E3270",
+        danger: "#FB7185",
+        muted: "#9FB4E8",
+        success: "#34D399",
+        surface: "#0A153E",
+        surface2: "#13235C",
+        text: "#EFF4FF"
+      }
+    },
+    deliverable: "an interactive shader & WebGL2 research foundry website",
+    group: "Presentation & Story",
+    id: "vivid-shader-foundry",
+    interactive: true,
+    name: "Vivid Shader Foundry",
+    placeholders: [
+      "PROJECT",
+      "AUDIENCE",
+      "APPROVED_CONTENT",
+      "BRAND_RULES"
+    ],
+    renderer: "ShaderFoundryShowcase",
+    tagline: "Procedural GLSL & Canvas engines with explicit silent-failure math guards.",
+    unique: {
+      acceptance: [
+        "Declare zero external texture/video dependencies (code-only HTML5 Canvas/WebGL2 math).",
+        "Cap pixelRatio <= 2, preserve pointer tracking, and freeze motion calmly under prefers-reduced-motion.",
+        "Include live Silent Failure math explanations alongside every procedural shader mode."
+      ],
+      layout: "Fullscreen code-only shader viewport paired cleanly with a toggleable Silent Failure Guards engineering inspector.",
+      required: "Build a code-only procedural shader laboratory switching live across four mathematical scenes extracted from VividSites research:\n1. 60\xB0 Halftone Ink Well (dot radius proportional to sqrt(tone/PI), pointer swell).\n2. Infinite Perspective Lattice Floor (fwidth() derivative-antialiased grid + floor shockwave ring).\n3. Keplerian Observatory Orbitals (differential angular rates via n = k / a^1.5).\n4. Arctic 22\xB0 Solar Halo (continuous smooth azimuth field clamp without center-seam artifacts)."
+    }
+  },
+  {
+    blocks: [
+      "A",
+      "B",
+      "D"
+    ],
+    defaultDirection: "velvet indigo void (#0B0718), electric violet (#7B39FC), ember orange (#FF801E), bold geometric Space Grotesk display headlines, and progressive chapter framing.",
+    defaults: {
+      fontId: "space-grotesk",
+      geometry: {
+        blur: 12,
+        borderWidth: 1,
+        gap: 18,
+        radius: 10,
+        shadow: "glow"
+      },
+      motion: "expressive",
+      palette: {
+        accent: "#7B39FC",
+        accent2: "#FF801E",
+        bg: "#0B0718",
+        border: "#2D2450",
+        danger: "#FB7185",
+        muted: "#A69AC9",
+        success: "#34D399",
+        surface: "#16102B",
+        surface2: "#231A44",
+        text: "#F3F0FF"
+      }
+    },
+    deliverable: "a six-act scroll film & interactive storytelling landing page",
+    group: "Marketing",
+    id: "cinematic-scroll-film",
+    interactive: true,
+    name: "Six-Act Spatial Scroll Film",
+    placeholders: [
+      "PROJECT",
+      "AUDIENCE",
+      "APPROVED_CONTENT",
+      "BRAND_RULES"
+    ],
+    renderer: "CinematicScrollFilmShowcase",
+    tagline: "Continuous multi-act camera choreography with reverse-scroll parity.",
+    unique: {
+      acceptance: [
+        "Never hijack wheel events or trap scroll momentum; provide both scroll progression and manual timeline scrubbing.",
+        "Support bidirectional forward and reverse chapter transitions with distinct accent color shifts per act.",
+        "Provide static readable layout parity when prefers-reduced-motion is active."
+      ],
+      layout: "Sticky film viewport backed by synchronized chapter selector cards; stacks cleanly as static reading sections under prefers-reduced-motion.",
+      required: "Build a six-act continuous spatial camera film experience:\n- Six distinct narrative chapters (ACT I Signal Zero -> ACT VI Finale Ignition) with dynamic ambient lighting shifts, camera Z/FOV metadata readouts, manual timeline scrubber, and direct 1-6 keyboard act selection."
     }
   }
 ];
@@ -4973,6 +5135,62 @@ var motions_default = {
       summary: "Atmospheric dark-stage spotlight cones framing primary product typography.",
       target: "Dark hero landing headers, keynote product launches",
       trigger: "Loop"
+    },
+    {
+      category: "Backgrounds & UI",
+      cssCode: "// Fragment GLSL: float radius = 0.564 * sqrt(clamp(tone, 0.0, 1.0));",
+      difficulty: "Medium",
+      duration: "180 ms",
+      easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+      id: "halftone-swell",
+      movement: "Area-calibrated dots (r = 0.564 * sqrt(t)) swell toward cursor focus",
+      name: "60\xB0 Halftone Ink Well Swell",
+      section: "R.01",
+      summary: "Dual-angle print screen dots expanding by area toward pointer coordinates.",
+      target: "Editorial shader heroes, print-inspired interactive backdrops",
+      trigger: "Hover"
+    },
+    {
+      category: "Backgrounds & UI",
+      cssCode: "// Fragment GLSL: vec2 grid = abs(fract(coord - 0.5) - 0.5) / fwidth(coord);",
+      difficulty: "Medium",
+      duration: "3.2 s loop",
+      easing: "ease-out",
+      id: "perspective-lattice",
+      movement: "Derivative-antialiased grid converges to horizon with radial shock ring",
+      name: "fwidth() Perspective Lattice Floor",
+      section: "R.02",
+      summary: "Crisp 1px perspective grid plane firing an expanding floor ripple ring.",
+      target: "3D Spatial floors, technical grid horizons, hero depth cues",
+      trigger: "Loop"
+    },
+    {
+      category: "Hover & 3D",
+      cssCode: "// Kepler Third Law mean motion: n = k / Math.pow(semiMajorAxis, 1.5);",
+      difficulty: "Medium",
+      duration: "2.5s / 5s / 9s orbital tiers",
+      easing: "linear",
+      id: "kepler-orrery",
+      movement: "Inner bodies orbit faster via n = k / a^1.5 instead of rigid disk spin",
+      name: "Keplerian Differential Orbit Rings",
+      section: "R.03",
+      summary: "True Kepler-scaled inner/mid/outer orbital rings eliminating uniform flat spin.",
+      target: "Observatory backdrops, orbital telemetry diagrams, astronomy sites",
+      trigger: "Loop"
+    },
+    {
+      category: "Clicks & Transitions",
+      cssCode: ".grain-dot { transition: transform 300ms cubic-bezier(0.22,1,0.36,1); }",
+      difficulty: "Medium",
+      duration: "300 ms",
+      easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+      id: "grain-morph-switch",
+      movement: "Click snaps internal grain constellation between Switch, Dial, and Fader layout",
+      name: "Grainswitch Particle State Control",
+      section: "R.04",
+      summary: "Interactive particle dot matrix morphing across three physical control layouts.",
+      target: "Experimental UI controls, audio/shader toggles, tactile toolbars",
+      trigger: "Click"
     }
   ],
   recipes: [

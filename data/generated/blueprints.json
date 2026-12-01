@@ -653,5 +653,111 @@
       "layout": "Warm literary negative space across editorial spreads, horizontally scrollable mobile shelf spines, and peaceful static 2D layout when prefers-reduced-motion is active.",
       "required": "Build a warm, literary independent bookshop & creative archive structured across atmospheric physical rooms:\n1. Opening Sky Scene: soft cerulean sky with perspective floating hardcover books reacting gently to pointer motion and serif room navigation.\n2. The Oak Shelf: tactile row of hardcover spines varying in height, thickness, and cloth tint; picking any spine elevates it into an editorial two-column book spread (synopsis, excerpt, pull quote, next/previous navigation).\n3. Author Biographical Spread, Listening Room turntable player (play/pause, progress scrubber, track switching, volume, zero autoplay), and Computer Room vintage hypertext archive.\n4. Keep in Touch Letter Ending: intimate warm paper correspondence form with validation and local preview state."
     }
+  },
+  {
+    "blocks": [
+      "A",
+      "B",
+      "D"
+    ],
+    "defaultDirection": "deep observatory cobalt (#010828), orbital sky blue (#64CEFB), ephemeris gold (#FCD34D), monospaced shader formulas, and pointer-driven procedural canvas.",
+    "defaults": {
+      "fontId": "jetbrains-terminal",
+      "geometry": {
+        "blur": 8,
+        "borderWidth": 1,
+        "gap": 16,
+        "radius": 4,
+        "shadow": "glow"
+      },
+      "motion": "expressive",
+      "palette": {
+        "accent": "#64CEFB",
+        "accent2": "#FCD34D",
+        "bg": "#010828",
+        "border": "#1E3270",
+        "danger": "#FB7185",
+        "muted": "#9FB4E8",
+        "success": "#34D399",
+        "surface": "#0A153E",
+        "surface2": "#13235C",
+        "text": "#EFF4FF"
+      }
+    },
+    "deliverable": "an interactive shader & WebGL2 research foundry website",
+    "group": "Presentation & Story",
+    "id": "vivid-shader-foundry",
+    "interactive": true,
+    "name": "Vivid Shader Foundry",
+    "placeholders": [
+      "PROJECT",
+      "AUDIENCE",
+      "APPROVED_CONTENT",
+      "BRAND_RULES"
+    ],
+    "renderer": "ShaderFoundryShowcase",
+    "tagline": "Procedural GLSL & Canvas engines with explicit silent-failure math guards.",
+    "unique": {
+      "acceptance": [
+        "Declare zero external texture/video dependencies (code-only HTML5 Canvas/WebGL2 math).",
+        "Cap pixelRatio <= 2, preserve pointer tracking, and freeze motion calmly under prefers-reduced-motion.",
+        "Include live Silent Failure math explanations alongside every procedural shader mode."
+      ],
+      "layout": "Fullscreen code-only shader viewport paired cleanly with a toggleable Silent Failure Guards engineering inspector.",
+      "required": "Build a code-only procedural shader laboratory switching live across four mathematical scenes extracted from VividSites research:\n1. 60° Halftone Ink Well (dot radius proportional to sqrt(tone/PI), pointer swell).\n2. Infinite Perspective Lattice Floor (fwidth() derivative-antialiased grid + floor shockwave ring).\n3. Keplerian Observatory Orbitals (differential angular rates via n = k / a^1.5).\n4. Arctic 22° Solar Halo (continuous smooth azimuth field clamp without center-seam artifacts)."
+    }
+  },
+  {
+    "blocks": [
+      "A",
+      "B",
+      "D"
+    ],
+    "defaultDirection": "velvet indigo void (#0B0718), electric violet (#7B39FC), ember orange (#FF801E), bold geometric Space Grotesk display headlines, and progressive chapter framing.",
+    "defaults": {
+      "fontId": "space-grotesk",
+      "geometry": {
+        "blur": 12,
+        "borderWidth": 1,
+        "gap": 18,
+        "radius": 10,
+        "shadow": "glow"
+      },
+      "motion": "expressive",
+      "palette": {
+        "accent": "#7B39FC",
+        "accent2": "#FF801E",
+        "bg": "#0B0718",
+        "border": "#2D2450",
+        "danger": "#FB7185",
+        "muted": "#A69AC9",
+        "success": "#34D399",
+        "surface": "#16102B",
+        "surface2": "#231A44",
+        "text": "#F3F0FF"
+      }
+    },
+    "deliverable": "a six-act scroll film & interactive storytelling landing page",
+    "group": "Marketing",
+    "id": "cinematic-scroll-film",
+    "interactive": true,
+    "name": "Six-Act Spatial Scroll Film",
+    "placeholders": [
+      "PROJECT",
+      "AUDIENCE",
+      "APPROVED_CONTENT",
+      "BRAND_RULES"
+    ],
+    "renderer": "CinematicScrollFilmShowcase",
+    "tagline": "Continuous multi-act camera choreography with reverse-scroll parity.",
+    "unique": {
+      "acceptance": [
+        "Never hijack wheel events or trap scroll momentum; provide both scroll progression and manual timeline scrubbing.",
+        "Support bidirectional forward and reverse chapter transitions with distinct accent color shifts per act.",
+        "Provide static readable layout parity when prefers-reduced-motion is active."
+      ],
+      "layout": "Sticky film viewport backed by synchronized chapter selector cards; stacks cleanly as static reading sections under prefers-reduced-motion.",
+      "required": "Build a six-act continuous spatial camera film experience:\n- Six distinct narrative chapters (ACT I Signal Zero -> ACT VI Finale Ignition) with dynamic ambient lighting shifts, camera Z/FOV metadata readouts, manual timeline scrubber, and direct 1-6 keyboard act selection."
+    }
   }
 ]

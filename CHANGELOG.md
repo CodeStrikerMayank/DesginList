@@ -1,6 +1,22 @@
 # Changelog — DesignList (UI Design Studio & MCP Engine)
 
-All notable releases for [DesignList](https://github.com/CodeStrikerMayank/DesginList) ([Live Studio](https://desginlist.rexclave66.workers.dev/)), ordered from **latest (`v1.4.0`)** to **initial release (`v0.1.0`)**.
+All notable releases for [DesignList](https://github.com/CodeStrikerMayank/DesginList) ([Live Studio](https://desginlist.rexclave66.workers.dev/)), ordered from **latest (`v1.5.0`)** to **initial release (`v0.1.0`)**.
+
+---
+
+## [v1.5.0] — 2026-12-02 — 6-Library 3D Research Extraction (Templates 42–43, 32 Palettes, 96 Effects)
+
+Completed live cross-library inspection across **Supernaimate**, **TattvaAI/prompt-library**, **Vivvidai/vividsites**, **Clairsy**, **MotionSites**, and **BuildMotions**, writing the verified archive under `3D_Website_Research/` and extracting its best visual systems, shaders, palettes, and scroll-film patterns into DesignList.
+
+### Highlights
+- **3D & Animated Website Research Archive (`3D_Website_Research/`):**
+  - Per-source verified audit files (`01_Supernaimate` through `06_MotionSites`) + `07_Combined_Research/` synthesis guides covering GLSL anti-aliasing (`fwidth`), Keplerian physics, halftone area math, reduced-motion guardrails, and prompt structure frameworks.
+- **Templates 42 & 43 (`14` Blueprints, `43` Total Registered Templates):**
+  - **42nd — `vivid-shader-foundry` (`ShaderFoundryShowcase.tsx`, `shaderFoundryConfig.ts`):** Interactive 4-mode procedural Canvas shader studio (`60° Halftone Ink Well`, `Infinite Perspective Lattice`, `Keplerian Observatory Orbitals`, `Arctic 22° Solar Halo`) with a live *"Silent Failure Guards"* math debugger toggle.
+  - **43rd — `cinematic-scroll-film` (`CinematicScrollFilmShowcase.tsx`, `scrollFilmConfig.ts`):** Six-act spatial scroll film (`ACT I Signal Zero` → `ACT VI Finale Ignition`) with timeline scrubber, chapter shifting lighting, and `1–6` keyboard controls.
+- **4 Researched Palettes (`32` total) & 4 Live Motion Effects (`96` total):**
+  - Added `arctic-halo-solstice`, `velvet-indigo-core`, `mossy-jade-zenith`, and `celestial-orrery-abyss` to `src/data/palettes.ts`.
+  - Added `halftone-swell`, `perspective-lattice`, `kepler-orrery`, and `grain-morph-switch` to `motionPlaybook.ts` & `EffectSandbox.tsx`.
 
 ---
 

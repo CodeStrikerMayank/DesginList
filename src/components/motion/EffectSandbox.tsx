@@ -1980,6 +1980,109 @@ export const EffectSandbox: React.FC<EffectSandboxProps> = ({
         </div>
       );
 
+    case 'halftone-swell':
+      return (
+        <div
+          className="relative w-4/5 h-16 border overflow-hidden grid grid-cols-6 place-items-center p-2 cursor-crosshair"
+          style={{ backgroundColor: surface, borderColor: border, borderRadius: `${Math.min(rCard, 12)}px` }}
+          onClick={() => setSwitchOn((s) => !s)}
+        >
+          {Array.from({ length: 18 }).map((_, idx) => {
+            const dist = Math.abs((idx % 6) - (switchOn ? 4 : 1)) + Math.abs(Math.floor(idx / 6) - 1);
+            const scale = Math.max(0.35, 1.45 - dist * 0.25);
+            return (
+              <span
+                key={idx}
+                className="w-2 h-2 rounded-full transition-transform duration-300"
+                style={{
+                  backgroundColor: idx % 2 === 0 ? accent : accent2,
+                  transform: `scale(${scale.toFixed(2)})`,
+                }}
+              />
+            );
+          })}
+        </div>
+      );
+
+    case 'perspective-lattice':
+      return (
+        <div
+          className="relative w-4/5 h-16 border overflow-hidden flex items-end justify-center"
+          style={{ backgroundColor: '#050814', borderColor: accent, borderRadius: `${Math.min(rCard, 12)}px` }}
+        >
+          <div
+            className="w-full h-12 opacity-60"
+            style={{
+              backgroundImage: `linear-gradient(${accent} 1px, transparent 1px), linear-gradient(90deg, ${accent} 1px, transparent 1px)`,
+              backgroundSize: '14px 10px',
+              transform: 'perspective(120px) rotateX(56deg) scale(1.4)',
+              transformOrigin: 'bottom',
+            }}
+          />
+          <motion.span
+            animate={{ scale: [0.4, 2.2], opacity: [0.85, 0] }}
+            transition={{ duration: 2.2, repeat: Infinity, ease: 'easeOut' }}
+            className="absolute bottom-2 w-8 h-3 rounded-full border pointer-events-none"
+            style={{ borderColor: accent2 }}
+          />
+          <span className="relative z-10 mb-1.5 text-[10px] font-mono text-white">fwidth() Grid</span>
+        </div>
+      );
+
+    case 'kepler-orrery':
+      return (
+        <div className="relative w-16 h-16 flex items-center justify-center">
+          <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: accent2 }} />
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ duration: 2.4, repeat: Infinity, ease: 'linear' }}
+            className="absolute w-8 h-8 rounded-full border"
+            style={{ borderColor: accent }}
+          >
+            <span className="block w-1.5 h-1.5 rounded-full -mt-0.5 ml-3" style={{ backgroundColor: accent }} />
+          </motion.div>
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ duration: 7.5, repeat: Infinity, ease: 'linear' }}
+            className="absolute w-14 h-14 rounded-full border opacity-80"
+            style={{ borderColor: accent2 }}
+          >
+            <span className="block w-1.5 h-1.5 rounded-full -mt-0.5 ml-6" style={{ backgroundColor: text }} />
+          </motion.div>
+        </div>
+      );
+
+    case 'grain-morph-switch':
+      return (
+        <button
+          type="button"
+          onClick={() => setSwitchOn((s) => !s)}
+          className="px-3 py-2 border flex items-center gap-2 cursor-pointer transition-all"
+          style={{
+            backgroundColor: surface2,
+            borderColor: accent,
+            borderRadius: switchOn ? '9999px' : `${Math.min(rCard, 8)}px`,
+            color: text,
+          }}
+        >
+          <div className="flex items-center gap-1">
+            {[0, 1, 2, 3].map((dot) => (
+              <span
+                key={dot}
+                className="w-1.5 h-1.5 rounded-full transition-transform duration-300"
+                style={{
+                  backgroundColor: dot % 2 === 0 ? accent : accent2,
+                  transform: switchOn ? `translateY(${dot % 2 === 0 ? -3 : 3}px)` : 'translateY(0px)',
+                }}
+              />
+            ))}
+          </div>
+          <span className="text-[10px] font-mono font-bold">
+            {switchOn ? 'DIAL MODE' : 'TRACK MODE'}
+          </span>
+        </button>
+      );
+
     default:
       return null;
   }

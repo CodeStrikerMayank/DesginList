@@ -600,6 +600,99 @@ Then: a row of three proof numbers, practice-area cards, and a contact footer.`,
     placeholders: ['PROJECT', 'AUDIENCE', 'APPROVED_CONTENT', 'BRAND_RULES'],
     renderer: 'RuthHeasmanShowcase',
   },
+  {
+    id: 'vivid-shader-foundry',
+    name: 'Vivid Shader Foundry',
+    group: 'Presentation & Story',
+    tagline: 'Procedural GLSL & Canvas engines with explicit silent-failure math guards.',
+    deliverable: 'an interactive shader & WebGL2 research foundry website',
+    interactive: true,
+    defaults: {
+      palette: {
+        bg: '#010828',
+        surface: '#0A153E',
+        surface2: '#13235C',
+        text: '#EFF4FF',
+        muted: '#9FB4E8',
+        accent: '#64CEFB',
+        accent2: '#FCD34D',
+        success: '#34D399',
+        danger: '#FB7185',
+        border: '#1E3270',
+      },
+      fontId: 'jetbrains-terminal',
+      geometry: {
+        radius: 4,
+        gap: 16,
+        borderWidth: 1,
+        shadow: 'glow',
+        blur: 8,
+      },
+      motion: 'expressive',
+    },
+    defaultDirection: 'deep observatory cobalt (#010828), orbital sky blue (#64CEFB), ephemeris gold (#FCD34D), monospaced shader formulas, and pointer-driven procedural canvas.',
+    unique: {
+      required: `Build a code-only procedural shader laboratory switching live across four mathematical scenes extracted from VividSites research:
+1. 60° Halftone Ink Well (dot radius proportional to sqrt(tone/PI), pointer swell).
+2. Infinite Perspective Lattice Floor (fwidth() derivative-antialiased grid + floor shockwave ring).
+3. Keplerian Observatory Orbitals (differential angular rates via n = k / a^1.5).
+4. Arctic 22° Solar Halo (continuous smooth azimuth field clamp without center-seam artifacts).`,
+      layout: 'Fullscreen code-only shader viewport paired cleanly with a toggleable Silent Failure Guards engineering inspector.',
+      acceptance: [
+        'Declare zero external texture/video dependencies (code-only HTML5 Canvas/WebGL2 math).',
+        'Cap pixelRatio <= 2, preserve pointer tracking, and freeze motion calmly under prefers-reduced-motion.',
+        'Include live Silent Failure math explanations alongside every procedural shader mode.'
+      ],
+    },
+    blocks: ['A', 'B', 'D'],
+    placeholders: ['PROJECT', 'AUDIENCE', 'APPROVED_CONTENT', 'BRAND_RULES'],
+    renderer: 'ShaderFoundryShowcase',
+  },
+  {
+    id: 'cinematic-scroll-film',
+    name: 'Six-Act Spatial Scroll Film',
+    group: 'Marketing',
+    tagline: 'Continuous multi-act camera choreography with reverse-scroll parity.',
+    deliverable: 'a six-act scroll film & interactive storytelling landing page',
+    interactive: true,
+    defaults: {
+      palette: {
+        bg: '#0B0718',
+        surface: '#16102B',
+        surface2: '#231A44',
+        text: '#F3F0FF',
+        muted: '#A69AC9',
+        accent: '#7B39FC',
+        accent2: '#FF801E',
+        success: '#34D399',
+        danger: '#FB7185',
+        border: '#2D2450',
+      },
+      fontId: 'space-grotesk',
+      geometry: {
+        radius: 10,
+        gap: 18,
+        borderWidth: 1,
+        shadow: 'glow',
+        blur: 12,
+      },
+      motion: 'expressive',
+    },
+    defaultDirection: 'velvet indigo void (#0B0718), electric violet (#7B39FC), ember orange (#FF801E), bold geometric Space Grotesk display headlines, and progressive chapter framing.',
+    unique: {
+      required: `Build a six-act continuous spatial camera film experience:
+- Six distinct narrative chapters (ACT I Signal Zero -> ACT VI Finale Ignition) with dynamic ambient lighting shifts, camera Z/FOV metadata readouts, manual timeline scrubber, and direct 1-6 keyboard act selection.`,
+      layout: 'Sticky film viewport backed by synchronized chapter selector cards; stacks cleanly as static reading sections under prefers-reduced-motion.',
+      acceptance: [
+        'Never hijack wheel events or trap scroll momentum; provide both scroll progression and manual timeline scrubbing.',
+        'Support bidirectional forward and reverse chapter transitions with distinct accent color shifts per act.',
+        'Provide static readable layout parity when prefers-reduced-motion is active.'
+      ],
+    },
+    blocks: ['A', 'B', 'D'],
+    placeholders: ['PROJECT', 'AUDIENCE', 'APPROVED_CONTENT', 'BRAND_RULES'],
+    renderer: 'CinematicScrollFilmShowcase',
+  },
 ];
 
 export function getBlueprintById(id: string): Blueprint | undefined {
@@ -622,6 +715,10 @@ export function getBlueprintsAsStyles(): import('@/types').StyleDef[] {
           ? 'airform-swiss-stone'
           : bp.id === 'ruth-heasman-bookshop'
           ? 'ruth-sky-paper'
+          : bp.id === 'vivid-shader-foundry'
+          ? 'celestial-orrery-abyss'
+          : bp.id === 'cinematic-scroll-film'
+          ? 'velvet-indigo-core'
           : bp.id === 'bento-features'
           ? 'bento-midnight'
           : bp.id === 'osteria-lume'
@@ -635,8 +732,10 @@ export function getBlueprintsAsStyles(): import('@/types').StyleDef[] {
     rules: bp.unique.acceptance,
     bestFor: [bp.group, bp.deliverable],
     variant:
-      bp.id === 'spatial-led-systems'
+      bp.id === 'spatial-led-systems' || bp.id === 'vivid-shader-foundry'
         ? 'cyberpunk'
+        : bp.id === 'cinematic-scroll-film'
+        ? 'aurora'
         : bp.id === 'sublevel-studio' || bp.id === 'airform-one' || bp.id === 'scroll-story'
         ? 'minimalism'
         : bp.id === 'ruth-heasman-bookshop'

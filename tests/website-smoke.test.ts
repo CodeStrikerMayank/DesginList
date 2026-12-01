@@ -19,6 +19,8 @@ import { SpatialLedShowcase } from '@/components/blueprints/SpatialLedShowcase';
 import { SublevelStudioShowcase } from '@/components/blueprints/SublevelStudioShowcase';
 import { AirformOneShowcase } from '@/components/blueprints/AirformOneShowcase';
 import { RuthHeasmanShowcase } from '@/components/blueprints/RuthHeasmanShowcase';
+import { ShaderFoundryShowcase } from '@/components/blueprints/ShaderFoundryShowcase';
+import { CinematicScrollFilmShowcase } from '@/components/blueprints/CinematicScrollFilmShowcase';
 import { getAllRegisteredStyles } from '@/data/styleRegistry';
 import { ThemeScope } from '@/theme/ThemeScope';
 import { exportCssVariables, exportTailwindConfig, exportShareUrl } from '@/theme/exporters';
@@ -132,8 +134,8 @@ describe('Website store flows & full React render smoke check', () => {
     expect(drawerHtml).toContain('Modular Token Mixer');
     expect(drawerHtml).toContain('Custom Color Tokens');
 
-    // 38th–41st flagship art-directed templates (5 TEN, Sublevel Studio, Airform One, Ruth Heasman)
-    expect(getAllRegisteredStyles()).toHaveLength(41);
+    // 38th–43rd flagship art-directed & research-extracted templates
+    expect(getAllRegisteredStyles()).toHaveLength(43);
     const ledFullHtml = renderToStaticMarkup(React.createElement(SpatialLedShowcase));
     expect(ledFullHtml).toContain('5 TEN');
     expect(ledFullHtml).toContain('Open Installation Dossier');
@@ -156,6 +158,14 @@ describe('Website store flows & full React render smoke check', () => {
     expect(ruthHtml).toContain('Ruth Heasman');
     expect(ruthHtml).toContain('PAPER MERIDIAN');
     expect(ruthHtml).toContain('Turntable &amp; Configurable Tracks');
+
+    const foundryHtml = renderToStaticMarkup(React.createElement(ShaderFoundryShowcase));
+    expect(foundryHtml).toContain('VIVID SHADER FOUNDRY');
+    expect(foundryHtml).toContain('Silent Failure Guards');
+
+    const filmHtml = renderToStaticMarkup(React.createElement(CinematicScrollFilmShowcase));
+    expect(filmHtml).toContain('Signal Zero');
+    expect(filmHtml).toContain('ACT I');
 
     store.resetThemeOverrides();
     expect(useStore.getState().theme.paletteOverrides).toBeUndefined();

@@ -11,6 +11,8 @@ import { SpatialLedShowcase } from './SpatialLedShowcase';
 import { SublevelStudioShowcase } from './SublevelStudioShowcase';
 import { AirformOneShowcase } from './AirformOneShowcase';
 import { RuthHeasmanShowcase } from './RuthHeasmanShowcase';
+import { ShaderFoundryShowcase } from './ShaderFoundryShowcase';
+import { CinematicScrollFilmShowcase } from './CinematicScrollFilmShowcase';
 import { Specimen } from '@/components/Specimen';
 
 interface BlueprintRendererProps {
@@ -47,6 +49,10 @@ export const BlueprintRenderer: React.FC<BlueprintRendererProps> = ({
       return <AirformOneShowcase compact={compact} />;
     case 'ruth-heasman-bookshop':
       return <RuthHeasmanShowcase compact={compact} />;
+    case 'vivid-shader-foundry':
+      return <ShaderFoundryShowcase compact={compact} />;
+    case 'cinematic-scroll-film':
+      return <CinematicScrollFilmShowcase compact={compact} />;
     default:
       return <Specimen compact={compact} />;
   }

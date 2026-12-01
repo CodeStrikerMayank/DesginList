@@ -205,7 +205,7 @@ export const Specimen: React.FC<SpecimenProps> = ({
           </div>
 
           <p className="text-xs text-[var(--muted)]">
-            28+ curated archetypes, 28 palettes, and real-time token export for web interfaces.
+            43 curated archetypes &amp; blueprints, 32 palettes, and 96 live motion effects.
           </p>
 
           <div className="space-y-2.5 pt-2 text-xs text-[var(--text)]">
