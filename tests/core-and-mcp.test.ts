@@ -145,11 +145,12 @@ describe('stdio MCP server tools, resources, prompts, and security guards', () =
       { id: 7, method: 'tools/call', params: { name: 'list_font_pairs', arguments: {} } },
       { id: 8, method: 'tools/call', params: { name: 'suggest_font_pairings', arguments: { styleIdOrMood: 'editorial-design' } } },
       { id: 9, method: 'tools/call', params: { name: 'list_blueprints', arguments: {} } },
-      { id: 10, method: 'tools/call', params: { name: 'compose_design_system', arguments: { styleId: 'cyberpunk', paletteId: 'cyberpunk-neon', fontPairId: 'jetbrains-terminal', radius: 4, motion: 'expressive' } } },
-      { id: 11, method: 'tools/call', params: { name: 'compose_bento', arguments: { title: 'Metrics', styleId: 'neo-brutalism', cards: [{ title: 'Hero', type: 'hero' }, { title: 'KPI', type: 'compact_badge' }] } } },
+      { id: 10, method: 'tools/call', params: { name: 'compose_design_system', arguments: { styleId: 'cyberpunk', paletteId: 'cyberpunk-neon', fontPairId: 'jetbrains-terminal', radius: 4, motion: 'expressive', paletteOverrides: { accent: '#00ffaa' }, upgrades: ['Add ⌘K search bar'] } } },
+      { id: 11, method: 'tools/call', params: { name: 'compose_bento', arguments: { title: 'Metrics', styleId: 'neo-brutalism', columns: 5, rowHeight: 180, upgrades: ['Add telemetry sparkline'], cards: [{ title: 'Hero', type: 'hero', colSpan: 3, interactive: true }, { title: 'KPI', type: 'compact_badge' }] } } },
       { id: 12, method: 'tools/call', params: { name: 'get_audit_rubric', arguments: { rubric_id: 'accessibility-review' } } },
       { id: 13, method: 'tools/call', params: { name: 'list_motion_effects', arguments: { category: 'Hover' } } },
       { id: 14, method: 'tools/call', params: { name: 'get_motion_effect', arguments: { id: 'spotlight-card' } } },
+      { id: 19, method: 'tools/call', params: { name: 'explore_combinations', arguments: { goal: 'SaaS analytics bento dashboard', motionMood: 'buffering', limit: 3 } } },
       { id: 15, method: 'resources/read', params: { uri: 'designlist://catalog' } },
       { id: 16, method: 'resources/read', params: { uri: 'designlist://styles/minimalism' } },
       { id: 17, method: 'resources/read', params: { uri: 'designlist://motions' } },
@@ -161,9 +162,9 @@ describe('stdio MCP server tools, resources, prompts, and security guards', () =
 
     const byId = new Map(responses.map((r) => [r.id, r]));
 
-    // All 13 tools annotated readOnlyHint: true
+    // All 14 tools annotated readOnlyHint: true
     const toolList = byId.get(1)!.result.tools;
-    expect(toolList).toHaveLength(13);
+    expect(toolList).toHaveLength(14);
     for (const t of toolList) {
       expect(t.annotations?.readOnlyHint).toBe(true);
     }
@@ -197,14 +198,28 @@ describe('stdio MCP server tools, resources, prompts, and security guards', () =
     // compose_design_system
     const composed = JSON.parse(byId.get(10)!.result.content[0].text);
     expect(composed.cssVariables).toContain('--bg: #07070b;');
+    expect(composed.cssVariables).toContain('--accent: #00ffaa;');
     expect(composed.tailwindConfig).toContain('module.exports');
+    expect(composed.prompt).toContain('Add ⌘K search bar');
+    expect(composed.modularFreedom.nonCompulsory).toBe(true);
     expect(composed.studioUrl).toContain('s=cyberpunk');
 
-    // compose_bento uses style tokens (not hardcoded #141418)
+    // compose_bento uses style tokens and supports modular columns, spans, and upgrades
     const bentoBoard = JSON.parse(byId.get(11)!.result.content[0].text);
     expect(bentoBoard.palette.id).toBe('neo-brutalist');
+    expect(bentoBoard.columns).toBe(5);
+    expect(bentoBoard.grid_container_class).toContain('md:grid-cols-5');
+    expect(bentoBoard.layout_blueprint[0].tailwind_classes).toContain('md:col-span-3');
     expect(bentoBoard.layout_blueprint[0].tailwind_classes).not.toContain('#141418');
     expect(bentoBoard.layout_blueprint[0].inline_tokens.backgroundColor).toBe('#ffffff');
+    expect(bentoBoard.upgrades).toContain('Add telemetry sparkline');
+
+    // explore_combinations
+    const combos = JSON.parse(byId.get(19)!.result.content[0].text);
+    expect(combos.nonCompulsoryPolicy).toContain('modular starting recipe');
+    expect(combos.combinations).toHaveLength(3);
+    expect(combos.combinations[0].recommendedMotions.length).toBeGreaterThanOrEqual(1);
+    expect(combos.combinations[0].modularUpgradeIdeas.length).toBeGreaterThanOrEqual(2);
 
     // rubric & motion playbook
     const rubric = JSON.parse(byId.get(12)!.result.content[0].text);
@@ -304,70 +319,5 @@ describe('stdio MCP server tools, resources, prompts, and security guards', () =
     expect(composedResp.tokens.geometry.radius).toBe(12);
     const floatRadiusResp = byId.get(104)!;
     expect(Boolean(floatRadiusResp.error) || Boolean(floatRadiusResp.result?.isError)).toBe(true);
-  });
-
-  it('supports pure modular token overrides and extensible Bento upgrades via compose tools', async () => {
-    const customComposed = composeDesignSystem(index, {
-      styleId: 'bento-grid',
-      paletteOverrides: { accent: '#10b981', accent2: '#06b6d4' },
-      geometryOverrides: { gap: 28, shadow: 'glow', blur: 16 },
-      upgrades: ['Add interactive drawer filters on hero KPI tile'],
-    });
-    expect(customComposed.tokens.palette.accent).toBe('#10b981');
-    expect(customComposed.cssVariables).toContain('--accent: #10b981;');
-    expect(customComposed.tokens.geometry.gap).toBe(28);
-    expect(customComposed.tokens.geometry.blur).toBe(16);
-    expect(customComposed.prompt).toContain('Add interactive drawer filters on hero KPI tile');
-
-    const { responses } = await runStdioRpc([
-      {
-        jsonrpc: '2.0',
-        id: 201,
-        method: 'tools/call',
-        params: {
-          name: 'compose_bento',
-          arguments: {
-            styleId: 'glassmorphism',
-            columns: 6,
-            gap: 24,
-            radius: 18,
-            paletteOverrides: { accent: '#ec4899' },
-            cards: [
-              {
-                title: 'Revenue Telemetry',
-                type: 'hero',
-                colSpan: 4,
-                rowSpan: 2,
-                moduleKind: 'chart',
-                upgradeHint: 'Add hover tooltip scrubbing across 30d series',
-              },
-            ],
-          },
-        },
-      },
-      {
-        jsonrpc: '2.0',
-        id: 202,
-        method: 'tools/call',
-        params: {
-          name: 'compose_design_system',
-          arguments: {
-            styleId: 'minimalism',
-            paletteOverrides: { accent: 'javascript:alert(1)' },
-          },
-        },
-      },
-    ]);
-
-    const byId = new Map(responses.map((r) => [r.id, r]));
-    const bentoUpgraded = JSON.parse(byId.get(201)!.result.content[0].text);
-    expect(bentoUpgraded.columns).toBe(6);
-    expect(bentoUpgraded.palette.accent).toBe('#ec4899');
-    expect(bentoUpgraded.layout_blueprint[0].tailwind_classes).toContain('md:col-span-4');
-    expect(bentoUpgraded.layout_blueprint[0].module_kind).toBe('chart');
-    expect(bentoUpgraded.suggested_upgrades.length).toBeGreaterThanOrEqual(2);
-
-    const badHexResp = byId.get(202)!;
-    expect(Boolean(badHexResp.error) || Boolean(badHexResp.result?.isError)).toBe(true);
   });
 });

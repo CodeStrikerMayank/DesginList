@@ -4,20 +4,23 @@ All notable releases for [DesignList](https://github.com/CodeStrikerMayank/Desgi
 
 ---
 
-## [v1.2.0] — 2026-12-01 — Pure Modular Design System, Custom Token Overrides & Extensible Bento Upgrades
+## [v1.2.0] — 2026-12-01 — Pure Modular Design Engine, Combination Explorer & Live Bento Upgrades
 
-Major usability and architecture upgrade shifting DesignList from preset templates into a **pure modular design workbench** where both AI agents and human designers can combine any layer freely, override any color/geometry token, and extend structures like Bento Grids without compulsory locks.
+Major modularity upgrade turning every style, palette, font, blueprint, and Bento board into a non-compulsory starting baseline that both humans and AI agents can freely customize, remix, and extend.
 
-### AI & MCP Modularity (`core/compose.ts`, `core/mcpServer.ts`, `scripts/generate-web-api.mjs`)
-- **Non-Prescriptive Modular AI Prompting:**
-  - Updated `generateStylePrompt`, `assembleBlueprintPrompt`, `AiAccessModal`, `/llms.txt`, and `/llms-full.txt` so AI chats and coding agents explicitly treat every style, palette, font, geometry, motion, and blueprint as decoupled starting modules—encouraging free remixing and purposeful structural upgrades.
-- **Modular Override Support in `compose_design_system` & `compose_bento`:**
-  - `compose_design_system` now accepts strict schema-validated `paletteOverrides`, `gap`, `borderWidth`, `shadow`, `blur`, and custom `upgrades` hints.
-  - `compose_bento` now accepts cross-style mixing, custom desktop `columns` (`2–6`), `gap`, `radius`, `shadow`, `fontPairId`, `motion`, `paletteOverrides`, per-card `colSpan`/`rowSpan`/`moduleKind`/`upgradeHint`, and returns `modular_philosophy` + `suggested_upgrades`.
+### Pure Modular Engine & AI Exploration (`14 MCP Tools`)
+- **New `explore_combinations` MCP Tool (`core/compose.ts`, `core/mcpServer.ts`):**
+  - Ranks tailored multi-slot combinations (style + palette + typography + blueprint + motion roles + concrete upgrade ideas) from natural-language product goals so AI can explore best combinations without lock-in.
+- **Modular Overrides on `compose_design_system` & `compose_bento` (`core/types.ts`, `core/schemas.ts`, `core/compose.ts`):**
+  - Added optional hex `paletteOverrides`, `geometryOverrides`, `fontOverrides`, `upgrades`, and `customInstructions` on `compose_design_system`.
+  - Upgraded `compose_bento` with dynamic `columns` (`2–6`), `rowHeight` (`100–320px`), per-card `colSpan`/`rowSpan`/`interactive`/`badge`/`motionHint`, `paletteOverrides`, and `upgrades`.
+  - Updated prompt generation & `/llms.txt` (`scripts/generate-web-api.mjs`, `AiAccessModal.tsx`) so AI explicitly treats every preset as a remixable starting recipe rather than fixed constraints.
 
-### Studio UI Token Lab (`src/components/mix/AdvancedDrawer.tsx`, `src/state/store.ts`, `src/theme/applyTheme.ts`)
-- **Modular Token Lab Drawer:**
-  - Added live **Color Override Pickers** (`Accent`, `Accent 2`, `Background`, `Surface`, `Text`, `Border` + `Reset Palette`), **Shadow Elevation Selector** (`none | soft | hard | glow`), and **Backdrop Glass Blur Slider** (`0–32px`) synchronized with `getResolvedTheme`, WCAG contrast readout, and all CSS/Tailwind/JSON/AI prompt exporters.
+### Studio UI Modularity & Live Bento Customizer
+- **Modular Token Mixer (`src/components/mix/AdvancedDrawer.tsx`, `src/theme/applyTheme.ts`, `src/state/store.ts`):**
+  - Added live hex color pickers (`bg`, `surface`, `accent`, `accent2`, `text`, `border`), shadow depth selector (`none`, `soft`, `hard`, `glow`), surface glass blur slider (`0–32px`), heading weight/tracking controls, and one-click override reset.
+- **Live Bento Grid Upgrader (`src/components/blueprints/BentoFeatures.tsx`, `src/components/prototype/ExportPanel.tsx`):**
+  - Added live `2 / 3 / 4`-column layout switching and toggleable modular upgrade cards (`⌘K Command Bar`, `AI Stream Buffer`, `Multi-Region Edge Status`) directly inside the Bento board plus customizable remix upgrade chips and free-form instructions in `ExportPanel`.
 
 ---
 

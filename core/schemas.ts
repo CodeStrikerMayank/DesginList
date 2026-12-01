@@ -210,16 +210,24 @@ export const PaletteOverridesSchema = z
     muted: HexColorSchema,
     accent: HexColorSchema,
     accent2: HexColorSchema,
-    success: HexColorSchema,
-    danger: HexColorSchema,
     border: HexColorSchema,
+  })
+  .partial();
+
+export const FontOverridesSchema = z
+  .strictObject({
+    headingWeight: z.number().int().min(100).max(900),
+    bodyWeight: z.number().int().min(100).max(900),
+    tracking: z
+      .string()
+      .max(24)
+      .regex(/^-?\d+(\.\d+)?(em|rem|px)$/, 'Invalid CSS tracking value'),
   })
   .partial();
 
 export const ThemeSchema = z.strictObject({
   styleId: SafeIdSchema,
   paletteId: SafeIdSchema,
-  paletteOverrides: PaletteOverridesSchema.optional(),
   fontId: SafeIdSchema,
   geometry: z.strictObject({
     radius: z.number().finite().min(0).max(64),
@@ -235,6 +243,8 @@ export const ThemeSchema = z.strictObject({
     font: z.boolean(),
     geometry: z.boolean(),
   }),
+  paletteOverrides: PaletteOverridesSchema.optional(),
+  fontOverrides: FontOverridesSchema.optional(),
 });
 
 export const StyleDefSchema = z.strictObject({

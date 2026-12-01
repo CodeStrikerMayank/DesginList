@@ -26,7 +26,7 @@ export function assemblePrompt(
   bp: Blueprint,
   theme: Theme | null,
   inputs: BlueprintInputs = {},
-  opts: { reference?: boolean } = {}
+  opts: { reference?: boolean; upgrades?: string[]; customInstructions?: string } = {}
 ): string {
   const resolved = theme
     ? {

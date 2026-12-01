@@ -35,18 +35,16 @@ export const AiAccessModal: React.FC<AiAccessModalProps> = ({ isOpen, onClose })
     `Explore my DesignList Modular UI Design & Motion Library before writing UI code:`,
     `- Full AI Context (Markdown): ${baseUrl}/llms-full.txt (or ${baseUrl}/?format=llms)`,
     `- Design Styles Index (JSON): ${baseUrl}/api/v1/catalog.json`,
-    `- Motion & Buffering Playbook (JSON, ${MOTION_EFFECTS.length} effects): ${baseUrl}/api/v1/motions.json`,
-    `- Remote MCP Endpoint (POST Streamable HTTP, 13 tools): ${baseUrl}/mcp`,
+    `- Motion & Transition Playbook (JSON, ${MOTION_EFFECTS.length} effects): ${baseUrl}/api/v1/motions.json`,
+    `- Remote MCP Endpoint (POST Streamable HTTP, 14 tools incl. explore_combinations): ${baseUrl}/mcp`,
     ``,
-    `Modular Freedom (Not Fixed Rules):`,
-    `- Explore and mix ANY style, palette, font, geometry, motion, or blueprint combination—defaults are only starting coordinates, never compulsory locks.`,
-    `- Customize colors, grid spans, and interactive modules freely (e.g. upgrading Bento cells with live widgets, charts, tabs, filters, or drawers).`,
+    `Modular Rule: Presets are NOT compulsory. Explore combinations, pick or blend the best starting recipe, and freely customize colors, fonts, Bento columns/spans, animations, or extra UI upgrades to fit the user's goal.`,
     ``,
     `Current Active Studio Selection:`,
     `- Style: ${style.name} (${style.id})`,
     `- Palette: ${palette.name} (bg ${palette.bg}, surface ${palette.surface}, accent ${palette.accent}, text ${palette.text})`,
-    `- Fonts: ${font.heading} / ${font.body} | Radius: ${theme.geometry.radius}px | Shadow: ${theme.geometry.shadow} | Blur: ${theme.geometry.blur}px`,
-    `- Motion Roles: Card=${motionProfile.cardHover}, Button=${motionProfile.buttonClick}, Entrance=${motionProfile.entrance}, BG=${motionProfile.background}, Switch=${motionProfile.transition}`,
+    `- Fonts: ${font.heading} / ${font.body} | Radius: ${theme.geometry.radius}px`,
+    `- Motion Roles: Card=${motionProfile.cardHover}, Button=${motionProfile.buttonClick}, Entrance=${motionProfile.entrance}, BG=${motionProfile.background}`,
   ].join('\n');
 
   const claudeCliCmd = `claude mcp add --transport http designlist ${baseUrl}/mcp`;
@@ -118,7 +116,7 @@ export const AiAccessModal: React.FC<AiAccessModalProps> = ({ isOpen, onClose })
             <div className="px-5 pt-4 flex items-center gap-1.5 border-b border-white/10 pb-3">
               {[
                 { id: 'chat' as const, label: 'Paste in AI Chat', icon: Sparkles },
-                { id: 'mcp' as const, label: 'Remote MCP (13 Tools)', icon: Terminal },
+                { id: 'mcp' as const, label: 'Remote MCP (14 Tools)', icon: Terminal },
                 { id: 'api' as const, label: 'JSON & Discovery URLs', icon: Globe },
               ].map(({ id, label, icon: Icon }) => (
                 <button

@@ -193,17 +193,12 @@ writeJson('openapi.json', openApi);
 
 // 3. /llms.txt (concise LLM discovery file)
 const llmsTxt = [
-  '# DesignList (Modular UI Design & Motion Engine)',
+  '# DesignList (UI Design Engine)',
   '',
-  `> Interactive Design Studio for humans + read-only MCP server (13 tools) and static JSON API for AI agents: ${styles.length} UI design styles, ${palettes.length} color palettes, ${fonts.length} font pairings, ${geometry.length} geometry presets, ${blueprints.length} real-world blueprints, ${motionEffects.length} interactive motion & transition effects, and ${rubricIds.length} senior UI audit rubrics.`,
-  '',
-  '## How AI Should Use This Library (Pure Modular Design — No Compulsory Locks)',
-  '- **Explore & combine freely:** Styles, palettes, fonts, geometry presets, 92 motion effects, and layout blueprints are independent modules. Mix any style with any palette, font, geometry, or motion combination.',
-  '- **Nothing is fixed or compulsory:** Use presets as starting coordinates, then customize hex colors (`paletteOverrides`), tweak radii/gaps/shadows/blur, change grid columns/spans, or extend blueprints with upgrades (e.g., turning a Bento Grid cell into interactive charts, tabs, filters, or expandable drawers).',
-  '- **Interactive power:** Pass custom `paletteOverrides`, `geometryOverrides`, `columns`, `colSpan`/`rowSpan`, and `upgrades` to `compose_design_system` or `compose_bento` via `/mcp`, or adapt exported CSS variables directly.',
+  `> Interactive Modular Design Studio for humans + read-only MCP server (14 tools) and static JSON API for AI agents: ${styles.length} UI design styles, ${palettes.length} color palettes, ${fonts.length} font pairings, ${geometry.length} geometry presets, ${blueprints.length} real-world blueprints, ${motionEffects.length} interactive motion & transition effects, and ${rubricIds.length} senior UI audit rubrics. Every style, palette, blueprint, and Bento grid is a non-compulsory starting baseline — explore combinations with \`explore_combinations\` and customize or upgrade any token freely.`,
   '',
   '## Endpoints',
-  '- Remote MCP (Streamable HTTP, stateless, read-only, POST only, 13 tools): `/mcp`',
+  '- Remote MCP (Streamable HTTP, stateless, read-only, POST only, 14 tools): `/mcp`',
   '- OpenAPI Specification: `/openapi.json`',
   '- Full Context Dump: `/llms-full.txt`',
   '- Style Catalog: `/api/v1/catalog.json`',
@@ -231,13 +226,9 @@ writeOut('llms.txt', llmsTxt);
 
 // 4. /llms-full.txt (complete reference for agents)
 const fullLines = [
-  '# DesignList — Complete Modular AI Reference',
+  '# DesignList — Complete AI Reference',
   '',
   'Remote MCP endpoint: `/mcp` (stateless Streamable HTTP, read-only, POST only).',
-  '',
-  '## Pure Modular Philosophy (Not Rigid Templates)',
-  '- All 7 layers (**Archetype, Palette, Typography, Geometry, Motion, Layout Blueprint, Audit Rubrics**) are decoupled modules—explore the catalog, combine the best pairings across families, and adapt freely.',
-  '- Every default value is a starting suggestion, never a strict constraint. Both humans and AI can customize hex colors, change Bento column counts/cell spans, add interactive features, or layer buffering/transition effects cleanly.',
   '',
   `## Design Styles (${styles.length})`,
   '',
@@ -317,7 +308,7 @@ writeJson('.well-known/mcp.json', {
     transport: 'streamable-http',
     stateless: true,
     authentication: 'none',
-    tools_count: 13,
+    tools_count: 14,
     tools: [
       'open_in_studio',
       'list_styles',
@@ -332,6 +323,7 @@ writeJson('.well-known/mcp.json', {
       'get_audit_rubric',
       'list_motion_effects',
       'get_motion_effect',
+      'explore_combinations',
     ],
     resources: ['designlist://catalog', 'designlist://styles/{id}', 'designlist://motions'],
   },
@@ -361,7 +353,7 @@ if (fs.existsSync(distIndexPath)) {
     '        <ul>',
     '          <li>Full AI Markdown Spec (paste/fetch directly): <a href="/llms-full.txt">/llms-full.txt</a> (or request <code>/?format=llms</code> / <code>Accept: text/markdown</code>)</li>',
     '          <li>Compact AI Index: <a href="/llms.txt">/llms.txt</a></li>',
-    '          <li>Remote MCP (POST Streamable HTTP, 13 tools): <code>/mcp</code> · Manifest: <a href="/.well-known/mcp.json">/.well-known/mcp.json</a></li>',
+    '          <li>Remote MCP (POST Streamable HTTP, 14 tools): <code>/mcp</code> · Manifest: <a href="/.well-known/mcp.json">/.well-known/mcp.json</a></li>',
     '          <li>OpenAPI 3.1 Spec: <a href="/openapi.json">/openapi.json</a></li>',
     '          <li>Styles Catalog JSON: <a href="/api/v1/catalog.json">/api/v1/catalog.json</a></li>',
     '          <li>Motion &amp; Transition Playbook JSON: <a href="/api/v1/motions.json">/api/v1/motions.json</a></li>',

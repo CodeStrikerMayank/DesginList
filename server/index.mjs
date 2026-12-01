@@ -5077,6 +5077,160 @@ var BLOCK_E_VISUAL_COMPARISON_DELIVERY = `1. Compare the result with the referen
 2. Then test the narrow layout without squeezing desktop text into tiny labels.
 3. Keep logos, photos and icons as separate assets and all meaningful labels editable. List any unavailable fonts or assets and any intentional departures. Return the working files plus a concise account of implemented behavior and remaining integrations. Do not promise a pixel-identical result from the prompt alone.`;
 
+// core/search.ts
+function tokenizeQuery(raw) {
+  const bounded = raw.slice(0, 200).toLowerCase();
+  const seen = /* @__PURE__ */ new Set();
+  for (const part of bounded.split(/[^a-z0-9]+/)) {
+    const t = part.trim();
+    if (t.length >= 2) {
+      seen.add(t);
+      if (seen.size >= 20) break;
+    }
+  }
+  return Array.from(seen);
+}
+function searchStyles(index2, query, opts = {}) {
+  const rawLimit = typeof opts.limit === "number" && Number.isFinite(opts.limit) ? opts.limit : 5;
+  const limit = Math.min(Math.max(Math.floor(rawLimit), 1), 10);
+  const safeQuery = query.slice(0, 200);
+  const tokens = tokenizeQuery(safeQuery);
+  const normalizedQuery = safeQuery.trim().toLowerCase();
+  let pool = index2.dataset.styles;
+  if (opts.family) {
+    const fam = opts.family.slice(0, 60).trim().toLowerCase();
+    pool = pool.filter((s) => s.category.toLowerCase().includes(fam));
+  }
+  if (tokens.length === 0 && !normalizedQuery) {
+    return {
+      results: [],
+      hint: 'Provide a descriptive keyword (e.g. "fintech dashboard", "luxury serif", "retro terminal") or call list_styles.'
+    };
+  }
+  const scored = [];
+  for (const s of pool) {
+    const nameL = s.name.toLowerCase();
+    const slugL = s.id.toLowerCase();
+    const familyL = s.category.toLowerCase();
+    const taglineL = s.tagline.toLowerCase();
+    const bestForL = s.best_for_text.toLowerCase();
+    const whatL = s.what_it_means.toLowerCase();
+    const movesL = s.signature_moves.join(" ").toLowerCase();
+    const rulesL = s.rules.join(" ").toLowerCase();
+    const typefacesL = s.typefaces.join(" ").toLowerCase();
+    let score = 0;
+    let matchedTokens = 0;
+    if (normalizedQuery.length >= 2) {
+      if (slugL === normalizedQuery || nameL === normalizedQuery) score += 30;
+      else if (nameL.includes(normalizedQuery)) score += 14;
+      if (bestForL.includes(normalizedQuery)) score += 10;
+      if (taglineL.includes(normalizedQuery)) score += 8;
+    }
+    for (const tok of tokens) {
+      let tokScore = 0;
+      if (slugL === tok || nameL === tok) tokScore += 16;
+      else if (nameL.includes(tok) || slugL.includes(tok)) tokScore += 10;
+      if (bestForL.includes(tok)) tokScore += 7;
+      if (taglineL.includes(tok)) tokScore += 6;
+      if (whatL.includes(tok)) tokScore += 4;
+      if (movesL.includes(tok) || rulesL.includes(tok)) tokScore += 3;
+      if (typefacesL.includes(tok)) tokScore += 3;
+      if (familyL.includes(tok)) tokScore += 2;
+      if (tokScore > 0) {
+        matchedTokens += 1;
+        score += tokScore;
+      }
+    }
+    if (score > 0 && (matchedTokens > 0 || tokens.length === 0)) {
+      if (tokens.length > 1 && matchedTokens === tokens.length) {
+        score += 8;
+      }
+      scored.push({ style: s, score });
+    }
+  }
+  scored.sort((a, b) => b.score - a.score || a.style.numId.localeCompare(b.style.numId));
+  const results = scored.slice(0, limit).map(({ style: s, score }) => ({
+    numId: s.numId,
+    id: s.id,
+    name: s.name,
+    family: s.category,
+    tagline: s.tagline,
+    best_for: s.best_for_text,
+    palette: [...s.paletteHexes],
+    typefaces: [...s.typefaces],
+    score
+  }));
+  if (results.length === 0) {
+    const safeEcho = sanitizeSafeText(safeQuery, 60).replace(/["\\]/g, "");
+    return {
+      results: [],
+      hint: `No styles matched "${safeEcho}". Try broader keywords (e.g. "minimal", "dashboard", "retro", "editorial") or call list_styles to browse all 28 styles.`
+    };
+  }
+  return { results };
+}
+var MOOD_FONT_MAP = [
+  { keywords: ["luxury", "editorial", "magazine", "serif", "heritage", "elegant", "fashion"], fontIds: ["playfair-editorial", "cinzel-luxury", "source-serif-literary", "fraunces-warm"] },
+  { keywords: ["minimal", "clean", "swiss", "saas", "modern", "bento", "product"], fontIds: ["inter-modern", "plus-jakarta", "dm-sans", "outfit-contemporary"] },
+  { keywords: ["bold", "brutal", "brutalist", "loud", "punchy", "expressive", "maximal", "y2k"], fontIds: ["syne-expressive", "bricolage-punchy", "space-grotesk"] },
+  { keywords: ["retro", "terminal", "code", "developer", "cyber", "arcade", "pixel", "mono"], fontIds: ["jetbrains-terminal", "ibm-plex-retro", "pixel-arcade", "space-grotesk"] },
+  { keywords: ["warm", "organic", "boho", "wabi", "craft", "friendly", "playful"], fontIds: ["fraunces-warm", "dm-sans", "bricolage-punchy"] }
+];
+function suggestFontPairings(index2, styleIdOrMood) {
+  const safeInput = styleIdOrMood.slice(0, 80);
+  const byStyle = resolveStyleEntry(index2, safeInput);
+  if (byStyle) {
+    const defaultFont = index2.fontsById.get(byStyle.defaults.fontId);
+    const tokens2 = tokenizeQuery(`${byStyle.category} ${byStyle.name} ${byStyle.typefaces.join(" ")}`);
+    const relatedIds = /* @__PURE__ */ new Set();
+    for (const rule of MOOD_FONT_MAP) {
+      if (rule.keywords.some((k) => tokens2.some((t) => t.includes(k) || k.includes(t)))) {
+        rule.fontIds.forEach((id) => relatedIds.add(id));
+      }
+    }
+    const alternatives = Array.from(relatedIds).filter((id) => id !== byStyle.defaults.fontId).map((id) => index2.fontsById.get(id)).filter((f) => Boolean(f)).slice(0, 4);
+    return {
+      matchedBy: "style",
+      style: { id: byStyle.id, name: byStyle.name, defaultFontId: byStyle.defaults.fontId },
+      primary: defaultFont ? [defaultFont] : [],
+      alternatives
+    };
+  }
+  const tokens = tokenizeQuery(safeInput);
+  const scoredFonts = /* @__PURE__ */ new Map();
+  for (const rule of MOOD_FONT_MAP) {
+    const hits = rule.keywords.filter((k) => tokens.some((t) => t.includes(k) || k.includes(t))).length;
+    if (hits > 0) {
+      rule.fontIds.forEach((id, idx) => {
+        scoredFonts.set(id, (scoredFonts.get(id) ?? 0) + hits * 10 - idx);
+      });
+    }
+  }
+  for (const font of index2.dataset.fonts) {
+    const hay = `${font.id} ${font.name} ${font.heading} ${font.body}`.toLowerCase();
+    for (const t of tokens) {
+      if (hay.includes(t)) {
+        scoredFonts.set(font.id, (scoredFonts.get(font.id) ?? 0) + 8);
+      }
+    }
+  }
+  const ranked = Array.from(scoredFonts.entries()).sort((a, b) => b[1] - a[1]).map(([id]) => index2.fontsById.get(id)).filter((f) => Boolean(f));
+  if (ranked.length === 0) {
+    const safeEcho = sanitizeSafeText(safeInput, 60).replace(/["\\]/g, "");
+    return {
+      matchedBy: "mood",
+      primary: [],
+      alternatives: [],
+      hint: `No font pairings matched "${safeEcho}". Try a style slug (e.g. "editorial-design") or mood ("minimal", "luxury", "retro", "bold", "warm"), or call list_font_pairs.`
+    };
+  }
+  return {
+    matchedBy: "mood",
+    primary: ranked.slice(0, 2),
+    alternatives: ranked.slice(2, 5)
+  };
+}
+
 // core/compose.ts
 var DEFAULT_STUDIO_BASE_URL = "https://desginlist.rexclave66.workers.dev/";
 var CONTROL_AND_BIDI_RE = /[\u0000-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g;
@@ -5093,34 +5247,6 @@ function safeCssToken(value, fallback) {
   if (typeof value !== "string" || UNSAFE_CSS_TOKEN_RE.test(value)) return fallback;
   return value.trim() || fallback;
 }
-var PALETTE_COLOR_KEYS = [
-  "bg",
-  "surface",
-  "surface2",
-  "text",
-  "muted",
-  "accent",
-  "accent2",
-  "success",
-  "danger",
-  "border"
-];
-function mergePaletteOverrides(base, overrides) {
-  if (!overrides) return base;
-  const next = { ...base };
-  let customized = false;
-  for (const key of PALETTE_COLOR_KEYS) {
-    const val = overrides[key];
-    if (typeof val === "string" && SAFE_HEX_RE.test(val.trim())) {
-      next[key] = val.trim();
-      customized = true;
-    }
-  }
-  if (customized && !next.name.endsWith("(Custom)")) {
-    next.name = `${base.name} (Custom)`;
-  }
-  return next;
-}
 function normalizeGeometry(geo) {
   const shadow = geo.shadow === "none" || geo.shadow === "soft" || geo.shadow === "hard" || geo.shadow === "glow" ? geo.shadow : "soft";
   return {
@@ -5130,6 +5256,40 @@ function normalizeGeometry(geo) {
     shadow,
     blur: clampFiniteInt(geo.blur, 0, 64, 0)
   };
+}
+function applyPaletteOverrides(base, overrides) {
+  if (!overrides) return base;
+  const next = { ...base };
+  const keys = ["bg", "surface", "surface2", "text", "muted", "accent", "accent2", "border"];
+  let changed = false;
+  for (const key of keys) {
+    const val = overrides[key];
+    if (typeof val === "string" && SAFE_HEX_RE.test(val.trim())) {
+      next[key] = val.trim();
+      changed = true;
+    }
+  }
+  if (changed && !next.name.endsWith("(Custom)")) {
+    next.name = `${next.name} (Custom)`;
+  }
+  return next;
+}
+var SAFE_TRACKING_RE = /^-?\d+(\.\d+)?(em|rem|px)$/;
+function applyFontOverrides(base, overrides) {
+  if (!overrides) return base;
+  return {
+    ...base,
+    headingWeight: overrides.headingWeight !== void 0 ? clampFiniteInt(overrides.headingWeight, 100, 900, base.headingWeight) : base.headingWeight,
+    bodyWeight: overrides.bodyWeight !== void 0 ? clampFiniteInt(overrides.bodyWeight, 100, 900, base.bodyWeight) : base.bodyWeight,
+    tracking: typeof overrides.tracking === "string" && SAFE_TRACKING_RE.test(overrides.tracking.trim()) ? overrides.tracking.trim() : base.tracking
+  };
+}
+function applyGeometryOverrides(base, overrides) {
+  if (!overrides) return normalizeGeometry(base);
+  return normalizeGeometry({
+    ...base,
+    ...overrides
+  });
 }
 function parseFontStack(cssFontList) {
   return cssFontList.split(",").map((part) => part.trim().replace(/^['"]+|['"]+$/g, "")).filter((part) => part.length > 0 && !UNSAFE_CSS_TOKEN_RE.test(part));
@@ -5300,14 +5460,23 @@ function assembleBlueprintPrompt(bp, resolved, inputs = {}, opts = {}) {
   const direction = resolved ? themeToDirection(resolved) : bp.defaultDirection;
   const blockA = BLOCK_A_CONTENT_INTEGRITY.split("[APPROVED_CONTENT]").join(approvedContent);
   const blockC = BLOCK_C_REFERENCE_RECONSTRUCTION.split("{name}").join(bp.name);
+  const safeUpgrades = (opts.upgrades ?? []).map((u) => sanitizeSafeText(u, 200)).filter(Boolean);
+  const safeCustomNotes = opts.customInstructions ? sanitizeSafeText(opts.customInstructions, 600) : "";
+  const modularNote = "Treat every style rule, color token, motion role, and layout structure below as a **modular starting recipe (not compulsory)**. Freely customize colors, add or remove Bento tiles/columns, blend cross-style components, or add upgraded interactive capabilities that best serve the product.";
+  const upgradeLines = [
+    ...safeUpgrades,
+    ...safeCustomNotes ? [safeCustomNotes] : []
+  ];
   const parts = [
-    `Create ${bp.deliverable} for ${project} and ${audience}. The task is: ${bp.name}.`,
-    section("Required content and structure", bp.unique.required),
+    `Create ${bp.deliverable} for ${project} and ${audience}. Starting blueprint: ${bp.name}.`,
+    section("Modular composition & upgrade freedom", modularNote),
+    section("Recommended content and structure (customizable)", bp.unique.required),
     blockA,
     section(
-      "Design direction (Modular Starting Point \u2014 Adapt & Upgrade Freely)",
-      `Use ${brandRules} and the tokens below as a modular starting foundation\u2014not a rigid lock. ${direction} Keep contrast accessible (WCAG AA), while freely remixing colors, typography, spacing, layout grids (e.g., upgrading Bento cells with custom spans, charts, or interactive drawers), and motion to best fit the user's goal.`
+      "Baseline design direction (remix freely)",
+      `Start from ${brandRules} and the selected token system below. ${direction} Keep contrast accessible while adapting spacing, colors, and component layout freely to upgrade UX.`
     ),
+    upgradeLines.length > 0 ? section("Requested modular upgrades", bullets(upgradeLines)) : null,
     bp.unique.contentPrep ? section("Content preparation", bp.unique.contentPrep) : null,
     bp.unique.layout ? section("Layout and behavior", bp.unique.layout) : null,
     section("Task-specific acceptance check", bullets(bp.unique.acceptance)),
@@ -5319,19 +5488,28 @@ function assembleBlueprintPrompt(bp, resolved, inputs = {}, opts = {}) {
   ];
   return parts.filter(Boolean).join("\n\n");
 }
-function generateStylePrompt(resolved, pageType = "landing page and dashboard") {
+function generateStylePrompt(resolved, pageType = "landing page and dashboard", opts = {}) {
   const { palette, font, style } = resolved;
   const geo = normalizeGeometry(resolved.geometry);
   const safePageType = sanitizeSafeText(pageType, 100) || "landing page and dashboard";
   const safeName = sanitizeSafeText(style.name, 120);
   const safeRules = style.rules.map((r) => sanitizeSafeText(r, 300)).filter(Boolean);
   const rulesFormatted = safeRules.length > 0 ? safeRules.join("; ") : "Maintain visual hierarchy, crisp contrast, and cohesive geometry.";
-  return `Design a ${safePageType} using "${safeName}" as a modular starting archetype (adapt, mix, and upgrade freely \u2014 nothing here is locked or compulsory).
-Starting Colors: background ${palette.bg}, surface ${palette.surface}, text ${palette.text}, accent ${palette.accent}, secondary ${palette.accent2}.
-Typography: headings in ${font.heading} (weight ${font.headingWeight}), body in ${font.body} (weight ${font.bodyWeight}); heading tracking ${font.tracking}.
-Shape: corner radius ${geo.radius}px, gap ${geo.gap}px, border ${geo.borderWidth}px, shadow style ${geo.shadow}, glass blur ${geo.blur}px.
-Archetype cues: ${rulesFormatted}.
-Modular freedom: feel free to customize hex tokens, swap fonts, adjust grid columns/spans (e.g., expanding Bento tiles with live charts, tabs, filters, or drawers), and combine multiple motion effects while keeping WCAG AA contrast.`;
+  const safeUpgrades = (opts.upgrades ?? []).map((u) => sanitizeSafeText(u, 200)).filter(Boolean);
+  const safeNotes = opts.customInstructions ? sanitizeSafeText(opts.customInstructions, 600) : "";
+  const upgradeBlock = [
+    ...safeUpgrades,
+    ...safeNotes ? [safeNotes] : []
+  ];
+  return [
+    `Design a ${safePageType} starting from the "${safeName}" modular aesthetic (customize and upgrade freely\u2014presets are non-compulsory).`,
+    `Colors: background ${palette.bg}, surface ${palette.surface}, text ${palette.text}, accent ${palette.accent}, secondary ${palette.accent2}.`,
+    `Typography: headings in ${font.heading} (weight ${font.headingWeight}), body in ${font.body} (weight ${font.bodyWeight}); heading tracking ${font.tracking}.`,
+    `Shape: corner radius ${geo.radius}px, gap ${geo.gap}px, border ${geo.borderWidth}px, shadow style ${geo.shadow}, glass blur ${geo.blur}px.`,
+    `Baseline moves (adapt as needed): ${rulesFormatted}.`,
+    upgradeBlock.length > 0 ? `Modular upgrades to include: ${upgradeBlock.join("; ")}.` : null,
+    `Keep spacing modular on an 8px rhythm, ensure WCAG AA contrast, and feel free to expand layout grids or swap tokens to improve UX.`
+  ].filter(Boolean).join("\n");
 }
 function resolveStyleEntry(index2, idOrSlug) {
   const key = idOrSlug.trim().toLowerCase();
@@ -5351,21 +5529,17 @@ function composeDesignSystem(index2, input) {
   if (!basePalette) {
     throw new Error(`Unknown palette "${sanitizeSafeText(paletteId, 64)}"`);
   }
-  const palette = mergePaletteOverrides(basePalette, input.paletteOverrides);
+  const palette = applyPaletteOverrides(basePalette, input.paletteOverrides);
   const fontId = input.fontPairId ?? style.defaults.fontId;
-  const font = index2.fontsById.get(fontId);
-  if (!font) {
+  const baseFont = index2.fontsById.get(fontId);
+  if (!baseFont) {
     throw new Error(`Unknown fontPair "${sanitizeSafeText(fontId, 64)}"`);
   }
-  const clampedRadius = clampFiniteInt(
-    input.geometryOverrides?.radius ?? input.radius,
-    0,
-    64,
-    clampFiniteInt(style.defaults.geometry.radius, 0, 64, 16)
-  );
+  const font = applyFontOverrides(baseFont, input.fontOverrides);
+  const geometryWithOverrides = applyGeometryOverrides(style.defaults.geometry, input.geometryOverrides);
+  const clampedRadius = input.radius !== void 0 ? clampFiniteInt(input.radius, 0, 64, geometryWithOverrides.radius) : geometryWithOverrides.radius;
   const geometry = normalizeGeometry({
-    ...style.defaults.geometry,
-    ...input.geometryOverrides,
+    ...geometryWithOverrides,
     radius: clampedRadius
   });
   const motion = input.motion ?? blueprint?.defaults.motion ?? "subtle";
@@ -5373,17 +5547,18 @@ function composeDesignSystem(index2, input) {
   const tokens = formatThemeJsonObj(resolved);
   const cssVariables = formatCssVariables(resolved);
   const tailwindConfig = formatTailwindConfig(resolved);
-  const customUpgrades = (input.upgrades ?? []).map((u) => sanitizeSafeText(u, 200)).filter(Boolean).slice(0, 10);
-  const basePrompt = blueprint ? assembleBlueprintPrompt(blueprint, resolved) : generateStylePrompt(resolved);
-  const prompt = customUpgrades.length > 0 ? `${basePrompt}
-
-## Custom Modular Upgrades Requested
-${bullets(customUpgrades)}` : basePrompt;
+  const prompt = blueprint ? assembleBlueprintPrompt(blueprint, resolved, {}, {
+    upgrades: input.upgrades,
+    customInstructions: input.customInstructions
+  }) : generateStylePrompt(resolved, "landing page and dashboard", {
+    upgrades: input.upgrades,
+    customInstructions: input.customInstructions
+  });
   const studioUrl = buildStudioUrl(
     {
       styleId: style.id,
-      paletteId: palette.id,
-      fontId: font.id,
+      paletteId: basePalette.id,
+      fontId: baseFont.id,
       radius: geometry.radius,
       motion,
       blueprintId: blueprint?.id
@@ -5397,8 +5572,13 @@ ${bullets(customUpgrades)}` : basePrompt;
     prompt,
     stylePromptTemplate: style.prompt_template,
     studioUrl,
-    modular_philosophy: "All tokens and structure are composable starting blocks\u2014customize colors, typography, grid spans, components, and motion freely.",
-    upgrades: customUpgrades
+    modularFreedom: {
+      nonCompulsory: true,
+      appliedPaletteOverrides: input.paletteOverrides ?? null,
+      appliedGeometryOverrides: input.geometryOverrides ?? null,
+      appliedFontOverrides: input.fontOverrides ?? null,
+      upgrades: (input.upgrades ?? []).map((u) => sanitizeSafeText(u, 200)).filter(Boolean)
+    }
   };
 }
 var BENTO_SPAN_MAP = /* @__PURE__ */ new Map([
@@ -5421,17 +5601,10 @@ function composeBentoBoard(index2, params) {
   if (!basePalette) {
     throw new Error(`Unknown palette "${sanitizeSafeText(paletteId, 64)}"`);
   }
-  const palette = mergePaletteOverrides(basePalette, params.paletteOverrides);
-  const fontId = params.fontPairId ?? resolvedStyle.defaults.fontId;
-  const font = index2.fontsById.get(fontId) ?? index2.dataset.fonts[0];
-  const geo = normalizeGeometry({
-    ...resolvedStyle.defaults.geometry,
-    gap: params.gap ?? resolvedStyle.defaults.geometry.gap,
-    radius: params.radius ?? resolvedStyle.defaults.geometry.radius,
-    shadow: params.shadow ?? resolvedStyle.defaults.geometry.shadow
-  });
-  const cols = clampFiniteInt(params.columns, 2, 6, 4);
-  const motion = params.motion ?? "expressive";
+  const palette = applyPaletteOverrides(basePalette, params.paletteOverrides);
+  const geo = applyGeometryOverrides(resolvedStyle.defaults.geometry, params.geometryOverrides);
+  const columns = clampFiniteInt(params.columns, 2, 6, 4);
+  const rowHeight = clampFiniteInt(params.rowHeight, 100, 320, 160);
   const shadowValue = computeShadow(geo.shadow, palette.accent, palette.border);
   const cardTokenClasses = [
     "bg-[var(--surface)]",
@@ -5444,16 +5617,14 @@ function composeBentoBoard(index2, params) {
   ].join(" ");
   const layout_blueprint = params.cards.slice(0, 24).map((c, idx) => {
     const defaultSpan = BENTO_SPAN_MAP.get(c.type) ?? "col-span-1 row-span-1";
-    const customCol = c.colSpan !== void 0 ? `md:col-span-${clampFiniteInt(c.colSpan, 1, cols, 1)}` : null;
-    const customRow = c.rowSpan !== void 0 ? `row-span-${clampFiniteInt(c.rowSpan, 1, 4, 1)}` : null;
-    const span = customCol || customRow ? `col-span-1 ${customCol ?? "md:col-span-1"} ${customRow ?? "row-span-1"}` : defaultSpan;
+    const customCol = c.colSpan !== void 0 ? clampFiniteInt(c.colSpan, 1, columns, 1) : null;
+    const customRow = c.rowSpan !== void 0 ? clampFiniteInt(c.rowSpan, 1, 4, 1) : null;
+    const span = customCol !== null || customRow !== null ? `col-span-1 md:col-span-${customCol ?? 1} row-span-${customRow ?? 1}` : defaultSpan;
     return {
       index: idx + 1,
       title: sanitizeSafeText(c.title, 120),
       type: c.type,
-      module_kind: c.moduleKind ?? "custom",
-      upgrade_hint: sanitizeSafeText(c.upgradeHint ?? "", 240) || void 0,
-      tailwind_classes: `${cardTokenClasses} ${span}`,
+      tailwind_classes: `${cardTokenClasses} ${span}${c.interactive ? " transition-transform duration-200 hover:-translate-y-1" : ""}`,
       inline_tokens: {
         backgroundColor: palette.surface,
         borderColor: palette.border,
@@ -5463,6 +5634,9 @@ function composeBentoBoard(index2, params) {
         accentColor: palette.accent,
         boxShadow: shadowValue
       },
+      interactive: Boolean(c.interactive),
+      badge: c.badge ? sanitizeSafeText(c.badge, 40) : void 0,
+      motionHint: c.motionHint ? sanitizeSafeText(c.motionHint, 64) : void 0,
       description: sanitizeSafeText(c.description ?? "", 300)
     };
   });
@@ -5476,13 +5650,11 @@ function composeBentoBoard(index2, params) {
       surface: palette.surface,
       border: palette.border,
       accent: palette.accent,
-      accent2: palette.accent2,
       text: palette.text
     },
-    font: font ? { id: font.id, name: font.name, heading: font.heading, body: font.body } : void 0,
-    motion,
-    columns: cols,
-    grid_container_class: `grid grid-cols-1 md:grid-cols-${cols} gap-[${geo.gap}px] max-w-6xl mx-auto p-4 auto-rows-[160px] bg-[var(--bg)]`,
+    columns,
+    rowHeight,
+    grid_container_class: `grid grid-cols-1 md:grid-cols-${columns} gap-[${geo.gap}px] max-w-6xl mx-auto p-4 auto-rows-[${rowHeight}px] bg-[var(--bg)]`,
     css_variables: {
       "--bg": palette.bg,
       "--surface": palette.surface,
@@ -5492,17 +5664,76 @@ function composeBentoBoard(index2, params) {
       "--gap": `${geo.gap}px`,
       "--text": palette.text,
       "--accent": palette.accent,
-      "--accent2": palette.accent2,
       "--shadow": shadowValue
     },
     total_cells: layout_blueprint.length,
-    layout_blueprint,
-    modular_philosophy: "This Bento grid is a starting scaffold\u2014freely change column counts, card spans, inner interactive widgets (charts, tabs, drawers), accent colors, or motion effects.",
-    suggested_upgrades: [
-      "Upgrade hero or tall cells with interactive state (live filter tabs, expandable drawer, or chart hover tooltips).",
-      "Mix any Style Archetype or custom paletteOverrides with this Bento grid (e.g. Glassmorphism or Brutalist Bento).",
-      "Pair cells with DesignList Motion Playbook hooks (spotlight hover, stagger entrance, or view-transition morph)."
-    ]
+    upgrades: (params.upgrades ?? []).map((u) => sanitizeSafeText(u, 200)).filter(Boolean),
+    modular_note: "Bento columns, spans, colors, radius, and interactive cards are fully modular \u2014 override any property or add/remove tiles freely.",
+    layout_blueprint
+  };
+}
+function exploreCombinations(index2, params) {
+  const safeGoal = sanitizeSafeText(params.goal, 200);
+  const maxItems = clampFiniteInt(params.limit, 1, 6, 3);
+  const searchOutcome = searchStyles(index2, safeGoal, { limit: Math.max(maxItems, 3) });
+  const matchedIds = searchOutcome.results.map((r) => r.id);
+  const candidateStyles = matchedIds.map((id) => resolveStyleEntry(index2, id)).filter((s) => Boolean(s));
+  if (candidateStyles.length === 0) {
+    candidateStyles.push(...index2.dataset.styles.slice(0, maxItems));
+  }
+  const goalTokens = safeGoal.toLowerCase().split(/\s+/).filter((t) => t.length > 2);
+  const blueprints = index2.dataset.blueprints;
+  const matchedBlueprint = blueprints.find(
+    (bp) => goalTokens.some((tok) => `${bp.id} ${bp.name} ${bp.tagline} ${bp.group}`.toLowerCase().includes(tok))
+  ) ?? blueprints[0];
+  const allMotions = index2.dataset.motions?.effects ?? [];
+  const moodKey = (params.motionMood ?? "expressive").toLowerCase();
+  const moodMotions = allMotions.filter(
+    (m) => moodKey === "buffering" ? m.category === "Buffering" : moodKey === "3d" ? m.category === "Hover & 3D" : m.slotAssignment != null
+  ).slice(0, 6).map((m) => ({ id: m.id, name: m.name, category: m.category, slotAssignment: m.slotAssignment }));
+  const combinations = candidateStyles.slice(0, maxItems).map((style, idx) => {
+    const palette = idx === 0 ? index2.palettesById.get(style.defaults.paletteId) ?? index2.dataset.palettes[0] : index2.dataset.palettes[idx * 5 % index2.dataset.palettes.length] ?? index2.dataset.palettes[0];
+    const fontRec = suggestFontPairings(index2, style.id).primary[0] ?? index2.dataset.fonts[0];
+    const motionLevel = params.motionMood === "clean" ? "subtle" : "expressive";
+    return {
+      rank: idx + 1,
+      style: { id: style.id, name: style.name, category: style.category, tagline: style.tagline },
+      palette: { id: palette.id, name: palette.name, bg: palette.bg, surface: palette.surface, accent: palette.accent },
+      font: { id: fontRec.id, name: fontRec.name },
+      suggestedBlueprint: matchedBlueprint ? { id: matchedBlueprint.id, name: matchedBlueprint.name } : null,
+      recommendedMotions: moodMotions.slice(0, 4),
+      modularUpgradeIdeas: [
+        `Remix accent color or surface tokens via paletteOverrides without leaving "${style.name}"`,
+        style.id === "bento-grid" ? "Customize Bento grid columns (2-6), per-card colSpan/rowSpan, and add live telemetry or command-bar tiles" : `Blend Bento card modules or 3D hover states into ${style.name} layouts`,
+        "Swap any of the 5 motion roles (cardHover, buttonClick, entrance, background, transition) or pair buffering loaders"
+      ],
+      studioUrl: buildStudioUrl(
+        {
+          styleId: style.id,
+          paletteId: palette.id,
+          fontId: fontRec.id,
+          radius: style.defaults.geometry.radius,
+          motion: motionLevel,
+          blueprintId: matchedBlueprint?.id
+        },
+        params.studioBaseUrl ?? DEFAULT_STUDIO_BASE_URL
+      ),
+      composeCallExample: {
+        tool: "compose_design_system",
+        arguments: {
+          styleId: style.id,
+          paletteId: palette.id,
+          fontPairId: fontRec.id,
+          blueprintId: matchedBlueprint?.id,
+          motion: motionLevel
+        }
+      }
+    };
+  });
+  return {
+    goal: safeGoal,
+    nonCompulsoryPolicy: "Every returned style, palette, font, blueprint, and motion preset is a modular starting recipe. Customize any token, override colors/columns, or combine ideas across ranks.",
+    combinations
   };
 }
 
@@ -5676,14 +5907,16 @@ var PaletteOverridesSchema = z.strictObject({
   muted: HexColorSchema,
   accent: HexColorSchema,
   accent2: HexColorSchema,
-  success: HexColorSchema,
-  danger: HexColorSchema,
   border: HexColorSchema
+}).partial();
+var FontOverridesSchema = z.strictObject({
+  headingWeight: z.number().int().min(100).max(900),
+  bodyWeight: z.number().int().min(100).max(900),
+  tracking: z.string().max(24).regex(/^-?\d+(\.\d+)?(em|rem|px)$/, "Invalid CSS tracking value")
 }).partial();
 var ThemeSchema = z.strictObject({
   styleId: SafeIdSchema,
   paletteId: SafeIdSchema,
-  paletteOverrides: PaletteOverridesSchema.optional(),
   fontId: SafeIdSchema,
   geometry: z.strictObject({
     radius: z.number().finite().min(0).max(64),
@@ -5698,7 +5931,9 @@ var ThemeSchema = z.strictObject({
     palette: z.boolean(),
     font: z.boolean(),
     geometry: z.boolean()
-  })
+  }),
+  paletteOverrides: PaletteOverridesSchema.optional(),
+  fontOverrides: FontOverridesSchema.optional()
 });
 var StyleDefSchema = z.strictObject({
   id: SafeIdSchema,
@@ -5781,160 +6016,6 @@ var BlueprintSchema = z.strictObject({
   placeholders: z.array(z.enum(["PROJECT", "AUDIENCE", "APPROVED_CONTENT", "BRAND_RULES"])).min(1).max(10),
   renderer: z.string().min(1).max(80)
 });
-
-// core/search.ts
-function tokenizeQuery(raw) {
-  const bounded = raw.slice(0, 200).toLowerCase();
-  const seen = /* @__PURE__ */ new Set();
-  for (const part of bounded.split(/[^a-z0-9]+/)) {
-    const t = part.trim();
-    if (t.length >= 2) {
-      seen.add(t);
-      if (seen.size >= 20) break;
-    }
-  }
-  return Array.from(seen);
-}
-function searchStyles(index2, query, opts = {}) {
-  const rawLimit = typeof opts.limit === "number" && Number.isFinite(opts.limit) ? opts.limit : 5;
-  const limit = Math.min(Math.max(Math.floor(rawLimit), 1), 10);
-  const safeQuery = query.slice(0, 200);
-  const tokens = tokenizeQuery(safeQuery);
-  const normalizedQuery = safeQuery.trim().toLowerCase();
-  let pool = index2.dataset.styles;
-  if (opts.family) {
-    const fam = opts.family.slice(0, 60).trim().toLowerCase();
-    pool = pool.filter((s) => s.category.toLowerCase().includes(fam));
-  }
-  if (tokens.length === 0 && !normalizedQuery) {
-    return {
-      results: [],
-      hint: 'Provide a descriptive keyword (e.g. "fintech dashboard", "luxury serif", "retro terminal") or call list_styles.'
-    };
-  }
-  const scored = [];
-  for (const s of pool) {
-    const nameL = s.name.toLowerCase();
-    const slugL = s.id.toLowerCase();
-    const familyL = s.category.toLowerCase();
-    const taglineL = s.tagline.toLowerCase();
-    const bestForL = s.best_for_text.toLowerCase();
-    const whatL = s.what_it_means.toLowerCase();
-    const movesL = s.signature_moves.join(" ").toLowerCase();
-    const rulesL = s.rules.join(" ").toLowerCase();
-    const typefacesL = s.typefaces.join(" ").toLowerCase();
-    let score = 0;
-    let matchedTokens = 0;
-    if (normalizedQuery.length >= 2) {
-      if (slugL === normalizedQuery || nameL === normalizedQuery) score += 30;
-      else if (nameL.includes(normalizedQuery)) score += 14;
-      if (bestForL.includes(normalizedQuery)) score += 10;
-      if (taglineL.includes(normalizedQuery)) score += 8;
-    }
-    for (const tok of tokens) {
-      let tokScore = 0;
-      if (slugL === tok || nameL === tok) tokScore += 16;
-      else if (nameL.includes(tok) || slugL.includes(tok)) tokScore += 10;
-      if (bestForL.includes(tok)) tokScore += 7;
-      if (taglineL.includes(tok)) tokScore += 6;
-      if (whatL.includes(tok)) tokScore += 4;
-      if (movesL.includes(tok) || rulesL.includes(tok)) tokScore += 3;
-      if (typefacesL.includes(tok)) tokScore += 3;
-      if (familyL.includes(tok)) tokScore += 2;
-      if (tokScore > 0) {
-        matchedTokens += 1;
-        score += tokScore;
-      }
-    }
-    if (score > 0 && (matchedTokens > 0 || tokens.length === 0)) {
-      if (tokens.length > 1 && matchedTokens === tokens.length) {
-        score += 8;
-      }
-      scored.push({ style: s, score });
-    }
-  }
-  scored.sort((a, b) => b.score - a.score || a.style.numId.localeCompare(b.style.numId));
-  const results = scored.slice(0, limit).map(({ style: s, score }) => ({
-    numId: s.numId,
-    id: s.id,
-    name: s.name,
-    family: s.category,
-    tagline: s.tagline,
-    best_for: s.best_for_text,
-    palette: [...s.paletteHexes],
-    typefaces: [...s.typefaces],
-    score
-  }));
-  if (results.length === 0) {
-    const safeEcho = sanitizeSafeText(safeQuery, 60).replace(/["\\]/g, "");
-    return {
-      results: [],
-      hint: `No styles matched "${safeEcho}". Try broader keywords (e.g. "minimal", "dashboard", "retro", "editorial") or call list_styles to browse all 28 styles.`
-    };
-  }
-  return { results };
-}
-var MOOD_FONT_MAP = [
-  { keywords: ["luxury", "editorial", "magazine", "serif", "heritage", "elegant", "fashion"], fontIds: ["playfair-editorial", "cinzel-luxury", "source-serif-literary", "fraunces-warm"] },
-  { keywords: ["minimal", "clean", "swiss", "saas", "modern", "bento", "product"], fontIds: ["inter-modern", "plus-jakarta", "dm-sans", "outfit-contemporary"] },
-  { keywords: ["bold", "brutal", "brutalist", "loud", "punchy", "expressive", "maximal", "y2k"], fontIds: ["syne-expressive", "bricolage-punchy", "space-grotesk"] },
-  { keywords: ["retro", "terminal", "code", "developer", "cyber", "arcade", "pixel", "mono"], fontIds: ["jetbrains-terminal", "ibm-plex-retro", "pixel-arcade", "space-grotesk"] },
-  { keywords: ["warm", "organic", "boho", "wabi", "craft", "friendly", "playful"], fontIds: ["fraunces-warm", "dm-sans", "bricolage-punchy"] }
-];
-function suggestFontPairings(index2, styleIdOrMood) {
-  const safeInput = styleIdOrMood.slice(0, 80);
-  const byStyle = resolveStyleEntry(index2, safeInput);
-  if (byStyle) {
-    const defaultFont = index2.fontsById.get(byStyle.defaults.fontId);
-    const tokens2 = tokenizeQuery(`${byStyle.category} ${byStyle.name} ${byStyle.typefaces.join(" ")}`);
-    const relatedIds = /* @__PURE__ */ new Set();
-    for (const rule of MOOD_FONT_MAP) {
-      if (rule.keywords.some((k) => tokens2.some((t) => t.includes(k) || k.includes(t)))) {
-        rule.fontIds.forEach((id) => relatedIds.add(id));
-      }
-    }
-    const alternatives = Array.from(relatedIds).filter((id) => id !== byStyle.defaults.fontId).map((id) => index2.fontsById.get(id)).filter((f) => Boolean(f)).slice(0, 4);
-    return {
-      matchedBy: "style",
-      style: { id: byStyle.id, name: byStyle.name, defaultFontId: byStyle.defaults.fontId },
-      primary: defaultFont ? [defaultFont] : [],
-      alternatives
-    };
-  }
-  const tokens = tokenizeQuery(safeInput);
-  const scoredFonts = /* @__PURE__ */ new Map();
-  for (const rule of MOOD_FONT_MAP) {
-    const hits = rule.keywords.filter((k) => tokens.some((t) => t.includes(k) || k.includes(t))).length;
-    if (hits > 0) {
-      rule.fontIds.forEach((id, idx) => {
-        scoredFonts.set(id, (scoredFonts.get(id) ?? 0) + hits * 10 - idx);
-      });
-    }
-  }
-  for (const font of index2.dataset.fonts) {
-    const hay = `${font.id} ${font.name} ${font.heading} ${font.body}`.toLowerCase();
-    for (const t of tokens) {
-      if (hay.includes(t)) {
-        scoredFonts.set(font.id, (scoredFonts.get(font.id) ?? 0) + 8);
-      }
-    }
-  }
-  const ranked = Array.from(scoredFonts.entries()).sort((a, b) => b[1] - a[1]).map(([id]) => index2.fontsById.get(id)).filter((f) => Boolean(f));
-  if (ranked.length === 0) {
-    const safeEcho = sanitizeSafeText(safeInput, 60).replace(/["\\]/g, "");
-    return {
-      matchedBy: "mood",
-      primary: [],
-      alternatives: [],
-      hint: `No font pairings matched "${safeEcho}". Try a style slug (e.g. "editorial-design") or mood ("minimal", "luxury", "retro", "bold", "warm"), or call list_font_pairs.`
-    };
-  }
-  return {
-    matchedBy: "mood",
-    primary: ranked.slice(0, 2),
-    alternatives: ranked.slice(2, 5)
-  };
-}
 
 // core/mcpServer.ts
 var MAX_RESPONSE_BYTES = 48 * 1024;
@@ -6226,23 +6307,26 @@ function createDesignListMcpServer(index2, options = {}) {
   server.registerTool(
     "compose_design_system",
     {
-      title: "Compose Modular Design System",
-      description: "Explore and merge any style, palette, font pair, blueprint, geometry, custom color/geometry overrides, and feature upgrades into tokens JSON, CSS variables, Tailwind config, an adaptable AI prompt, and a Studio link. Nothing is fixed or compulsory.",
+      title: "Compose Design System",
+      description: "Merge any style, optional palette/hex overrides, font pair/weight overrides, geometry overrides, blueprint, motion, and custom upgrades into tokens JSON, CSS variables, Tailwind config, modular AI prompt, and a Studio link. Presets are non-compulsory starting points.",
       inputSchema: z2.strictObject({
-        styleId: SafeIdSchema.describe("Base style 2-digit ID or slug"),
-        paletteId: SafeIdSchema.optional().describe("Optional palette ID override (mix freely across styles)"),
-        paletteOverrides: PaletteOverridesSchema.optional().describe(
-          "Optional custom hex overrides ({ accent, accent2, bg, surface, surface2, text, border, ... })"
-        ),
+        styleId: SafeIdSchema.describe("Style 2-digit ID or slug"),
+        paletteId: SafeIdSchema.optional().describe("Optional base palette ID override"),
         fontPairId: SafeIdSchema.optional().describe("Optional font pair ID override"),
-        blueprintId: SafeIdSchema.optional().describe("Optional blueprint starting scaffold ID"),
+        blueprintId: SafeIdSchema.optional().describe("Optional blueprint ID"),
         radius: z2.number().int().min(0).max(64).optional().describe("Optional border radius (0-64px)"),
-        gap: z2.number().int().min(0).max(64).optional().describe("Optional layout gap (0-64px)"),
-        borderWidth: z2.number().int().min(0).max(16).optional().describe("Optional border width (0-16px)"),
-        shadow: z2.enum(["none", "soft", "hard", "glow"]).optional().describe("Optional shadow mode"),
-        blur: z2.number().int().min(0).max(64).optional().describe("Optional glass backdrop blur (0-64px)"),
         motion: z2.enum(["none", "subtle", "expressive"]).optional().describe("Optional motion preset"),
-        upgrades: z2.array(SafeSingleLineText(200)).min(1).max(10).optional().describe("Optional modular upgrades/extensions to include in the generated build prompt")
+        paletteOverrides: PaletteOverridesSchema.optional().describe("Optional hex color overrides (bg, surface, surface2, text, muted, accent, accent2, border)"),
+        geometryOverrides: z2.strictObject({
+          radius: z2.number().finite().min(0).max(64),
+          gap: z2.number().finite().min(0).max(64),
+          borderWidth: z2.number().finite().min(0).max(16),
+          shadow: z2.enum(["none", "soft", "hard", "glow"]),
+          blur: z2.number().finite().min(0).max(64)
+        }).partial().optional().describe("Optional partial geometry overrides"),
+        fontOverrides: FontOverridesSchema.optional().describe("Optional typography weight/tracking overrides"),
+        upgrades: z2.array(SafeSingleLineText(200)).max(12).optional().describe("Optional modular upgrade requirements to weave into the generated prompt"),
+        customInstructions: SafeSingleLineText(500).optional().describe("Optional custom instructions for extending or remixing this design system")
       }),
       annotations: READ_ONLY_ANNOTATIONS
     },
@@ -6250,34 +6334,28 @@ function createDesignListMcpServer(index2, options = {}) {
       async ({
         styleId,
         paletteId,
-        paletteOverrides,
         fontPairId,
         blueprintId,
         radius,
-        gap,
-        borderWidth,
-        shadow,
-        blur,
         motion,
-        upgrades
+        paletteOverrides,
+        geometryOverrides,
+        fontOverrides,
+        upgrades,
+        customInstructions
       }) => {
-        const hasGeoOverrides = radius !== void 0 || gap !== void 0 || borderWidth !== void 0 || shadow !== void 0 || blur !== void 0;
         const composed = composeDesignSystem(index2, {
           styleId,
           paletteId,
-          paletteOverrides,
           fontPairId,
           blueprintId,
           radius,
-          geometryOverrides: hasGeoOverrides ? {
-            ...radius !== void 0 ? { radius } : {},
-            ...gap !== void 0 ? { gap } : {},
-            ...borderWidth !== void 0 ? { borderWidth } : {},
-            ...shadow !== void 0 ? { shadow } : {},
-            ...blur !== void 0 ? { blur } : {}
-          } : void 0,
           motion,
+          paletteOverrides,
+          geometryOverrides,
+          fontOverrides,
           upgrades,
+          customInstructions,
           studioBaseUrl: studioBaseUrl2
         });
         return formatResponse(composed);
@@ -6287,51 +6365,52 @@ function createDesignListMcpServer(index2, options = {}) {
   server.registerTool(
     "compose_bento",
     {
-      title: "Compose & Upgrade Modular Bento Grid",
-      description: "Generate an extensible Bento Grid blueprint using any style, font, custom columns/gaps/radii/shadows, color overrides, and per-cell widget upgrade hints\u2014designed as an adaptable starting scaffold rather than a fixed layout.",
+      title: "Compose Bento Grid",
+      description: "Generate a modular, customizable Bento Grid layout blueprint and Tailwind CSS classes using the chosen style and palette tokens, with optional column count, row height, custom spans, color/geometry overrides, and feature upgrades.",
       inputSchema: z2.strictObject({
         title: SafeSingleLineText(120).optional().describe("Section or dashboard title"),
-        styleId: SafeIdSchema.optional().describe("Any style ID or slug to cross-mix onto Bento (defaults to bento-grid)"),
+        styleId: SafeIdSchema.optional().describe("Style ID or slug (defaults to bento-grid)"),
         paletteId: SafeIdSchema.optional().describe("Optional palette ID override"),
-        paletteOverrides: PaletteOverridesSchema.optional().describe("Optional custom hex color overrides"),
-        fontPairId: SafeIdSchema.optional().describe("Optional font pairing ID override"),
-        columns: z2.number().int().min(2).max(6).optional().describe("Desktop grid column count (2-6, default 4)"),
-        gap: z2.number().int().min(0).max(64).optional().describe("Grid gap in px (0-64)"),
-        radius: z2.number().int().min(0).max(64).optional().describe("Cell corner radius in px (0-64)"),
-        shadow: z2.enum(["none", "soft", "hard", "glow"]).optional().describe("Cell elevation style"),
-        motion: z2.enum(["none", "subtle", "expressive"]).optional().describe("Motion intensity preset"),
+        columns: z2.number().int().min(2).max(6).optional().describe("Modular grid columns on desktop (2-6, default 4)"),
+        rowHeight: z2.number().int().min(100).max(320).optional().describe("Base row height in px (100-320, default 160)"),
+        paletteOverrides: PaletteOverridesSchema.optional().describe("Optional custom hex overrides for bg/surface/accent/text/border"),
+        geometryOverrides: z2.strictObject({
+          radius: z2.number().finite().min(0).max(64),
+          gap: z2.number().finite().min(0).max(64),
+          borderWidth: z2.number().finite().min(0).max(16),
+          shadow: z2.enum(["none", "soft", "hard", "glow"]),
+          blur: z2.number().finite().min(0).max(64)
+        }).partial().optional().describe("Optional partial geometry overrides"),
+        upgrades: z2.array(SafeSingleLineText(200)).max(12).optional().describe("Optional modular Bento upgrades (e.g. interactive filters, live charts, \u2318K search)"),
         cards: z2.array(
           z2.strictObject({
             title: SafeSingleLineText(120),
             type: z2.enum(["hero", "wide_metric", "tall_preview", "compact_badge"]),
             description: SafeSingleLineText(300).optional(),
-            colSpan: z2.number().int().min(1).max(6).optional().describe("Custom column span override (1-6)"),
-            rowSpan: z2.number().int().min(1).max(4).optional().describe("Custom row span override (1-4)"),
-            moduleKind: z2.enum(["kpi", "chart", "interactive_tab", "media", "feed", "action", "custom"]).optional().describe("Interactive module type inside this Bento cell"),
-            upgradeHint: SafeSingleLineText(240).optional().describe("Custom interactive upgrade note for this cell")
+            colSpan: z2.number().int().min(1).max(6).optional(),
+            rowSpan: z2.number().int().min(1).max(4).optional(),
+            interactive: z2.boolean().optional(),
+            badge: SafeSingleLineText(40).optional(),
+            motionHint: SafeSingleLineText(64).optional()
           })
-        ).min(1).max(24).describe("Cards to place into the modular Bento grid (1-24)")
+        ).min(1).max(24).describe("Cards to place into the Bento grid (1-24)")
       }),
       annotations: READ_ONLY_ANNOTATIONS
     },
-    safeTool(
-      async ({ title, styleId, paletteId, paletteOverrides, fontPairId, columns, gap, radius, shadow, motion, cards }) => {
-        const result = composeBentoBoard(index2, {
-          title,
-          styleId,
-          paletteId,
-          paletteOverrides,
-          fontPairId,
-          columns,
-          gap,
-          radius,
-          shadow,
-          motion,
-          cards
-        });
-        return formatResponse(result);
-      }
-    )
+    safeTool(async ({ title, styleId, paletteId, columns, rowHeight, paletteOverrides, geometryOverrides, upgrades, cards }) => {
+      const result = composeBentoBoard(index2, {
+        title,
+        styleId,
+        paletteId,
+        columns,
+        rowHeight,
+        paletteOverrides,
+        geometryOverrides,
+        upgrades,
+        cards
+      });
+      return formatResponse(result);
+    })
   );
   server.registerTool(
     "get_audit_rubric",
@@ -6411,6 +6490,28 @@ function createDesignListMcpServer(index2, options = {}) {
         return errorResult(`Motion effect "${sanitizeSafeText(id, 64)}" not found.`);
       }
       return formatResponse(fx);
+    })
+  );
+  server.registerTool(
+    "explore_combinations",
+    {
+      title: "Explore Modular Design Combinations",
+      description: "Discover top modular combinations of style, palette, font pair, blueprint, motion effects, and upgrade ideas tailored to a product goal. All returned presets are non-compulsory starting recipes ready to remix or customize.",
+      inputSchema: z2.strictObject({
+        goal: SafeTextQuerySchema.describe('Product or UI goal (e.g. "SaaS analytics bento with dark glow", "calm editorial portfolio")'),
+        motionMood: z2.enum(["subtle", "expressive", "buffering", "3d", "clean"]).optional().describe("Optional motion feel focus"),
+        limit: z2.number().int().min(1).max(6).optional().describe("Number of ranked combinations to return (1-6, default 3)")
+      }),
+      annotations: READ_ONLY_ANNOTATIONS
+    },
+    safeTool(async ({ goal, motionMood, limit }) => {
+      const result = exploreCombinations(index2, {
+        goal,
+        motionMood,
+        limit,
+        studioBaseUrl: studioBaseUrl2
+      });
+      return formatResponse(result);
     })
   );
   server.registerResource(

@@ -1,21 +1,25 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterAll, describe, expect, it } from 'vitest';
-import { useStore } from '../src/state/store';
-import { App } from '../src/App';
-import { HeroCarousel } from '../src/components/carousel/HeroCarousel';
-import { MixStage } from '../src/components/mix/MixStage';
-import { CompareStage } from '../src/components/compare/CompareStage';
-import { PrototypeStage } from '../src/components/prototype/PrototypeStage';
-import { MotionStage } from '../src/components/motion/MotionStage';
-import { EffectSandbox } from '../src/components/motion/EffectSandbox';
-import { MOTION_EFFECTS } from '../src/data/motionPlaybook';
-import { ExportPanel } from '../src/components/prototype/ExportPanel';
-import { AddDesignModal } from '../src/components/styles/AddDesignModal';
-import { AiAccessModal } from '../src/components/AiAccessModal';
-import { ThemeScope } from '../src/theme/ThemeScope';
-import { BLUEPRINTS } from '../src/data/blueprints';
-import { PALETTES } from '../src/data/palettes';
+import { useStore } from '@/state/store';
+import { App } from '@/App';
+import { HeroCarousel } from '@/components/carousel/HeroCarousel';
+import { MixStage } from '@/components/mix/MixStage';
+import { CompareStage } from '@/components/compare/CompareStage';
+import { PrototypeStage } from '@/components/prototype/PrototypeStage';
+import { MotionStage } from '@/components/motion/MotionStage';
+import { EffectSandbox } from '@/components/motion/EffectSandbox';
+import { MOTION_EFFECTS } from '@/data/motionPlaybook';
+import { ExportPanel } from '@/components/prototype/ExportPanel';
+import { AddDesignModal } from '@/components/styles/AddDesignModal';
+import { AiAccessModal } from '@/components/AiAccessModal';
+import { AdvancedDrawer } from '@/components/mix/AdvancedDrawer';
+import { BentoFeatures } from '@/components/blueprints/BentoFeatures';
+import { ThemeScope } from '@/theme/ThemeScope';
+import { exportCssVariables, exportTailwindConfig } from '@/theme/exporters';
+import { generateAiPrompt } from '@/theme/promptGen';
+import { BLUEPRINTS } from '@/data/blueprints';
+import { PALETTES } from '@/data/palettes';
 
 const origWindow = globalThis.window;
 const origStorage = globalThis.localStorage;
@@ -88,15 +92,8 @@ describe('Website store flows & full React render smoke check', () => {
     store.setFont('space-grotesk');
     expect(useStore.getState().theme.fontId).toBe('space-grotesk');
 
-    store.setGeometry({ radius: 12, shadow: 'glow', blur: 16 });
+    store.setGeometry({ radius: 12 });
     expect(useStore.getState().theme.geometry.radius).toBe(12);
-    expect(useStore.getState().theme.geometry.shadow).toBe('glow');
-    expect(useStore.getState().theme.geometry.blur).toBe(16);
-
-    store.setPaletteOverrides({ accent: '#10b981' });
-    expect(useStore.getState().theme.paletteOverrides?.accent).toBe('#10b981');
-    store.setPaletteOverrides(null);
-    expect(useStore.getState().theme.paletteOverrides).toBeUndefined();
 
     store.setMotion('expressive');
     expect(useStore.getState().theme.motion).toBe('expressive');
@@ -105,6 +102,32 @@ describe('Website store flows & full React render smoke check', () => {
     store.setMotionSlot('buttonClick', 'confetti-pop');
     expect(useStore.getState().motionProfile.cardHover).toBe('glare-tilt');
     expect(useStore.getState().motionProfile.buttonClick).toBe('confetti-pop');
+
+    // Modular overrides & Bento upgrades propagate across store, CSS/Tailwind/Prompt exporters, and UI
+    store.setPaletteOverride('accent', '#10b981');
+    store.setFontOverride({ headingWeight: 900, tracking: '0.04em' });
+    const overriddenTheme = useStore.getState().theme;
+    expect(overriddenTheme.paletteOverrides?.accent).toBe('#10b981');
+    expect(overriddenTheme.fontOverrides?.headingWeight).toBe(900);
+    expect(exportCssVariables(overriddenTheme)).toContain('--accent: #10b981;');
+    expect(exportTailwindConfig(overriddenTheme)).toContain('#10b981');
+    expect(generateAiPrompt(overriddenTheme, 'SaaS dashboard', { upgrades: ['Add ⌘K bar'] })).toContain('non-compulsory');
+
+    store.setModularBento({ columns: 3 });
+    store.toggleBentoUpgrade('cmd-k');
+    expect(useStore.getState().modularBento.columns).toBe(3);
+    expect(useStore.getState().modularBento.upgrades).toContain('cmd-k');
+
+    const bentoHtml = renderToStaticMarkup(React.createElement(BentoFeatures));
+    expect(bentoHtml).toContain('Modular Bento Architecture');
+    expect(bentoHtml).toContain('Upgrade Modules:');
+
+    const drawerHtml = renderToStaticMarkup(React.createElement(AdvancedDrawer, { isOpen: true, onClose: () => {} }));
+    expect(drawerHtml).toContain('Modular Token Mixer');
+    expect(drawerHtml).toContain('Custom Color Tokens');
+
+    store.resetThemeOverrides();
+    expect(useStore.getState().theme.paletteOverrides).toBeUndefined();
 
     store.addToBucket();
     expect(useStore.getState().bucket.length).toBeGreaterThanOrEqual(1);

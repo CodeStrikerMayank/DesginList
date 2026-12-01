@@ -65,10 +65,27 @@ export type StyleDef = {
   customCss?: string;
 };
 
+export type PaletteOverrideKeys =
+  | 'bg'
+  | 'surface'
+  | 'surface2'
+  | 'text'
+  | 'muted'
+  | 'accent'
+  | 'accent2'
+  | 'border';
+
+export type PaletteOverrides = Partial<Pick<Palette, PaletteOverrideKeys>>;
+
+export type FontOverrides = {
+  headingWeight?: number;
+  bodyWeight?: number;
+  tracking?: string;
+};
+
 export type Theme = {
   styleId: string;
   paletteId: string;
-  paletteOverrides?: Partial<Palette>;
   fontId: string;
   geometry: Geometry;
   motion: MotionLevel;
@@ -78,6 +95,8 @@ export type Theme = {
     font: boolean;
     geometry: boolean;
   };
+  paletteOverrides?: PaletteOverrides;
+  fontOverrides?: FontOverrides;
 };
 
 export type BlueprintGroup =

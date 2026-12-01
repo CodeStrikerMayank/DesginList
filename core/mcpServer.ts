@@ -11,11 +11,18 @@ import {
   composeBentoBoard,
   composeDesignSystem,
   DEFAULT_STUDIO_BASE_URL,
+  exploreCombinations,
   resolveStyleEntry,
   sanitizeSafeText,
   validateSafeBaseUrl,
 } from './compose.js';
-import { isSafeKey, PaletteOverridesSchema, RubricIdSchema, SafeIdSchema } from './schemas.js';
+import {
+  FontOverridesSchema,
+  isSafeKey,
+  PaletteOverridesSchema,
+  RubricIdSchema,
+  SafeIdSchema,
+} from './schemas.js';
 import { searchStyles, suggestFontPairings } from './search.js';
 import type { DesignIndex } from './types.js';
 
@@ -394,29 +401,37 @@ export function createDesignListMcpServer(
   server.registerTool(
     'compose_design_system',
     {
-      title: 'Compose Modular Design System',
+      title: 'Compose Design System',
       description:
-        'Explore and merge any style, palette, font pair, blueprint, geometry, custom color/geometry overrides, and feature upgrades into tokens JSON, CSS variables, Tailwind config, an adaptable AI prompt, and a Studio link. Nothing is fixed or compulsory.',
+        'Merge any style, optional palette/hex overrides, font pair/weight overrides, geometry overrides, blueprint, motion, and custom upgrades into tokens JSON, CSS variables, Tailwind config, modular AI prompt, and a Studio link. Presets are non-compulsory starting points.',
       inputSchema: z.strictObject({
-        styleId: SafeIdSchema.describe('Base style 2-digit ID or slug'),
-        paletteId: SafeIdSchema.optional().describe('Optional palette ID override (mix freely across styles)'),
-        paletteOverrides: PaletteOverridesSchema.optional().describe(
-          'Optional custom hex overrides ({ accent, accent2, bg, surface, surface2, text, border, ... })'
-        ),
+        styleId: SafeIdSchema.describe('Style 2-digit ID or slug'),
+        paletteId: SafeIdSchema.optional().describe('Optional base palette ID override'),
         fontPairId: SafeIdSchema.optional().describe('Optional font pair ID override'),
-        blueprintId: SafeIdSchema.optional().describe('Optional blueprint starting scaffold ID'),
+        blueprintId: SafeIdSchema.optional().describe('Optional blueprint ID'),
         radius: z.number().int().min(0).max(64).optional().describe('Optional border radius (0-64px)'),
-        gap: z.number().int().min(0).max(64).optional().describe('Optional layout gap (0-64px)'),
-        borderWidth: z.number().int().min(0).max(16).optional().describe('Optional border width (0-16px)'),
-        shadow: z.enum(['none', 'soft', 'hard', 'glow']).optional().describe('Optional shadow mode'),
-        blur: z.number().int().min(0).max(64).optional().describe('Optional glass backdrop blur (0-64px)'),
         motion: z.enum(['none', 'subtle', 'expressive']).optional().describe('Optional motion preset'),
+        paletteOverrides: PaletteOverridesSchema.optional().describe('Optional hex color overrides (bg, surface, surface2, text, muted, accent, accent2, border)'),
+        geometryOverrides: z
+          .strictObject({
+            radius: z.number().finite().min(0).max(64),
+            gap: z.number().finite().min(0).max(64),
+            borderWidth: z.number().finite().min(0).max(16),
+            shadow: z.enum(['none', 'soft', 'hard', 'glow']),
+            blur: z.number().finite().min(0).max(64),
+          })
+          .partial()
+          .optional()
+          .describe('Optional partial geometry overrides'),
+        fontOverrides: FontOverridesSchema.optional().describe('Optional typography weight/tracking overrides'),
         upgrades: z
           .array(SafeSingleLineText(200))
-          .min(1)
-          .max(10)
+          .max(12)
           .optional()
-          .describe('Optional modular upgrades/extensions to include in the generated build prompt'),
+          .describe('Optional modular upgrade requirements to weave into the generated prompt'),
+        customInstructions: SafeSingleLineText(500)
+          .optional()
+          .describe('Optional custom instructions for extending or remixing this design system'),
       }),
       annotations: READ_ONLY_ANNOTATIONS,
     },
@@ -424,41 +439,28 @@ export function createDesignListMcpServer(
       async ({
         styleId,
         paletteId,
-        paletteOverrides,
         fontPairId,
         blueprintId,
         radius,
-        gap,
-        borderWidth,
-        shadow,
-        blur,
         motion,
+        paletteOverrides,
+        geometryOverrides,
+        fontOverrides,
         upgrades,
+        customInstructions,
       }) => {
-        const hasGeoOverrides =
-          radius !== undefined ||
-          gap !== undefined ||
-          borderWidth !== undefined ||
-          shadow !== undefined ||
-          blur !== undefined;
         const composed = composeDesignSystem(index, {
           styleId,
           paletteId,
-          paletteOverrides,
           fontPairId,
           blueprintId,
           radius,
-          geometryOverrides: hasGeoOverrides
-            ? {
-                ...(radius !== undefined ? { radius } : {}),
-                ...(gap !== undefined ? { gap } : {}),
-                ...(borderWidth !== undefined ? { borderWidth } : {}),
-                ...(shadow !== undefined ? { shadow } : {}),
-                ...(blur !== undefined ? { blur } : {}),
-              }
-            : undefined,
           motion,
+          paletteOverrides,
+          geometryOverrides,
+          fontOverrides,
           upgrades,
+          customInstructions,
           studioBaseUrl,
         });
         return formatResponse(composed);
@@ -470,61 +472,65 @@ export function createDesignListMcpServer(
   server.registerTool(
     'compose_bento',
     {
-      title: 'Compose & Upgrade Modular Bento Grid',
+      title: 'Compose Bento Grid',
       description:
-        'Generate an extensible Bento Grid blueprint using any style, font, custom columns/gaps/radii/shadows, color overrides, and per-cell widget upgrade hints—designed as an adaptable starting scaffold rather than a fixed layout.',
+        'Generate a modular, customizable Bento Grid layout blueprint and Tailwind CSS classes using the chosen style and palette tokens, with optional column count, row height, custom spans, color/geometry overrides, and feature upgrades.',
       inputSchema: z.strictObject({
         title: SafeSingleLineText(120).optional().describe('Section or dashboard title'),
-        styleId: SafeIdSchema.optional().describe('Any style ID or slug to cross-mix onto Bento (defaults to bento-grid)'),
+        styleId: SafeIdSchema.optional().describe('Style ID or slug (defaults to bento-grid)'),
         paletteId: SafeIdSchema.optional().describe('Optional palette ID override'),
-        paletteOverrides: PaletteOverridesSchema.optional().describe('Optional custom hex color overrides'),
-        fontPairId: SafeIdSchema.optional().describe('Optional font pairing ID override'),
-        columns: z.number().int().min(2).max(6).optional().describe('Desktop grid column count (2-6, default 4)'),
-        gap: z.number().int().min(0).max(64).optional().describe('Grid gap in px (0-64)'),
-        radius: z.number().int().min(0).max(64).optional().describe('Cell corner radius in px (0-64)'),
-        shadow: z.enum(['none', 'soft', 'hard', 'glow']).optional().describe('Cell elevation style'),
-        motion: z.enum(['none', 'subtle', 'expressive']).optional().describe('Motion intensity preset'),
+        columns: z.number().int().min(2).max(6).optional().describe('Modular grid columns on desktop (2-6, default 4)'),
+        rowHeight: z.number().int().min(100).max(320).optional().describe('Base row height in px (100-320, default 160)'),
+        paletteOverrides: PaletteOverridesSchema.optional().describe('Optional custom hex overrides for bg/surface/accent/text/border'),
+        geometryOverrides: z
+          .strictObject({
+            radius: z.number().finite().min(0).max(64),
+            gap: z.number().finite().min(0).max(64),
+            borderWidth: z.number().finite().min(0).max(16),
+            shadow: z.enum(['none', 'soft', 'hard', 'glow']),
+            blur: z.number().finite().min(0).max(64),
+          })
+          .partial()
+          .optional()
+          .describe('Optional partial geometry overrides'),
+        upgrades: z
+          .array(SafeSingleLineText(200))
+          .max(12)
+          .optional()
+          .describe('Optional modular Bento upgrades (e.g. interactive filters, live charts, ⌘K search)'),
         cards: z
           .array(
             z.strictObject({
               title: SafeSingleLineText(120),
               type: z.enum(['hero', 'wide_metric', 'tall_preview', 'compact_badge']),
               description: SafeSingleLineText(300).optional(),
-              colSpan: z.number().int().min(1).max(6).optional().describe('Custom column span override (1-6)'),
-              rowSpan: z.number().int().min(1).max(4).optional().describe('Custom row span override (1-4)'),
-              moduleKind: z
-                .enum(['kpi', 'chart', 'interactive_tab', 'media', 'feed', 'action', 'custom'])
-                .optional()
-                .describe('Interactive module type inside this Bento cell'),
-              upgradeHint: SafeSingleLineText(240)
-                .optional()
-                .describe('Custom interactive upgrade note for this cell'),
+              colSpan: z.number().int().min(1).max(6).optional(),
+              rowSpan: z.number().int().min(1).max(4).optional(),
+              interactive: z.boolean().optional(),
+              badge: SafeSingleLineText(40).optional(),
+              motionHint: SafeSingleLineText(64).optional(),
             })
           )
           .min(1)
           .max(24)
-          .describe('Cards to place into the modular Bento grid (1-24)'),
+          .describe('Cards to place into the Bento grid (1-24)'),
       }),
       annotations: READ_ONLY_ANNOTATIONS,
     },
-    safeTool(
-      async ({ title, styleId, paletteId, paletteOverrides, fontPairId, columns, gap, radius, shadow, motion, cards }) => {
-        const result = composeBentoBoard(index, {
-          title,
-          styleId,
-          paletteId,
-          paletteOverrides,
-          fontPairId,
-          columns,
-          gap,
-          radius,
-          shadow,
-          motion,
-          cards,
-        });
-        return formatResponse(result);
-      }
-    )
+    safeTool(async ({ title, styleId, paletteId, columns, rowHeight, paletteOverrides, geometryOverrides, upgrades, cards }) => {
+      const result = composeBentoBoard(index, {
+        title,
+        styleId,
+        paletteId,
+        columns,
+        rowHeight,
+        paletteOverrides,
+        geometryOverrides,
+        upgrades,
+        cards,
+      });
+      return formatResponse(result);
+    })
   );
 
   // 11. get_audit_rubric
@@ -613,6 +619,31 @@ export function createDesignListMcpServer(
         return errorResult(`Motion effect "${sanitizeSafeText(id, 64)}" not found.`);
       }
       return formatResponse(fx);
+    })
+  );
+
+  // 14. explore_combinations
+  server.registerTool(
+    'explore_combinations',
+    {
+      title: 'Explore Modular Design Combinations',
+      description:
+        'Discover top modular combinations of style, palette, font pair, blueprint, motion effects, and upgrade ideas tailored to a product goal. All returned presets are non-compulsory starting recipes ready to remix or customize.',
+      inputSchema: z.strictObject({
+        goal: SafeTextQuerySchema.describe('Product or UI goal (e.g. "SaaS analytics bento with dark glow", "calm editorial portfolio")'),
+        motionMood: z.enum(['subtle', 'expressive', 'buffering', '3d', 'clean']).optional().describe('Optional motion feel focus'),
+        limit: z.number().int().min(1).max(6).optional().describe('Number of ranked combinations to return (1-6, default 3)'),
+      }),
+      annotations: READ_ONLY_ANNOTATIONS,
+    },
+    safeTool(async ({ goal, motionMood, limit }) => {
+      const result = exploreCombinations(index, {
+        goal,
+        motionMood,
+        limit,
+        studioBaseUrl,
+      });
+      return formatResponse(result);
     })
   );
 

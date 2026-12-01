@@ -1,20 +1,31 @@
 import React, { useState } from 'react';
-import { 
-  Zap, 
-  Lock, 
-  Globe2, 
-  Server, 
+import {
+  Zap,
+  Lock,
+  Globe2,
+  Server,
   HelpCircle,
-  EyeOff
+  EyeOff,
+  Terminal,
+  Activity,
+  Plus,
 } from 'lucide-react';
+import { useStore } from '@/state/store';
 
 interface BentoFeaturesProps {
   compact?: boolean;
 }
 
+const BENTO_UPGRADE_OPTIONS = [
+  { id: 'cmd-k', label: '+ ⌘K Command Bar' },
+  { id: 'live-stream', label: '+ AI Stream Buffer' },
+  { id: 'deploy-health', label: '+ Edge Pipeline' },
+] as const;
+
 export const BentoFeatures: React.FC<BentoFeaturesProps> = ({ compact = false }) => {
   const [ssoActive, setSsoActive] = useState<string>('okta');
   const [testReducedMotion, setTestReducedMotion] = useState<boolean>(false);
+  const { modularBento, setModularBento, toggleBentoUpgrade } = useStore();
 
   // Growth bars data for Tile 2
   const barHeights = [40, 65, 52, 85, 72, 95, 60, 88];
@@ -54,10 +65,10 @@ export const BentoFeatures: React.FC<BentoFeaturesProps> = ({ compact = false })
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
         <div>
           <span className="text-xs font-mono font-bold text-[var(--accent)] uppercase tracking-wider">
-            Architecture Features
+            Modular Bento Architecture · {modularBento.columns}-Col Grid
           </span>
           <h2 className="text-2xl sm:text-4xl font-black font-heading tracking-[var(--tracking)] text-[var(--text)] pt-1">
-            Everything your team needs. Nothing it does not.
+            Everything your team needs. Upgraded freely.
           </h2>
         </div>
 
@@ -75,10 +86,66 @@ export const BentoFeatures: React.FC<BentoFeaturesProps> = ({ compact = false })
         </button>
       </div>
 
-      {/* 4 Bento Tiles Layout: 2 large + 2 small */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-5 max-w-5xl mx-auto">
-        {/* Tile 1: Large Tile (7 cols) - Real-time Sync */}
-        <div className="md:col-span-7 card p-6 sm:p-8 flex flex-col justify-between space-y-6 relative overflow-hidden bg-[var(--surface)] border border-[var(--border)]">
+      {/* Live Modular Bento Controls (Columns + Add-on Upgrades) */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 p-3 rounded-[var(--radius)] bg-[var(--surface)] border border-[var(--border)] text-xs">
+        <div className="flex items-center gap-1.5">
+          <span className="text-[11px] font-mono text-[var(--muted)] mr-1">Columns:</span>
+          {([2, 3, 4] as const).map(cols => (
+            <button
+              key={cols}
+              type="button"
+              onClick={() => setModularBento({ columns: cols })}
+              className={`px-2.5 py-1 rounded-[var(--radius)] font-mono font-bold border transition-all cursor-pointer ${
+                modularBento.columns === cols
+                  ? 'bg-[var(--accent)] text-white border-[var(--accent)]'
+                  : 'bg-[var(--surface2)] text-[var(--text)] border-[var(--border)] hover:border-[var(--accent)]'
+              }`}
+            >
+              {cols} Cols
+            </button>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] font-mono text-[var(--muted)] mr-1 flex items-center gap-1">
+            <Plus className="w-3 h-3" /> Upgrade Modules:
+          </span>
+          {BENTO_UPGRADE_OPTIONS.map(opt => {
+            const active = modularBento.upgrades.includes(opt.id);
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => toggleBentoUpgrade(opt.id)}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer ${
+                  active
+                    ? 'bg-[var(--accent)] text-white border-[var(--accent)]'
+                    : 'bg-[var(--surface2)] text-[var(--muted)] border-[var(--border)] hover:text-[var(--text)]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Modular Bento Grid Layout */}
+      <div
+        className={`grid gap-5 max-w-5xl mx-auto ${
+          modularBento.columns === 2
+            ? 'grid-cols-1 md:grid-cols-2'
+            : modularBento.columns === 3
+            ? 'grid-cols-1 md:grid-cols-3'
+            : 'grid-cols-1 md:grid-cols-12'
+        }`}
+      >
+        {/* Tile 1: Large Tile - Real-time Sync */}
+        <div
+          className={`${
+            modularBento.columns === 4 ? 'md:col-span-7' : ''
+          } card p-6 sm:p-8 flex flex-col justify-between space-y-6 relative overflow-hidden bg-[var(--surface)] border border-[var(--border)]`}
+        >
           <div className="space-y-2 z-10">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[var(--success)] animate-pulse" />
@@ -104,8 +171,12 @@ export const BentoFeatures: React.FC<BentoFeaturesProps> = ({ compact = false })
           </div>
         </div>
 
-        {/* Tile 2: Live Analytics Growing Bars (5 cols) */}
-        <div className="md:col-span-5 card p-6 sm:p-8 flex flex-col justify-between space-y-6 bg-[var(--surface)] border border-[var(--border)]">
+        {/* Tile 2: Live Analytics Growing Bars */}
+        <div
+          className={`${
+            modularBento.columns === 4 ? 'md:col-span-5' : ''
+          } card p-6 sm:p-8 flex flex-col justify-between space-y-6 bg-[var(--surface)] border border-[var(--border)]`}
+        >
           <div className="space-y-1">
             <span className="text-xs font-mono uppercase font-bold text-[var(--accent)] tracking-wider">
               Telemetry
@@ -134,8 +205,12 @@ export const BentoFeatures: React.FC<BentoFeaturesProps> = ({ compact = false })
           </div>
         </div>
 
-        {/* Tile 3: 99.99% Uptime with Slowly Spinning Ring (5 cols) */}
-        <div className="md:col-span-5 card p-6 sm:p-8 flex flex-col justify-between space-y-6 bg-[var(--surface)] border border-[var(--border)]">
+        {/* Tile 3: 99.99% Uptime with Slowly Spinning Ring */}
+        <div
+          className={`${
+            modularBento.columns === 4 ? 'md:col-span-5' : ''
+          } card p-6 sm:p-8 flex flex-col justify-between space-y-6 bg-[var(--surface)] border border-[var(--border)]`}
+        >
           <div className="space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-mono text-amber-400 font-bold">
               <HelpCircle className="w-3.5 h-3.5" />
@@ -166,8 +241,12 @@ export const BentoFeatures: React.FC<BentoFeaturesProps> = ({ compact = false })
           </div>
         </div>
 
-        {/* Tile 4: SSO with Okta, Google and Azure (7 cols) */}
-        <div className="md:col-span-7 card p-6 sm:p-8 flex flex-col justify-between space-y-6 bg-[var(--surface)] border border-[var(--border)]">
+        {/* Tile 4: SSO with Okta, Google and Azure */}
+        <div
+          className={`${
+            modularBento.columns === 4 ? 'md:col-span-7' : ''
+          } card p-6 sm:p-8 flex flex-col justify-between space-y-6 bg-[var(--surface)] border border-[var(--border)]`}
+        >
           <div className="flex items-start justify-between">
             <div className="space-y-1">
               <span className="text-xs font-mono uppercase font-bold text-[var(--accent)] tracking-wider">
@@ -207,6 +286,56 @@ export const BentoFeatures: React.FC<BentoFeaturesProps> = ({ compact = false })
             ))}
           </div>
         </div>
+
+        {/* Optional Modular Upgrade Tiles toggled live by user */}
+        {modularBento.upgrades.includes('cmd-k') && (
+          <div className={`${modularBento.columns === 4 ? 'md:col-span-4' : ''} card p-6 flex flex-col justify-between space-y-4 bg-[var(--surface)] border border-[var(--border)]`}>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-mono font-bold text-[var(--accent)]">UPGRADE · ⌘K</span>
+              <Terminal className="w-4 h-4 text-[var(--accent)]" />
+            </div>
+            <div>
+              <h3 className="text-lg font-black font-heading text-[var(--text)]">Command Launcher</h3>
+              <p className="text-xs text-[var(--muted)] pt-1">Keyboard-first workspace actions &amp; quick filter.</p>
+            </div>
+            <div className="px-3 py-2 rounded-[var(--radius)] bg-[var(--surface2)] border border-[var(--border)] font-mono text-[11px] flex justify-between">
+              <span>Jump to module...</span>
+              <span className="text-[var(--accent)] font-bold">⌘K</span>
+            </div>
+          </div>
+        )}
+
+        {modularBento.upgrades.includes('live-stream') && (
+          <div className={`${modularBento.columns === 4 ? 'md:col-span-4' : ''} card p-6 flex flex-col justify-between space-y-4 bg-[var(--surface)] border border-[var(--border)]`}>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-mono font-bold text-[var(--accent)]">UPGRADE · BUFFER</span>
+              <Activity className="w-4 h-4 text-[var(--accent)]" />
+            </div>
+            <div>
+              <h3 className="text-lg font-black font-heading text-[var(--text)]">Streaming Buffer</h3>
+              <p className="text-xs text-[var(--muted)] pt-1">Live skeleton + typing indicator states ready for async streams.</p>
+            </div>
+            <div className="space-y-1.5">
+              <div className="h-2 rounded-full bg-[var(--surface2)] overflow-hidden">
+                <div className="h-full w-2/3 bg-[var(--accent)] rounded-full animate-pulse" />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {modularBento.upgrades.includes('deploy-health') && (
+          <div className={`${modularBento.columns === 4 ? 'md:col-span-4' : ''} card p-6 flex flex-col justify-between space-y-4 bg-[var(--surface)] border border-[var(--border)]`}>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-mono font-bold text-[var(--success)]">UPGRADE · EDGE</span>
+              <Server className="w-4 h-4 text-[var(--success)]" />
+            </div>
+            <div>
+              <h3 className="text-lg font-black font-heading text-[var(--text)]">Multi-Region Status</h3>
+              <p className="text-xs text-[var(--muted)] pt-1">Composable health telemetry widget added to Bento board.</p>
+            </div>
+            <div className="text-xs font-mono font-bold text-[var(--success)]">● 100% Healthy · 18ms p95</div>
+          </div>
+        )}
       </div>
     </div>
   );

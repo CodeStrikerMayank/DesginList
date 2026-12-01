@@ -2,7 +2,12 @@ import { Theme, Palette, FontPair, StyleDef } from '@/types';
 import { PALETTES } from '@/data/palettes';
 import { FONT_PAIRS } from '@/data/fonts';
 import { getAllRegisteredStyles } from '@/data/styleRegistry';
-import { computeShadow as coreComputeShadow, buildThemeVariables, mergePaletteOverrides } from '../../core/compose';
+import {
+  applyFontOverrides,
+  applyPaletteOverrides,
+  computeShadow as coreComputeShadow,
+  buildThemeVariables,
+} from '../../core/compose';
 import React from 'react';
 
 export function getResolvedTheme(theme: Theme): {
@@ -12,9 +17,13 @@ export function getResolvedTheme(theme: Theme): {
 } {
   const styles = getAllRegisteredStyles();
   const basePalette = PALETTES.find(p => p.id === theme.paletteId) || PALETTES[0];
-  const palette = mergePaletteOverrides(basePalette, theme.paletteOverrides);
-  const font = FONT_PAIRS.find(f => f.id === theme.fontId) || FONT_PAIRS[0];
+  const baseFont = FONT_PAIRS.find(f => f.id === theme.fontId) || FONT_PAIRS[0];
   const style = styles.find(s => s.id === theme.styleId) || styles[0];
+
+  const palette = applyPaletteOverrides(basePalette, theme.paletteOverrides);
+  const patchedFontMeta = applyFontOverrides(baseFont, theme.fontOverrides);
+  const font: FontPair = { ...baseFont, ...patchedFontMeta };
+
   return { palette, font, style };
 }
 

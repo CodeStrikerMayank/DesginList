@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { Theme, Geometry, Stage, StyleDef, Palette } from '@/types';
+import { Theme, Geometry, Stage, StyleDef } from '@/types';
 import { 
   getAllRegisteredStyles, 
   saveCustomStylesToStorage, 
@@ -8,7 +8,7 @@ import {
   MAX_CUSTOM_STYLES,
   MAX_CUSTOM_IMPORT_BYTES
 } from '@/data/styleRegistry';
-import { ThemeSchema, PaletteOverridesSchema } from '../../core/schemas';
+import { ThemeSchema } from '../../core/schemas';
 import { STYLES as BUILTIN_STYLES } from '@/data/styles';
 import { PALETTES } from '@/data/palettes';
 import { FONT_PAIRS } from '@/data/fonts';
@@ -92,9 +92,16 @@ export interface StyleLabState {
   blueprintId: string | null;
   motionProfile: MotionSlotProfile;
   motionReplayKey: number;
+  modularBento: {
+    columns: 2 | 3 | 4;
+    density: 'compact' | 'balanced' | 'spacious';
+    upgrades: string[];
+  };
 
   // Blueprint action
   setBlueprint: (blueprintId: string | null) => void;
+  setModularBento: (patch: Partial<{ columns: 2 | 3 | 4; density: 'compact' | 'balanced' | 'spacious'; upgrades: string[] }>) => void;
+  toggleBentoUpgrade: (upgradeId: string) => void;
 
   // Tuned Motion Profile Actions
   setMotionSlot: <K extends MotionSlotKey>(slot: K, value: MotionSlotProfile[K]) => void;
@@ -111,9 +118,12 @@ export interface StyleLabState {
   // Theme Actions
   setStyle: (styleId: string) => void;
   setPalette: (paletteId: string) => void;
-  setPaletteOverrides: (overrides: Partial<Palette> | null) => void;
   setFont: (fontId: string) => void;
   setGeometry: (geometry: Partial<Geometry>) => void;
+  setPaletteOverride: (key: keyof NonNullable<Theme['paletteOverrides']>, hex: string) => void;
+  resetPaletteOverrides: () => void;
+  setFontOverride: (patch: Partial<NonNullable<Theme['fontOverrides']>>) => void;
+  resetThemeOverrides: () => void;
   setMotion: (motion: Theme['motion']) => void;
   setViewport: (vp: 'desktop' | 'tablet' | 'mobile') => void;
   toggleLock: (slot: keyof Theme['locks']) => void;
@@ -143,6 +153,31 @@ export const useStore = create<StyleLabState>((set, get) => ({
   blueprintId: parseBlueprintFromUrl(),
   motionProfile: getRecommendedMotionForStyle(INITIAL_THEME.styleId) ?? DEFAULT_MOTION_PROFILE,
   motionReplayKey: 1,
+  modularBento: {
+    columns: 4,
+    density: 'balanced',
+    upgrades: [],
+  },
+
+  setModularBento: (patch) => {
+    set(state => ({
+      modularBento: { ...state.modularBento, ...patch },
+    }));
+  },
+
+  toggleBentoUpgrade: (upgradeId) => {
+    set(state => {
+      const exists = state.modularBento.upgrades.includes(upgradeId);
+      return {
+        modularBento: {
+          ...state.modularBento,
+          upgrades: exists
+            ? state.modularBento.upgrades.filter(u => u !== upgradeId)
+            : [...state.modularBento.upgrades, upgradeId],
+        },
+      };
+    });
+  },
 
   setMotionSlot: (slot, value) => {
     set(state => ({
@@ -324,28 +359,12 @@ export const useStore = create<StyleLabState>((set, get) => ({
     });
   },
 
-  setPaletteOverrides: (overrides: Partial<Palette> | null) => {
-    set(state => {
-      if (!overrides) {
-        const nextTheme: Theme = { ...state.theme, paletteOverrides: undefined };
-        return { theme: nextTheme };
-      }
-      const merged = { ...(state.theme.paletteOverrides ?? {}), ...overrides };
-      const parsed = PaletteOverridesSchema.safeParse(merged);
-      if (!parsed.success) return state;
-      const nextTheme: Theme = {
-        ...state.theme,
-        paletteOverrides: Object.keys(parsed.data).length > 0 ? parsed.data : undefined,
-      };
-      return { theme: nextTheme };
-    });
-  },
-
   setFont: (fontId: string) => {
     set(state => {
       const nextTheme: Theme = {
         ...state.theme,
         fontId,
+        fontOverrides: undefined,
       };
       syncThemeToUrl(nextTheme, state.blueprintId);
       return { theme: nextTheme };
@@ -364,6 +383,50 @@ export const useStore = create<StyleLabState>((set, get) => ({
       syncThemeToUrl(nextTheme, state.blueprintId);
       return { theme: nextTheme };
     });
+  },
+
+  setPaletteOverride: (key, hex) => {
+    if (!/^#[0-9A-Fa-f]{6}$/.test(hex.trim())) return;
+    set(state => ({
+      theme: {
+        ...state.theme,
+        paletteOverrides: {
+          ...(state.theme.paletteOverrides ?? {}),
+          [key]: hex.trim(),
+        },
+      },
+    }));
+  },
+
+  resetPaletteOverrides: () => {
+    set(state => ({
+      theme: {
+        ...state.theme,
+        paletteOverrides: undefined,
+      },
+    }));
+  },
+
+  setFontOverride: (patch) => {
+    set(state => ({
+      theme: {
+        ...state.theme,
+        fontOverrides: {
+          ...(state.theme.fontOverrides ?? {}),
+          ...patch,
+        },
+      },
+    }));
+  },
+
+  resetThemeOverrides: () => {
+    set(state => ({
+      theme: {
+        ...state.theme,
+        paletteOverrides: undefined,
+        fontOverrides: undefined,
+      },
+    }));
   },
 
   setMotion: (motion: Theme['motion']) => {
