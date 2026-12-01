@@ -1,8 +1,30 @@
 import { z } from 'zod';
 
+const FORBIDDEN_PROTO_KEYS = new Set([
+  '__proto__',
+  'constructor',
+  'prototype',
+  'tostring',
+  'valueof',
+  'hasownproperty',
+]);
+
+export function isSafeKey(value: string): boolean {
+  return !FORBIDDEN_PROTO_KEYS.has(value.trim().toLowerCase());
+}
+
 export const SafeIdSchema = z
   .string()
-  .regex(/^[a-z0-9-]+$/, 'ID must match ^[a-z0-9-]+$');
+  .min(1)
+  .max(64)
+  .regex(/^[a-z0-9-]+$/, 'ID must match ^[a-z0-9-]+$')
+  .refine(isSafeKey, 'Reserved identifier is not allowed');
+
+export const SafeRecordKeySchema = z
+  .string()
+  .min(1)
+  .max(64)
+  .refine(isSafeKey, 'Reserved property key is not allowed');
 
 export const HexColorSchema = z
   .string()
@@ -10,9 +32,26 @@ export const HexColorSchema = z
 
 export const CssColorSchema = z
   .string()
-  .regex(
-    /^(#[0-9A-Fa-f]{6}|rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+(\s*,\s*(0|1|0?\.\d+))?\s*\))$/,
-    'Must be #RRGGBB or rgb()/rgba()'
+  .max(64)
+  .refine((val) => {
+    if (/^#[0-9A-Fa-f]{6}$/.test(val)) return true;
+    const m = val.match(
+      /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*(0|1|0?\.\d{1,4}))?\s*\)$/
+    );
+    if (!m) return false;
+    return Number(m[1]) <= 255 && Number(m[2]) <= 255 && Number(m[3]) <= 255;
+  }, 'Must be #RRGGBB or valid rgb()/rgba()');
+
+const SAFE_CSS_FONT_RE = /^[^;{}<>\\\r\n]+$/;
+const UNSAFE_CSS_TOKEN_RE = /(url\s*\(|@import|expression\s*\(|javascript:|vbscript:)/i;
+
+export const FontStackSchema = z
+  .string()
+  .min(1)
+  .max(160)
+  .refine(
+    (v) => SAFE_CSS_FONT_RE.test(v) && !UNSAFE_CSS_TOKEN_RE.test(v),
+    'Unsafe font-family value'
   );
 
 export const StyleFamilySchema = z.enum([
@@ -34,36 +73,38 @@ export const TypefaceListSchema = z
       .max(60, 'Typeface name unexpectedly long (possible parse leak)')
       .refine((v) => !MARKDOWN_LEAK_RE.test(v), 'Contains leaked markdown headings')
   )
-  .min(1);
+  .min(1)
+  .max(20);
 
-export const CatalogEntrySchema = z.object({
+export const CatalogEntrySchema = z.strictObject({
   id: z.string().regex(/^[0-9]{2}$/, 'Catalog ID must be 2 digits'),
   slug: SafeIdSchema,
-  name: z.string().min(1),
+  name: z.string().min(1).max(120),
   family: StyleFamilySchema,
-  tagline: z.string().min(1),
-  palette: z.array(HexColorSchema).min(3),
+  tagline: z.string().min(1).max(240),
+  palette: z.array(HexColorSchema).min(3).max(12),
   typefaces: TypefaceListSchema,
-  best_for: z.string().min(1),
+  best_for: z.string().min(1).max(300),
   file: z.string().regex(/^styles\/[0-9]{2}-[a-z0-9-]+\.json$/),
 });
 
-export const CatalogSchema = z.array(CatalogEntrySchema).min(1);
+export const CatalogSchema = z.array(CatalogEntrySchema).min(1).max(200);
 
-export const StyleJsonSchema = z.object({
+export const StyleJsonSchema = z.strictObject({
   id: z.string().regex(/^[0-9]{2}$/),
   slug: SafeIdSchema,
-  name: z.string().min(1),
+  name: z.string().min(1).max(120),
   family: StyleFamilySchema,
-  tagline: z.string().min(1),
-  what_it_means: z.string().min(10),
-  signature_moves: z.array(z.string().min(1)).min(3),
-  palette: z.array(HexColorSchema).min(3),
+  tagline: z.string().min(1).max(240),
+  what_it_means: z.string().min(10).max(2000),
+  signature_moves: z.array(z.string().min(1).max(300)).min(3).max(20),
+  palette: z.array(HexColorSchema).min(3).max(12),
   typefaces: TypefaceListSchema,
-  best_for: z.string().min(1),
+  best_for: z.string().min(1).max(300),
   prompt_template: z
     .string()
     .min(20)
+    .max(4000)
     .refine(
       (v) => !SPACED_PREFIX_RE.test(v),
       'prompt_template contains spaced-letter header junk'
@@ -77,70 +118,70 @@ export const RubricIdSchema = z.enum([
   'find-animation-opportunities',
 ]);
 
-export const AccessibilityRubricSchema = z.object({
+export const AccessibilityRubricSchema = z.strictObject({
   id: z.literal('accessibility-review'),
-  name: z.string().min(1),
-  role: z.string().min(1),
-  description: z.string().min(1),
-  checklist: z.object({
-    perceivable: z.array(z.string().min(1)).min(1),
-    operable: z.array(z.string().min(1)).min(1),
-    understandable_and_robust: z.array(z.string().min(1)).min(1),
+  name: z.string().min(1).max(120),
+  role: z.string().min(1).max(120),
+  description: z.string().min(1).max(1000),
+  checklist: z.strictObject({
+    perceivable: z.array(z.string().min(1).max(400)).min(1).max(20),
+    operable: z.array(z.string().min(1).max(400)).min(1).max(20),
+    understandable_and_robust: z.array(z.string().min(1).max(400)).min(1).max(20),
   }),
-  severity_ladder: z.object({
-    critical: z.string().min(1),
-    major: z.string().min(1),
-    minor: z.string().min(1),
+  severity_ladder: z.strictObject({
+    critical: z.string().min(1).max(400),
+    major: z.string().min(1).max(400),
+    minor: z.string().min(1).max(400),
   }),
 });
 
-export const BentoBoardRubricSchema = z.object({
+export const BentoBoardRubricSchema = z.strictObject({
   id: z.literal('bento-board-ui'),
-  name: z.string().min(1),
-  role: z.string().min(1),
-  description: z.string().min(1),
-  core_rules: z.object({
-    grid_foundation: z.array(z.string().min(1)).min(1),
-    asymmetry_and_hierarchy: z.record(z.string(), z.string().min(1)),
-    self_contained_compartments: z.array(z.string().min(1)).min(1),
-    surface_contrast: z.record(z.string(), z.string().min(1)),
+  name: z.string().min(1).max(120),
+  role: z.string().min(1).max(120),
+  description: z.string().min(1).max(1000),
+  core_rules: z.strictObject({
+    grid_foundation: z.array(z.string().min(1).max(400)).min(1).max(20),
+    asymmetry_and_hierarchy: z.record(SafeRecordKeySchema, z.string().min(1).max(400)),
+    self_contained_compartments: z.array(z.string().min(1).max(400)).min(1).max(20),
+    surface_contrast: z.record(SafeRecordKeySchema, z.string().min(1).max(400)),
   }),
-  deliverables: z.array(z.string().min(1)).min(1),
+  deliverables: z.array(z.string().min(1).max(400)).min(1).max(20),
 });
 
-export const BetterInterfaceRubricSchema = z.object({
+export const BetterInterfaceRubricSchema = z.strictObject({
   id: z.literal('better-interface'),
-  name: z.string().min(1),
-  author: z.string().min(1),
-  role: z.string().min(1),
-  description: z.string().min(1),
-  evaluation_dimensions: z.object({
-    layout_and_edges: z.array(z.string().min(1)).min(1),
-    typography_and_hierarchy: z.array(z.string().min(1)).min(1),
-    controls_and_affordances: z.array(z.string().min(1)).min(1),
-    spacing_and_system_tokens: z.array(z.string().min(1)).min(1),
+  name: z.string().min(1).max(120),
+  author: z.string().min(1).max(120),
+  role: z.string().min(1).max(120),
+  description: z.string().min(1).max(1000),
+  evaluation_dimensions: z.strictObject({
+    layout_and_edges: z.array(z.string().min(1).max(400)).min(1).max(20),
+    typography_and_hierarchy: z.array(z.string().min(1).max(400)).min(1).max(20),
+    controls_and_affordances: z.array(z.string().min(1).max(400)).min(1).max(20),
+    spacing_and_system_tokens: z.array(z.string().min(1).max(400)).min(1).max(20),
   }),
-  severity_ladder: z.object({
-    blocking: z.string().min(1),
-    important: z.string().min(1),
-    polish: z.string().min(1),
+  severity_ladder: z.strictObject({
+    blocking: z.string().min(1).max(400),
+    important: z.string().min(1).max(400),
+    polish: z.string().min(1).max(400),
   }),
 });
 
-export const AnimationRubricSchema = z.object({
+export const AnimationRubricSchema = z.strictObject({
   id: z.literal('find-animation-opportunities'),
-  name: z.string().min(1),
-  author: z.string().min(1),
-  role: z.string().min(1),
-  description: z.string().min(1),
-  hard_rules: z.array(z.string().min(1)).min(1),
-  four_question_gate: z.object({
-    gate_1_frequency: z.record(z.string(), z.string().min(1)),
-    gate_2_purpose: z.array(z.string().min(1)).min(1),
-    gate_3_speed_budgets: z.record(z.string(), z.string().min(1)),
-    gate_4_function: z.string().min(1),
+  name: z.string().min(1).max(120),
+  author: z.string().min(1).max(120),
+  role: z.string().min(1).max(120),
+  description: z.string().min(1).max(1000),
+  hard_rules: z.array(z.string().min(1).max(400)).min(1).max(20),
+  four_question_gate: z.strictObject({
+    gate_1_frequency: z.record(SafeRecordKeySchema, z.string().min(1).max(400)),
+    gate_2_purpose: z.array(z.string().min(1).max(400)).min(1).max(20),
+    gate_3_speed_budgets: z.record(SafeRecordKeySchema, z.string().min(1).max(400)),
+    gate_4_function: z.string().min(1).max(400),
   }),
-  deliverables: z.array(z.string().min(1)).min(1),
+  deliverables: z.array(z.string().min(1).max(400)).min(1).max(20),
 });
 
 export const RubricJsonSchema = z.discriminatedUnion('id', [
@@ -150,36 +191,56 @@ export const RubricJsonSchema = z.discriminatedUnion('id', [
   AnimationRubricSchema,
 ]);
 
-export const GeometrySchema = z.object({
-  radius: z.number().min(0).max(999),
-  gap: z.number().min(0).max(64),
-  borderWidth: z.number().min(0).max(16),
+export const GeometrySchema = z.strictObject({
+  radius: z.number().finite().min(0).max(999),
+  gap: z.number().finite().min(0).max(64),
+  borderWidth: z.number().finite().min(0).max(16),
   shadow: z.enum(['none', 'soft', 'hard', 'glow']),
-  blur: z.number().min(0).max(64),
+  blur: z.number().finite().min(0).max(64),
 });
 
 export const MotionSchema = z.enum(['none', 'subtle', 'expressive']);
 
-export const StyleDefSchema = z.object({
+export const ThemeSchema = z.strictObject({
+  styleId: SafeIdSchema,
+  paletteId: SafeIdSchema,
+  fontId: SafeIdSchema,
+  geometry: z.strictObject({
+    radius: z.number().finite().min(0).max(64),
+    gap: z.number().finite().min(0).max(64),
+    borderWidth: z.number().finite().min(0).max(16),
+    shadow: z.enum(['none', 'soft', 'hard', 'glow']),
+    blur: z.number().finite().min(0).max(64),
+  }),
+  motion: MotionSchema,
+  locks: z.strictObject({
+    style: z.boolean(),
+    palette: z.boolean(),
+    font: z.boolean(),
+    geometry: z.boolean(),
+  }),
+});
+
+export const StyleDefSchema = z.strictObject({
   id: SafeIdSchema,
-  name: z.string().min(1),
-  category: z.string().min(1),
-  tagline: z.string().min(1),
-  defaults: z.object({
+  name: z.string().trim().min(1).max(120),
+  category: z.string().trim().min(1).max(80),
+  tagline: z.string().trim().min(1).max(240),
+  defaults: z.strictObject({
     paletteId: SafeIdSchema,
     fontId: SafeIdSchema,
     geometry: GeometrySchema,
   }),
-  rules: z.array(z.string().min(1)).min(1),
-  bestFor: z.array(z.string().min(1)).min(1),
+  rules: z.array(z.string().trim().min(1).max(300)).min(1).max(20),
+  bestFor: z.array(z.string().trim().min(1).max(120)).min(1).max(20),
   variant: SafeIdSchema,
   isCustom: z.boolean().optional(),
-  customCss: z.string().optional(),
+  customCss: z.string().max(4096).optional(),
 });
 
-export const PaletteSchema = z.object({
+export const PaletteSchema = z.strictObject({
   id: SafeIdSchema,
-  name: z.string().min(1),
+  name: z.string().min(1).max(80),
   bg: HexColorSchema,
   surface: HexColorSchema,
   surface2: HexColorSchema,
@@ -192,32 +253,35 @@ export const PaletteSchema = z.object({
   border: HexColorSchema,
 });
 
-export const FontPairMetaSchema = z.object({
+export const FontPairMetaSchema = z.strictObject({
   id: SafeIdSchema,
-  name: z.string().min(1),
-  heading: z.string().min(1),
-  body: z.string().min(1),
-  mono: z.string().min(1).optional(),
+  name: z.string().min(1).max(80),
+  heading: FontStackSchema,
+  body: FontStackSchema,
+  mono: FontStackSchema.optional(),
   headingWeight: z.number().int().min(100).max(900),
   bodyWeight: z.number().int().min(100).max(900),
-  tracking: z.string().min(1),
+  tracking: z
+    .string()
+    .max(24)
+    .regex(/^-?\d+(\.\d+)?(em|rem|px)$/, 'Invalid CSS tracking value'),
 });
 
-export const BlueprintSchema = z.object({
+export const BlueprintSchema = z.strictObject({
   id: SafeIdSchema,
-  name: z.string().min(1),
+  name: z.string().min(1).max(120),
   group: z.enum([
     'Product UI',
     'Presentation & Story',
     'Marketing',
     'Industry Homepages',
   ]),
-  tagline: z.string().min(1),
-  deliverable: z.string().min(1),
+  tagline: z.string().min(1).max(240),
+  deliverable: z.string().min(1).max(240),
   interactive: z.boolean(),
-  defaults: z.object({
+  defaults: z.strictObject({
     palette: z
-      .object({
+      .strictObject({
         bg: CssColorSchema,
         surface: CssColorSchema,
         surface2: CssColorSchema,
@@ -234,19 +298,20 @@ export const BlueprintSchema = z.object({
     geometry: GeometrySchema,
     motion: MotionSchema,
   }),
-  defaultDirection: z.string().min(1),
-  unique: z.object({
-    required: z.string().min(1),
-    contentPrep: z.string().optional(),
-    layout: z.string().optional(),
-    extras: z.string().optional(),
-    acceptance: z.array(z.string().min(1)).min(1),
+  defaultDirection: z.string().min(1).max(1000),
+  unique: z.strictObject({
+    required: z.string().min(1).max(4000),
+    contentPrep: z.string().max(2000).optional(),
+    layout: z.string().max(2000).optional(),
+    extras: z.string().max(2000).optional(),
+    acceptance: z.array(z.string().min(1).max(500)).min(1).max(20),
   }),
-  blocks: z.array(z.enum(['A', 'B', 'C', 'D', 'E'])).min(1),
+  blocks: z.array(z.enum(['A', 'B', 'C', 'D', 'E'])).min(1).max(10),
   placeholders: z
     .array(z.enum(['PROJECT', 'AUDIENCE', 'APPROVED_CONTENT', 'BRAND_RULES']))
-    .min(1),
-  renderer: z.string().min(1),
+    .min(1)
+    .max(10),
+  renderer: z.string().min(1).max(80),
 });
 
 export type CatalogEntry = z.infer<typeof CatalogEntrySchema>;

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 // server/src/index.ts
-import { serveStdio } from "@modelcontextprotocol/server/stdio";
+import { serveStdio, StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 
 // data/generated/catalog.json
 var catalog_default = [
@@ -3239,12 +3239,29 @@ var rubrics_default = {
 };
 
 // core/data.ts
+function deepFreeze(value) {
+  if (value && typeof value === "object" && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    for (const prop of Object.values(value)) {
+      deepFreeze(prop);
+    }
+  }
+  return value;
+}
 function buildDesignIndex(dataset) {
+  if (!Array.isArray(dataset.styles) || dataset.styles.length === 0) {
+    throw new Error("DesignDataset must contain at least one style");
+  }
   const stylesBySlug = /* @__PURE__ */ new Map();
   const stylesByNumId = /* @__PURE__ */ new Map();
   for (const s of dataset.styles) {
-    stylesBySlug.set(s.id.toLowerCase(), s);
-    stylesByNumId.set(s.numId.toLowerCase(), s);
+    const slugKey = s.id.toLowerCase();
+    const numKey = s.numId.toLowerCase();
+    if (stylesBySlug.has(slugKey) || stylesByNumId.has(numKey)) {
+      throw new Error(`Duplicate style entry: ${s.id}`);
+    }
+    stylesBySlug.set(slugKey, s);
+    stylesByNumId.set(numKey, s);
   }
   const catalogBySlug = /* @__PURE__ */ new Map();
   const catalogByNumId = /* @__PURE__ */ new Map();
@@ -3254,14 +3271,17 @@ function buildDesignIndex(dataset) {
   }
   const palettesById = /* @__PURE__ */ new Map();
   for (const p of dataset.palettes) {
+    if (palettesById.has(p.id)) throw new Error(`Duplicate palette: ${p.id}`);
     palettesById.set(p.id, p);
   }
   const fontsById = /* @__PURE__ */ new Map();
   for (const f of dataset.fonts) {
+    if (fontsById.has(f.id)) throw new Error(`Duplicate font: ${f.id}`);
     fontsById.set(f.id, f);
   }
   const blueprintsById = /* @__PURE__ */ new Map();
   for (const b of dataset.blueprints) {
+    if (blueprintsById.has(b.id)) throw new Error(`Duplicate blueprint: ${b.id}`);
     blueprintsById.set(b.id, b);
   }
   const rubricsById = /* @__PURE__ */ new Map();
@@ -3280,7 +3300,7 @@ function buildDesignIndex(dataset) {
     rubricsById
   };
 }
-var DEFAULT_DATASET = {
+var DEFAULT_DATASET = deepFreeze({
   catalog: catalog_default,
   styles: styles_default,
   palettes: palettes_default,
@@ -3288,7 +3308,7 @@ var DEFAULT_DATASET = {
   geometry: geometry_default,
   blueprints: blueprints_default,
   rubrics: rubrics_default
-};
+});
 var cachedIndex = null;
 function getDefaultIndex() {
   if (!cachedIndex) {
@@ -3296,10 +3316,6 @@ function getDefaultIndex() {
   }
   return cachedIndex;
 }
-
-// core/mcpServer.ts
-import { McpServer, ResourceTemplate } from "@modelcontextprotocol/server";
-import { z as z2 } from "zod";
 
 // core/promptBlocks.ts
 var BLOCK_A_CONTENT_INTEGRITY = `Use [APPROVED_CONTENT] as the only source of names, dates, figures, claims and destinations. Before building, list any missing inputs. If a demonstration needs placeholder content, label it clearly as fictional. Do not invent customer quotes, rankings, partner logos, metrics or product capabilities.`;
@@ -3311,40 +3327,71 @@ var BLOCK_E_VISUAL_COMPARISON_DELIVERY = `1. Compare the result with the referen
 3. Keep logos, photos and icons as separate assets and all meaningful labels editable. List any unavailable fonts or assets and any intentional departures. Return the working files plus a concise account of implemented behavior and remaining integrations. Do not promise a pixel-identical result from the prompt alone.`;
 
 // core/compose.ts
+var DEFAULT_STUDIO_BASE_URL = "https://desginlist.rexclave66.workers.dev/";
+var CONTROL_AND_BIDI_RE = /[\u0000-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g;
+var SAFE_HEX_RE = /^#[0-9A-Fa-f]{6}$/;
+var UNSAFE_CSS_TOKEN_RE = /([;{}<>\\\r\n]|url\s*\(|@import|expression\s*\()/i;
+function sanitizeSafeText(value, maxLen = 300) {
+  return value.replace(CONTROL_AND_BIDI_RE, " ").replace(/\s+/g, " ").trim().slice(0, maxLen);
+}
+function clampFiniteInt(value, min, max, fallback) {
+  if (typeof value !== "number" || !Number.isFinite(value)) return fallback;
+  return Math.min(Math.max(Math.round(value), min), max) + 0;
+}
+function safeCssToken(value, fallback) {
+  if (typeof value !== "string" || UNSAFE_CSS_TOKEN_RE.test(value)) return fallback;
+  return value.trim() || fallback;
+}
+function normalizeGeometry(geo) {
+  const shadow = geo.shadow === "none" || geo.shadow === "soft" || geo.shadow === "hard" || geo.shadow === "glow" ? geo.shadow : "soft";
+  return {
+    radius: clampFiniteInt(geo.radius, 0, 999, 16),
+    gap: clampFiniteInt(geo.gap, 0, 64, 16),
+    borderWidth: clampFiniteInt(geo.borderWidth, 0, 16, 1),
+    shadow,
+    blur: clampFiniteInt(geo.blur, 0, 64, 0)
+  };
+}
+function parseFontStack(cssFontList) {
+  return cssFontList.split(",").map((part) => part.trim().replace(/^['"]+|['"]+$/g, "")).filter((part) => part.length > 0 && !UNSAFE_CSS_TOKEN_RE.test(part));
+}
 function computeShadow(shadowType, accentColor, borderColor) {
+  const safeBorder = safeCssToken(borderColor, "#2a2f47");
+  const safeAccentHex = SAFE_HEX_RE.test(accentColor) ? accentColor : "#6366f1";
   switch (shadowType) {
     case "none":
       return "none";
     case "soft":
       return "0 10px 25px -5px rgba(0, 0, 0, 0.25), 0 8px 10px -6px rgba(0, 0, 0, 0.2)";
     case "hard":
-      return `5px 5px 0px ${borderColor}`;
+      return `5px 5px 0px ${safeBorder}`;
     case "glow":
-      return `0 0 25px ${accentColor}44, 0 0 50px ${accentColor}22`;
+      return `0 0 25px ${safeAccentHex}44, 0 0 50px ${safeAccentHex}22`;
     default:
       return "0 8px 20px -4px rgba(0,0,0,0.2)";
   }
 }
 function buildThemeVariables(resolved) {
-  const { palette, font, geometry: geo } = resolved;
+  const { palette, font } = resolved;
+  const geo = normalizeGeometry(resolved.geometry);
   const shadowValue = computeShadow(geo.shadow, palette.accent, palette.border);
   return {
-    "--bg": palette.bg,
-    "--surface": palette.surface,
-    "--surface2": palette.surface2,
-    "--text": palette.text,
-    "--muted": palette.muted,
-    "--accent": palette.accent,
-    "--accent2": palette.accent2,
-    "--success": palette.success,
-    "--danger": palette.danger,
-    "--border": palette.border,
-    "--font-heading": font.heading,
-    "--font-body": font.body,
-    "--font-mono": font.mono || "'JetBrains Mono', monospace",
-    "--heading-weight": font.headingWeight.toString(),
-    "--body-weight": font.bodyWeight.toString(),
-    "--tracking": font.tracking,
+    "--bg": safeCssToken(palette.bg, "#0c0d14"),
+    "--surface": safeCssToken(palette.surface, "#151724"),
+    "--surface2": safeCssToken(palette.surface2, "#1f2235"),
+    "--text": safeCssToken(palette.text, "#f1f3f9"),
+    "--muted": safeCssToken(palette.muted, "#9ba3b8"),
+    "--accent": safeCssToken(palette.accent, "#6366f1"),
+    "--accent2": safeCssToken(palette.accent2, "#a855f7"),
+    "--success": safeCssToken(palette.success, "#10b981"),
+    "--danger": safeCssToken(palette.danger, "#f43f5e"),
+    "--border": safeCssToken(palette.border, "#2a2f47"),
+    "--font-heading": safeCssToken(font.heading, "'Inter Variable', sans-serif"),
+    "--font-body": safeCssToken(font.body, "'Inter Variable', sans-serif"),
+    "--font-mono": safeCssToken(font.mono || "'JetBrains Mono', monospace", "'JetBrains Mono', monospace"),
+    "--heading-weight": String(clampFiniteInt(font.headingWeight, 100, 900, 700)),
+    "--body-weight": String(clampFiniteInt(font.bodyWeight, 100, 900, 400)),
+    "--tracking": safeCssToken(font.tracking, "-0.02em"),
     "--radius": `${geo.radius}px`,
     "--gap": `${geo.gap}px`,
     "--border-w": `${geo.borderWidth}px`,
@@ -3360,47 +3407,51 @@ ${lines.join("\n")}
 }`;
 }
 function formatTailwindConfig(resolved) {
-  const { palette, font, geometry: geo } = resolved;
+  const { palette, font } = resolved;
+  const geo = normalizeGeometry(resolved.geometry);
+  const headingFonts = parseFontStack(font.heading);
+  const bodyFonts = parseFontStack(font.body);
   return `/** @type {import('tailwindcss').Config} */
 module.exports = {
   theme: {
     extend: {
       colors: {
-        bg: '${palette.bg}',
-        surface: '${palette.surface}',
-        surface2: '${palette.surface2}',
-        text: '${palette.text}',
-        muted: '${palette.muted}',
-        accent: '${palette.accent}',
-        accent2: '${palette.accent2}',
-        border: '${palette.border}',
-        success: '${palette.success}',
-        danger: '${palette.danger}',
+        bg: ${JSON.stringify(safeCssToken(palette.bg, "#0c0d14"))},
+        surface: ${JSON.stringify(safeCssToken(palette.surface, "#151724"))},
+        surface2: ${JSON.stringify(safeCssToken(palette.surface2, "#1f2235"))},
+        text: ${JSON.stringify(safeCssToken(palette.text, "#f1f3f9"))},
+        muted: ${JSON.stringify(safeCssToken(palette.muted, "#9ba3b8"))},
+        accent: ${JSON.stringify(safeCssToken(palette.accent, "#6366f1"))},
+        accent2: ${JSON.stringify(safeCssToken(palette.accent2, "#a855f7"))},
+        border: ${JSON.stringify(safeCssToken(palette.border, "#2a2f47"))},
+        success: ${JSON.stringify(safeCssToken(palette.success, "#10b981"))},
+        danger: ${JSON.stringify(safeCssToken(palette.danger, "#f43f5e"))},
       },
       borderRadius: {
-        theme: '${geo.radius}px',
+        theme: ${JSON.stringify(`${geo.radius}px`)},
       },
       fontFamily: {
-        heading: [${font.heading}],
-        body: [${font.body}],
+        heading: ${JSON.stringify(headingFonts)},
+        body: ${JSON.stringify(bodyFonts)},
       },
       letterSpacing: {
-        heading: '${font.tracking}',
+        heading: ${JSON.stringify(safeCssToken(font.tracking, "-0.02em"))},
       },
     },
   },
 };`;
 }
 function formatThemeJsonObj(resolved) {
-  const { style, palette, font, geometry, motion } = resolved;
+  const { style, palette, font, motion } = resolved;
+  const geometry = normalizeGeometry(resolved.geometry);
   return {
     style: {
       id: style.id,
       name: style.name,
       category: style.category,
-      rules: style.rules
+      rules: [...style.rules]
     },
-    palette,
+    palette: { ...palette },
     font: {
       id: font.id,
       name: font.name,
@@ -3419,23 +3470,41 @@ function serializeStudioQuery(params) {
   sp.set("s", params.styleId);
   sp.set("p", params.paletteId);
   sp.set("f", params.fontId);
-  sp.set("r", String(params.radius));
+  sp.set("r", String(clampFiniteInt(params.radius, 0, 64, 16)));
   sp.set("m", params.motion);
   if (params.blueprintId) {
     sp.set("b", params.blueprintId);
   }
   return sp.toString();
 }
-function buildStudioUrl(params, baseUrl = "https://stylelab.pages.dev/") {
-  const normalizedBase = baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
+function validateSafeBaseUrl(rawUrl) {
+  let parsed;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    return DEFAULT_STUDIO_BASE_URL;
+  }
+  if (parsed.username || parsed.password || parsed.search || parsed.hash) {
+    return DEFAULT_STUDIO_BASE_URL;
+  }
+  const isLocalHttp = parsed.protocol === "http:" && (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1");
+  if (parsed.protocol !== "https:" && !isLocalHttp) {
+    return DEFAULT_STUDIO_BASE_URL;
+  }
+  const cleanPath = parsed.pathname.endsWith("/") ? parsed.pathname : `${parsed.pathname}/`;
+  return `${parsed.origin}${cleanPath}`;
+}
+function buildStudioUrl(params, baseUrl = DEFAULT_STUDIO_BASE_URL) {
+  const safeBase = validateSafeBaseUrl(baseUrl);
   const query = serializeStudioQuery(params);
-  return `${normalizedBase}?${query}`;
+  return `${safeBase}?${query}`;
 }
 function themeToDirection(resolved) {
-  const { palette, font, style, geometry: geo } = resolved;
+  const { palette, font, style } = resolved;
+  const geo = normalizeGeometry(resolved.geometry);
   const shadowDescription = geo.shadow === "none" ? "no box shadows" : geo.shadow === "soft" ? "soft ambient drop shadows" : geo.shadow === "hard" ? `crisp ${geo.borderWidth + 3}px hard offset shadows (${palette.border})` : `radiant chromatic glow shadows (${palette.accent})`;
   const blurDescription = geo.blur > 0 ? ` with ${geo.blur}px backdrop-filter glass blur` : "";
-  return `Style archetype: ${style.name} (${style.tagline}). Palette "${palette.name}": background ${palette.bg}, surface ${palette.surface}, text ${palette.text}, muted ${palette.muted}, primary accent ${palette.accent}${palette.accent2 ? `, secondary accent ${palette.accent2}` : ""}, border ${palette.border}. Typography: ${font.heading} for headings (weight ${font.headingWeight}, letter-spacing ${font.tracking}), ${font.body} for body text. Geometry: ${geo.radius}px border-radius, ${geo.gap}px layout gap, ${geo.borderWidth}px borders, ${shadowDescription}${blurDescription}.`;
+  return `Style archetype: ${sanitizeSafeText(style.name, 120)} (${sanitizeSafeText(style.tagline, 240)}). Palette "${sanitizeSafeText(palette.name, 80)}": background ${palette.bg}, surface ${palette.surface}, text ${palette.text}, muted ${palette.muted}, primary accent ${palette.accent}${palette.accent2 ? `, secondary accent ${palette.accent2}` : ""}, border ${palette.border}. Typography: ${font.heading} for headings (weight ${font.headingWeight}, letter-spacing ${font.tracking}), ${font.body} for body text. Geometry: ${geo.radius}px border-radius, ${geo.gap}px layout gap, ${geo.borderWidth}px borders, ${shadowDescription}${blurDescription}.`;
 }
 function section(title, content) {
   return `## ${title}
@@ -3445,13 +3514,13 @@ function bullets(items) {
   return items.map((item) => `- ${item.trim()}`).join("\n");
 }
 function assembleBlueprintPrompt(bp, resolved, inputs = {}, opts = {}) {
-  const project = inputs.PROJECT?.trim() || "[PROJECT]";
-  const audience = inputs.AUDIENCE?.trim() || "[AUDIENCE]";
-  const approvedContent = inputs.APPROVED_CONTENT?.trim() || "[APPROVED_CONTENT]";
-  const brandRules = inputs.BRAND_RULES?.trim() || "[BRAND_RULES]";
+  const project = sanitizeSafeText(inputs.PROJECT ?? "", 120) || "[PROJECT]";
+  const audience = sanitizeSafeText(inputs.AUDIENCE ?? "", 160) || "[AUDIENCE]";
+  const approvedContent = sanitizeSafeText(inputs.APPROVED_CONTENT ?? "", 400) || "[APPROVED_CONTENT]";
+  const brandRules = sanitizeSafeText(inputs.BRAND_RULES ?? "", 400) || "[BRAND_RULES]";
   const direction = resolved ? themeToDirection(resolved) : bp.defaultDirection;
-  const blockA = BLOCK_A_CONTENT_INTEGRITY.replace("[APPROVED_CONTENT]", approvedContent);
-  const blockC = BLOCK_C_REFERENCE_RECONSTRUCTION.replace("{name}", bp.name);
+  const blockA = BLOCK_A_CONTENT_INTEGRITY.split("[APPROVED_CONTENT]").join(approvedContent);
+  const blockC = BLOCK_C_REFERENCE_RECONSTRUCTION.split("{name}").join(bp.name);
   const parts = [
     `Create ${bp.deliverable} for ${project} and ${audience}. The task is: ${bp.name}.`,
     section("Required content and structure", bp.unique.required),
@@ -3472,9 +3541,13 @@ function assembleBlueprintPrompt(bp, resolved, inputs = {}, opts = {}) {
   return parts.filter(Boolean).join("\n\n");
 }
 function generateStylePrompt(resolved, pageType = "landing page and dashboard") {
-  const { palette, font, style, geometry: geo } = resolved;
-  const rulesFormatted = style.rules.length > 0 ? style.rules.join("; ") : "Maintain visual hierarchy, crisp contrast, and cohesive geometry.";
-  return `Design a ${pageType} using the "${style.name}" design style.
+  const { palette, font, style } = resolved;
+  const geo = normalizeGeometry(resolved.geometry);
+  const safePageType = sanitizeSafeText(pageType, 100) || "landing page and dashboard";
+  const safeName = sanitizeSafeText(style.name, 120);
+  const safeRules = style.rules.map((r) => sanitizeSafeText(r, 300)).filter(Boolean);
+  const rulesFormatted = safeRules.length > 0 ? safeRules.join("; ") : "Maintain visual hierarchy, crisp contrast, and cohesive geometry.";
+  return `Design a ${safePageType} using the "${safeName}" design style.
 Colors: background ${palette.bg}, surface ${palette.surface}, text ${palette.text}, accent ${palette.accent}, secondary ${palette.accent2}.
 Typography: headings in ${font.heading} (weight ${font.headingWeight}), body in ${font.body} (weight ${font.bodyWeight}); heading tracking ${font.tracking}.
 Shape: corner radius ${geo.radius}px, gap ${geo.gap}px, border ${geo.borderWidth}px, shadow style ${geo.shadow}, glass blur ${geo.blur}px.
@@ -3488,27 +3561,32 @@ function resolveStyleEntry(index2, idOrSlug) {
 function composeDesignSystem(index2, input) {
   const style = resolveStyleEntry(index2, input.styleId);
   if (!style) {
-    throw new Error(`Unknown style "${input.styleId}"`);
+    throw new Error(`Unknown style "${sanitizeSafeText(input.styleId, 64)}"`);
   }
   const blueprint = input.blueprintId ? index2.blueprintsById.get(input.blueprintId) : void 0;
   if (input.blueprintId && !blueprint) {
-    throw new Error(`Unknown blueprint "${input.blueprintId}"`);
+    throw new Error(`Unknown blueprint "${sanitizeSafeText(input.blueprintId, 64)}"`);
   }
   const paletteId = input.paletteId ?? style.defaults.paletteId;
   const palette = index2.palettesById.get(paletteId);
   if (!palette) {
-    throw new Error(`Unknown palette "${paletteId}"`);
+    throw new Error(`Unknown palette "${sanitizeSafeText(paletteId, 64)}"`);
   }
   const fontId = input.fontPairId ?? style.defaults.fontId;
   const font = index2.fontsById.get(fontId);
   if (!font) {
-    throw new Error(`Unknown fontPair "${fontId}"`);
+    throw new Error(`Unknown fontPair "${sanitizeSafeText(fontId, 64)}"`);
   }
-  const clampedRadius = input.radius !== void 0 ? Math.min(Math.max(Math.round(input.radius), 0), 64) : style.defaults.geometry.radius;
-  const geometry = {
+  const clampedRadius = clampFiniteInt(
+    input.radius,
+    0,
+    64,
+    clampFiniteInt(style.defaults.geometry.radius, 0, 64, 16)
+  );
+  const geometry = normalizeGeometry({
     ...style.defaults.geometry,
     radius: clampedRadius
-  };
+  });
   const motion = input.motion ?? blueprint?.defaults.motion ?? "subtle";
   const resolved = { style, palette, font, geometry, motion };
   const tokens = formatThemeJsonObj(resolved);
@@ -3524,7 +3602,7 @@ function composeDesignSystem(index2, input) {
       motion,
       blueprintId: blueprint?.id
     },
-    input.studioBaseUrl
+    input.studioBaseUrl ?? DEFAULT_STUDIO_BASE_URL
   );
   return {
     tokens,
@@ -3535,25 +3613,28 @@ function composeDesignSystem(index2, input) {
     studioUrl
   };
 }
+var BENTO_SPAN_MAP = /* @__PURE__ */ new Map([
+  ["hero", "col-span-1 md:col-span-2 row-span-2"],
+  ["wide_metric", "col-span-1 md:col-span-2 row-span-1"],
+  ["tall_preview", "col-span-1 row-span-2"],
+  ["compact_badge", "col-span-1 row-span-1"]
+]);
 function composeBentoBoard(index2, params) {
   const style = params.styleId ? resolveStyleEntry(index2, params.styleId) : resolveStyleEntry(index2, "bento-grid");
   if (params.styleId && !style) {
-    throw new Error(`Unknown style "${params.styleId}"`);
+    throw new Error(`Unknown style "${sanitizeSafeText(params.styleId, 64)}"`);
   }
   const resolvedStyle = style ?? index2.dataset.styles[0];
+  if (!resolvedStyle) {
+    throw new Error("No styles loaded in design index");
+  }
   const paletteId = params.paletteId ?? resolvedStyle.defaults.paletteId;
   const palette = index2.palettesById.get(paletteId);
   if (!palette) {
-    throw new Error(`Unknown palette "${paletteId}"`);
+    throw new Error(`Unknown palette "${sanitizeSafeText(paletteId, 64)}"`);
   }
-  const geo = resolvedStyle.defaults.geometry;
+  const geo = normalizeGeometry(resolvedStyle.defaults.geometry);
   const shadowValue = computeShadow(geo.shadow, palette.accent, palette.border);
-  const spanMap = {
-    hero: "col-span-1 md:col-span-2 row-span-2",
-    wide_metric: "col-span-1 md:col-span-2 row-span-1",
-    tall_preview: "col-span-1 row-span-2",
-    compact_badge: "col-span-1 row-span-1"
-  };
   const cardTokenClasses = [
     "bg-[var(--surface)]",
     "text-[var(--text)]",
@@ -3563,26 +3644,37 @@ function composeBentoBoard(index2, params) {
     "p-6",
     "shadow-[var(--shadow)]"
   ].join(" ");
-  const layout_blueprint = params.cards.map((c, idx) => ({
-    index: idx + 1,
-    title: c.title,
-    type: c.type,
-    tailwind_classes: `${cardTokenClasses} ${spanMap[c.type]}`,
-    inline_tokens: {
-      backgroundColor: palette.surface,
-      borderColor: palette.border,
-      borderWidth: `${geo.borderWidth}px`,
-      borderRadius: `${geo.radius}px`,
-      color: palette.text,
-      accentColor: palette.accent,
-      boxShadow: shadowValue
-    },
-    description: c.description ?? ""
-  }));
+  const layout_blueprint = params.cards.slice(0, 24).map((c, idx) => {
+    const span = BENTO_SPAN_MAP.get(c.type) ?? "col-span-1 row-span-1";
+    return {
+      index: idx + 1,
+      title: sanitizeSafeText(c.title, 120),
+      type: c.type,
+      tailwind_classes: `${cardTokenClasses} ${span}`,
+      inline_tokens: {
+        backgroundColor: palette.surface,
+        borderColor: palette.border,
+        borderWidth: `${geo.borderWidth}px`,
+        borderRadius: `${geo.radius}px`,
+        color: palette.text,
+        accentColor: palette.accent,
+        boxShadow: shadowValue
+      },
+      description: sanitizeSafeText(c.description ?? "", 300)
+    };
+  });
   return {
-    title: params.title ?? "Features Overview",
+    title: sanitizeSafeText(params.title ?? "Features Overview", 120) || "Features Overview",
     style: { id: resolvedStyle.id, name: resolvedStyle.name },
-    palette: { id: palette.id, name: palette.name, bg: palette.bg, surface: palette.surface, border: palette.border, accent: palette.accent, text: palette.text },
+    palette: {
+      id: palette.id,
+      name: palette.name,
+      bg: palette.bg,
+      surface: palette.surface,
+      border: palette.border,
+      accent: palette.accent,
+      text: palette.text
+    },
     grid_container_class: `grid grid-cols-1 md:grid-cols-4 gap-[${geo.gap}px] max-w-6xl mx-auto p-4 auto-rows-[160px] bg-[var(--bg)]`,
     css_variables: {
       "--bg": palette.bg,
@@ -3595,18 +3687,50 @@ function composeBentoBoard(index2, params) {
       "--accent": palette.accent,
       "--shadow": shadowValue
     },
-    total_cells: params.cards.length,
+    total_cells: layout_blueprint.length,
     layout_blueprint
   };
 }
 
+// core/mcpServer.ts
+import {
+  McpServer,
+  ProtocolError,
+  ProtocolErrorCode,
+  ResourceNotFoundError,
+  ResourceTemplate
+} from "@modelcontextprotocol/server";
+import { z as z2 } from "zod";
+
 // core/schemas.ts
 import { z } from "zod";
-var SafeIdSchema = z.string().regex(/^[a-z0-9-]+$/, "ID must match ^[a-z0-9-]+$");
+var FORBIDDEN_PROTO_KEYS = /* @__PURE__ */ new Set([
+  "__proto__",
+  "constructor",
+  "prototype",
+  "tostring",
+  "valueof",
+  "hasownproperty"
+]);
+function isSafeKey(value) {
+  return !FORBIDDEN_PROTO_KEYS.has(value.trim().toLowerCase());
+}
+var SafeIdSchema = z.string().min(1).max(64).regex(/^[a-z0-9-]+$/, "ID must match ^[a-z0-9-]+$").refine(isSafeKey, "Reserved identifier is not allowed");
+var SafeRecordKeySchema = z.string().min(1).max(64).refine(isSafeKey, "Reserved property key is not allowed");
 var HexColorSchema = z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Must be a 6-digit hex color (#RRGGBB)");
-var CssColorSchema = z.string().regex(
-  /^(#[0-9A-Fa-f]{6}|rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+(\s*,\s*(0|1|0?\.\d+))?\s*\))$/,
-  "Must be #RRGGBB or rgb()/rgba()"
+var CssColorSchema = z.string().max(64).refine((val) => {
+  if (/^#[0-9A-Fa-f]{6}$/.test(val)) return true;
+  const m = val.match(
+    /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*(0|1|0?\.\d{1,4}))?\s*\)$/
+  );
+  if (!m) return false;
+  return Number(m[1]) <= 255 && Number(m[2]) <= 255 && Number(m[3]) <= 255;
+}, "Must be #RRGGBB or valid rgb()/rgba()");
+var SAFE_CSS_FONT_RE = /^[^;{}<>\\\r\n]+$/;
+var UNSAFE_CSS_TOKEN_RE2 = /(url\s*\(|@import|expression\s*\(|javascript:|vbscript:)/i;
+var FontStackSchema = z.string().min(1).max(160).refine(
+  (v) => SAFE_CSS_FONT_RE.test(v) && !UNSAFE_CSS_TOKEN_RE2.test(v),
+  "Unsafe font-family value"
 );
 var StyleFamilySchema = z.enum([
   "Clean & Structured",
@@ -3619,31 +3743,31 @@ var SPACED_PREFIX_RE = /^([A-Z]\s){3,}/;
 var MARKDOWN_LEAK_RE = /(S I G N A T U R E|P A L E T T E|T Y P E F A C E S|B E S T F O R|\*\*`)/;
 var TypefaceListSchema = z.array(
   z.string().min(1).max(60, "Typeface name unexpectedly long (possible parse leak)").refine((v) => !MARKDOWN_LEAK_RE.test(v), "Contains leaked markdown headings")
-).min(1);
-var CatalogEntrySchema = z.object({
+).min(1).max(20);
+var CatalogEntrySchema = z.strictObject({
   id: z.string().regex(/^[0-9]{2}$/, "Catalog ID must be 2 digits"),
   slug: SafeIdSchema,
-  name: z.string().min(1),
+  name: z.string().min(1).max(120),
   family: StyleFamilySchema,
-  tagline: z.string().min(1),
-  palette: z.array(HexColorSchema).min(3),
+  tagline: z.string().min(1).max(240),
+  palette: z.array(HexColorSchema).min(3).max(12),
   typefaces: TypefaceListSchema,
-  best_for: z.string().min(1),
+  best_for: z.string().min(1).max(300),
   file: z.string().regex(/^styles\/[0-9]{2}-[a-z0-9-]+\.json$/)
 });
-var CatalogSchema = z.array(CatalogEntrySchema).min(1);
-var StyleJsonSchema = z.object({
+var CatalogSchema = z.array(CatalogEntrySchema).min(1).max(200);
+var StyleJsonSchema = z.strictObject({
   id: z.string().regex(/^[0-9]{2}$/),
   slug: SafeIdSchema,
-  name: z.string().min(1),
+  name: z.string().min(1).max(120),
   family: StyleFamilySchema,
-  tagline: z.string().min(1),
-  what_it_means: z.string().min(10),
-  signature_moves: z.array(z.string().min(1)).min(3),
-  palette: z.array(HexColorSchema).min(3),
+  tagline: z.string().min(1).max(240),
+  what_it_means: z.string().min(10).max(2e3),
+  signature_moves: z.array(z.string().min(1).max(300)).min(3).max(20),
+  palette: z.array(HexColorSchema).min(3).max(12),
   typefaces: TypefaceListSchema,
-  best_for: z.string().min(1),
-  prompt_template: z.string().min(20).refine(
+  best_for: z.string().min(1).max(300),
+  prompt_template: z.string().min(20).max(4e3).refine(
     (v) => !SPACED_PREFIX_RE.test(v),
     "prompt_template contains spaced-letter header junk"
   )
@@ -3654,67 +3778,67 @@ var RubricIdSchema = z.enum([
   "better-interface",
   "find-animation-opportunities"
 ]);
-var AccessibilityRubricSchema = z.object({
+var AccessibilityRubricSchema = z.strictObject({
   id: z.literal("accessibility-review"),
-  name: z.string().min(1),
-  role: z.string().min(1),
-  description: z.string().min(1),
-  checklist: z.object({
-    perceivable: z.array(z.string().min(1)).min(1),
-    operable: z.array(z.string().min(1)).min(1),
-    understandable_and_robust: z.array(z.string().min(1)).min(1)
+  name: z.string().min(1).max(120),
+  role: z.string().min(1).max(120),
+  description: z.string().min(1).max(1e3),
+  checklist: z.strictObject({
+    perceivable: z.array(z.string().min(1).max(400)).min(1).max(20),
+    operable: z.array(z.string().min(1).max(400)).min(1).max(20),
+    understandable_and_robust: z.array(z.string().min(1).max(400)).min(1).max(20)
   }),
-  severity_ladder: z.object({
-    critical: z.string().min(1),
-    major: z.string().min(1),
-    minor: z.string().min(1)
+  severity_ladder: z.strictObject({
+    critical: z.string().min(1).max(400),
+    major: z.string().min(1).max(400),
+    minor: z.string().min(1).max(400)
   })
 });
-var BentoBoardRubricSchema = z.object({
+var BentoBoardRubricSchema = z.strictObject({
   id: z.literal("bento-board-ui"),
-  name: z.string().min(1),
-  role: z.string().min(1),
-  description: z.string().min(1),
-  core_rules: z.object({
-    grid_foundation: z.array(z.string().min(1)).min(1),
-    asymmetry_and_hierarchy: z.record(z.string(), z.string().min(1)),
-    self_contained_compartments: z.array(z.string().min(1)).min(1),
-    surface_contrast: z.record(z.string(), z.string().min(1))
+  name: z.string().min(1).max(120),
+  role: z.string().min(1).max(120),
+  description: z.string().min(1).max(1e3),
+  core_rules: z.strictObject({
+    grid_foundation: z.array(z.string().min(1).max(400)).min(1).max(20),
+    asymmetry_and_hierarchy: z.record(SafeRecordKeySchema, z.string().min(1).max(400)),
+    self_contained_compartments: z.array(z.string().min(1).max(400)).min(1).max(20),
+    surface_contrast: z.record(SafeRecordKeySchema, z.string().min(1).max(400))
   }),
-  deliverables: z.array(z.string().min(1)).min(1)
+  deliverables: z.array(z.string().min(1).max(400)).min(1).max(20)
 });
-var BetterInterfaceRubricSchema = z.object({
+var BetterInterfaceRubricSchema = z.strictObject({
   id: z.literal("better-interface"),
-  name: z.string().min(1),
-  author: z.string().min(1),
-  role: z.string().min(1),
-  description: z.string().min(1),
-  evaluation_dimensions: z.object({
-    layout_and_edges: z.array(z.string().min(1)).min(1),
-    typography_and_hierarchy: z.array(z.string().min(1)).min(1),
-    controls_and_affordances: z.array(z.string().min(1)).min(1),
-    spacing_and_system_tokens: z.array(z.string().min(1)).min(1)
+  name: z.string().min(1).max(120),
+  author: z.string().min(1).max(120),
+  role: z.string().min(1).max(120),
+  description: z.string().min(1).max(1e3),
+  evaluation_dimensions: z.strictObject({
+    layout_and_edges: z.array(z.string().min(1).max(400)).min(1).max(20),
+    typography_and_hierarchy: z.array(z.string().min(1).max(400)).min(1).max(20),
+    controls_and_affordances: z.array(z.string().min(1).max(400)).min(1).max(20),
+    spacing_and_system_tokens: z.array(z.string().min(1).max(400)).min(1).max(20)
   }),
-  severity_ladder: z.object({
-    blocking: z.string().min(1),
-    important: z.string().min(1),
-    polish: z.string().min(1)
+  severity_ladder: z.strictObject({
+    blocking: z.string().min(1).max(400),
+    important: z.string().min(1).max(400),
+    polish: z.string().min(1).max(400)
   })
 });
-var AnimationRubricSchema = z.object({
+var AnimationRubricSchema = z.strictObject({
   id: z.literal("find-animation-opportunities"),
-  name: z.string().min(1),
-  author: z.string().min(1),
-  role: z.string().min(1),
-  description: z.string().min(1),
-  hard_rules: z.array(z.string().min(1)).min(1),
-  four_question_gate: z.object({
-    gate_1_frequency: z.record(z.string(), z.string().min(1)),
-    gate_2_purpose: z.array(z.string().min(1)).min(1),
-    gate_3_speed_budgets: z.record(z.string(), z.string().min(1)),
-    gate_4_function: z.string().min(1)
+  name: z.string().min(1).max(120),
+  author: z.string().min(1).max(120),
+  role: z.string().min(1).max(120),
+  description: z.string().min(1).max(1e3),
+  hard_rules: z.array(z.string().min(1).max(400)).min(1).max(20),
+  four_question_gate: z.strictObject({
+    gate_1_frequency: z.record(SafeRecordKeySchema, z.string().min(1).max(400)),
+    gate_2_purpose: z.array(z.string().min(1).max(400)).min(1).max(20),
+    gate_3_speed_budgets: z.record(SafeRecordKeySchema, z.string().min(1).max(400)),
+    gate_4_function: z.string().min(1).max(400)
   }),
-  deliverables: z.array(z.string().min(1)).min(1)
+  deliverables: z.array(z.string().min(1).max(400)).min(1).max(20)
 });
 var RubricJsonSchema = z.discriminatedUnion("id", [
   AccessibilityRubricSchema,
@@ -3722,33 +3846,52 @@ var RubricJsonSchema = z.discriminatedUnion("id", [
   BetterInterfaceRubricSchema,
   AnimationRubricSchema
 ]);
-var GeometrySchema = z.object({
-  radius: z.number().min(0).max(999),
-  gap: z.number().min(0).max(64),
-  borderWidth: z.number().min(0).max(16),
+var GeometrySchema = z.strictObject({
+  radius: z.number().finite().min(0).max(999),
+  gap: z.number().finite().min(0).max(64),
+  borderWidth: z.number().finite().min(0).max(16),
   shadow: z.enum(["none", "soft", "hard", "glow"]),
-  blur: z.number().min(0).max(64)
+  blur: z.number().finite().min(0).max(64)
 });
 var MotionSchema = z.enum(["none", "subtle", "expressive"]);
-var StyleDefSchema = z.object({
+var ThemeSchema = z.strictObject({
+  styleId: SafeIdSchema,
+  paletteId: SafeIdSchema,
+  fontId: SafeIdSchema,
+  geometry: z.strictObject({
+    radius: z.number().finite().min(0).max(64),
+    gap: z.number().finite().min(0).max(64),
+    borderWidth: z.number().finite().min(0).max(16),
+    shadow: z.enum(["none", "soft", "hard", "glow"]),
+    blur: z.number().finite().min(0).max(64)
+  }),
+  motion: MotionSchema,
+  locks: z.strictObject({
+    style: z.boolean(),
+    palette: z.boolean(),
+    font: z.boolean(),
+    geometry: z.boolean()
+  })
+});
+var StyleDefSchema = z.strictObject({
   id: SafeIdSchema,
-  name: z.string().min(1),
-  category: z.string().min(1),
-  tagline: z.string().min(1),
-  defaults: z.object({
+  name: z.string().trim().min(1).max(120),
+  category: z.string().trim().min(1).max(80),
+  tagline: z.string().trim().min(1).max(240),
+  defaults: z.strictObject({
     paletteId: SafeIdSchema,
     fontId: SafeIdSchema,
     geometry: GeometrySchema
   }),
-  rules: z.array(z.string().min(1)).min(1),
-  bestFor: z.array(z.string().min(1)).min(1),
+  rules: z.array(z.string().trim().min(1).max(300)).min(1).max(20),
+  bestFor: z.array(z.string().trim().min(1).max(120)).min(1).max(20),
   variant: SafeIdSchema,
   isCustom: z.boolean().optional(),
-  customCss: z.string().optional()
+  customCss: z.string().max(4096).optional()
 });
-var PaletteSchema = z.object({
+var PaletteSchema = z.strictObject({
   id: SafeIdSchema,
-  name: z.string().min(1),
+  name: z.string().min(1).max(80),
   bg: HexColorSchema,
   surface: HexColorSchema,
   surface2: HexColorSchema,
@@ -3760,30 +3903,30 @@ var PaletteSchema = z.object({
   danger: HexColorSchema,
   border: HexColorSchema
 });
-var FontPairMetaSchema = z.object({
+var FontPairMetaSchema = z.strictObject({
   id: SafeIdSchema,
-  name: z.string().min(1),
-  heading: z.string().min(1),
-  body: z.string().min(1),
-  mono: z.string().min(1).optional(),
+  name: z.string().min(1).max(80),
+  heading: FontStackSchema,
+  body: FontStackSchema,
+  mono: FontStackSchema.optional(),
   headingWeight: z.number().int().min(100).max(900),
   bodyWeight: z.number().int().min(100).max(900),
-  tracking: z.string().min(1)
+  tracking: z.string().max(24).regex(/^-?\d+(\.\d+)?(em|rem|px)$/, "Invalid CSS tracking value")
 });
-var BlueprintSchema = z.object({
+var BlueprintSchema = z.strictObject({
   id: SafeIdSchema,
-  name: z.string().min(1),
+  name: z.string().min(1).max(120),
   group: z.enum([
     "Product UI",
     "Presentation & Story",
     "Marketing",
     "Industry Homepages"
   ]),
-  tagline: z.string().min(1),
-  deliverable: z.string().min(1),
+  tagline: z.string().min(1).max(240),
+  deliverable: z.string().min(1).max(240),
   interactive: z.boolean(),
-  defaults: z.object({
-    palette: z.object({
+  defaults: z.strictObject({
+    palette: z.strictObject({
       bg: CssColorSchema,
       surface: CssColorSchema,
       surface2: CssColorSchema,
@@ -3799,30 +3942,41 @@ var BlueprintSchema = z.object({
     geometry: GeometrySchema,
     motion: MotionSchema
   }),
-  defaultDirection: z.string().min(1),
-  unique: z.object({
-    required: z.string().min(1),
-    contentPrep: z.string().optional(),
-    layout: z.string().optional(),
-    extras: z.string().optional(),
-    acceptance: z.array(z.string().min(1)).min(1)
+  defaultDirection: z.string().min(1).max(1e3),
+  unique: z.strictObject({
+    required: z.string().min(1).max(4e3),
+    contentPrep: z.string().max(2e3).optional(),
+    layout: z.string().max(2e3).optional(),
+    extras: z.string().max(2e3).optional(),
+    acceptance: z.array(z.string().min(1).max(500)).min(1).max(20)
   }),
-  blocks: z.array(z.enum(["A", "B", "C", "D", "E"])).min(1),
-  placeholders: z.array(z.enum(["PROJECT", "AUDIENCE", "APPROVED_CONTENT", "BRAND_RULES"])).min(1),
-  renderer: z.string().min(1)
+  blocks: z.array(z.enum(["A", "B", "C", "D", "E"])).min(1).max(10),
+  placeholders: z.array(z.enum(["PROJECT", "AUDIENCE", "APPROVED_CONTENT", "BRAND_RULES"])).min(1).max(10),
+  renderer: z.string().min(1).max(80)
 });
 
 // core/search.ts
 function tokenizeQuery(raw) {
-  return raw.toLowerCase().split(/[^a-z0-9]+/).map((t) => t.trim()).filter((t) => t.length >= 2);
+  const bounded = raw.slice(0, 200).toLowerCase();
+  const seen = /* @__PURE__ */ new Set();
+  for (const part of bounded.split(/[^a-z0-9]+/)) {
+    const t = part.trim();
+    if (t.length >= 2) {
+      seen.add(t);
+      if (seen.size >= 20) break;
+    }
+  }
+  return Array.from(seen);
 }
 function searchStyles(index2, query, opts = {}) {
-  const limit = Math.min(Math.max(Math.floor(opts.limit ?? 5), 1), 10);
-  const tokens = tokenizeQuery(query);
-  const normalizedQuery = query.trim().toLowerCase();
+  const rawLimit = typeof opts.limit === "number" && Number.isFinite(opts.limit) ? opts.limit : 5;
+  const limit = Math.min(Math.max(Math.floor(rawLimit), 1), 10);
+  const safeQuery = query.slice(0, 200);
+  const tokens = tokenizeQuery(safeQuery);
+  const normalizedQuery = safeQuery.trim().toLowerCase();
   let pool = index2.dataset.styles;
   if (opts.family) {
-    const fam = opts.family.trim().toLowerCase();
+    const fam = opts.family.slice(0, 60).trim().toLowerCase();
     pool = pool.filter((s) => s.category.toLowerCase().includes(fam));
   }
   if (tokens.length === 0 && !normalizedQuery) {
@@ -3880,14 +4034,15 @@ function searchStyles(index2, query, opts = {}) {
     family: s.category,
     tagline: s.tagline,
     best_for: s.best_for_text,
-    palette: s.paletteHexes,
-    typefaces: s.typefaces,
+    palette: [...s.paletteHexes],
+    typefaces: [...s.typefaces],
     score
   }));
   if (results.length === 0) {
+    const safeEcho = sanitizeSafeText(safeQuery, 60).replace(/["\\]/g, "");
     return {
       results: [],
-      hint: `No styles matched "${query.trim()}". Try broader keywords (e.g. "minimal", "dashboard", "retro", "editorial") or call list_styles to browse all 28 styles.`
+      hint: `No styles matched "${safeEcho}". Try broader keywords (e.g. "minimal", "dashboard", "retro", "editorial") or call list_styles to browse all 28 styles.`
     };
   }
   return { results };
@@ -3900,7 +4055,8 @@ var MOOD_FONT_MAP = [
   { keywords: ["warm", "organic", "boho", "wabi", "craft", "friendly", "playful"], fontIds: ["fraunces-warm", "dm-sans", "bricolage-punchy"] }
 ];
 function suggestFontPairings(index2, styleIdOrMood) {
-  const byStyle = resolveStyleEntry(index2, styleIdOrMood);
+  const safeInput = styleIdOrMood.slice(0, 80);
+  const byStyle = resolveStyleEntry(index2, safeInput);
   if (byStyle) {
     const defaultFont = index2.fontsById.get(byStyle.defaults.fontId);
     const tokens2 = tokenizeQuery(`${byStyle.category} ${byStyle.name} ${byStyle.typefaces.join(" ")}`);
@@ -3918,7 +4074,7 @@ function suggestFontPairings(index2, styleIdOrMood) {
       alternatives
     };
   }
-  const tokens = tokenizeQuery(styleIdOrMood);
+  const tokens = tokenizeQuery(safeInput);
   const scoredFonts = /* @__PURE__ */ new Map();
   for (const rule of MOOD_FONT_MAP) {
     const hits = rule.keywords.filter((k) => tokens.some((t) => t.includes(k) || k.includes(t))).length;
@@ -3938,11 +4094,12 @@ function suggestFontPairings(index2, styleIdOrMood) {
   }
   const ranked = Array.from(scoredFonts.entries()).sort((a, b) => b[1] - a[1]).map(([id]) => index2.fontsById.get(id)).filter((f) => Boolean(f));
   if (ranked.length === 0) {
+    const safeEcho = sanitizeSafeText(safeInput, 60).replace(/["\\]/g, "");
     return {
       matchedBy: "mood",
       primary: [],
       alternatives: [],
-      hint: `No font pairings matched "${styleIdOrMood.trim()}". Try a style slug (e.g. "editorial-design") or mood ("minimal", "luxury", "retro", "bold", "warm"), or call list_font_pairs.`
+      hint: `No font pairings matched "${safeEcho}". Try a style slug (e.g. "editorial-design") or mood ("minimal", "luxury", "retro", "bold", "warm"), or call list_font_pairs.`
     };
   }
   return {
@@ -3954,36 +4111,93 @@ function suggestFontPairings(index2, styleIdOrMood) {
 
 // core/mcpServer.ts
 var MAX_RESPONSE_BYTES = 48 * 1024;
+var MAX_TOOL_INPUT_ELEMENTS = 256;
 var READ_ONLY_ANNOTATIONS = {
   readOnlyHint: true,
   destructiveHint: false,
   idempotentHint: true,
   openWorldHint: false
 };
-var SafeTextQuerySchema = z2.string().trim().min(1).max(200);
-var SafeOptionalFamilySchema = z2.string().trim().min(1).max(60).optional();
-var SafeMoodOrIdSchema = z2.string().trim().min(1).max(80).regex(/^[a-zA-Z0-9\s-]+$/, "Only letters, numbers, spaces, and hyphens are allowed");
-function formatResponse(payload) {
-  const raw = typeof payload === "string" ? payload : JSON.stringify(payload, null, 2);
-  const encoder = new TextEncoder();
-  if (encoder.encode(raw).length <= MAX_RESPONSE_BYTES) {
-    return { content: [{ type: "text", text: raw }] };
+var SafeTextQuerySchema = z2.string().trim().min(1).max(200).refine(isSafeKey, "Reserved query keyword is not allowed");
+var SafeOptionalFamilySchema = z2.string().trim().min(1).max(60).refine(isSafeKey, "Reserved family value is not allowed").optional();
+var SafeMoodOrIdSchema = z2.string().trim().min(1).max(80).regex(/^[a-zA-Z0-9\s-]+$/, "Only letters, numbers, spaces, and hyphens are allowed").refine(isSafeKey, "Reserved identifier is not allowed");
+var SafeSingleLineText = (maxLen) => z2.string().trim().min(1).max(maxLen).refine((v) => !/[\r\n\u0000-\u001F\u007F]/.test(v), "Control characters and newlines are not allowed");
+var utf8Encoder = new TextEncoder();
+function utf8ByteLength(text) {
+  return utf8Encoder.encode(text).length;
+}
+function truncateUtf8Safe(text, maxBytes) {
+  if (utf8ByteLength(text) <= maxBytes) return text;
+  let low = 0;
+  let high = text.length;
+  while (low < high) {
+    const mid = low + high + 1 >> 1;
+    if (utf8ByteLength(text.slice(0, mid)) <= maxBytes) {
+      low = mid;
+    } else {
+      high = mid - 1;
+    }
   }
-  const notice = "\n\n[Truncated: response exceeded ~50 KB limit. Narrow your query or inspect individual items.]";
-  const maxChars = Math.max(1e3, MAX_RESPONSE_BYTES - notice.length - 128);
-  return {
-    content: [{ type: "text", text: raw.slice(0, maxChars) + notice }]
-  };
+  if (low > 0) {
+    const code = text.charCodeAt(low - 1);
+    if (code >= 55296 && code <= 56319) {
+      low -= 1;
+    }
+  }
+  return text.slice(0, low);
+}
+function sanitizeErrorMessage(message) {
+  const noStack = message.split(/\r?\n\s+at\s+/)[0] ?? message;
+  return noStack.replace(/file:\/\/[^\s]+/gi, "[path]").replace(/node:[^\s]+/gi, "[internal]").replace(/\\\\[^\s]+/g, "[path]").replace(/[A-Za-z]:[\\/][^\s]+/g, "[path]").replace(/\/[^\s]+/g, "[path]").replace(/[\u0000-\u001F\u007F]/g, " ").trim().slice(0, 240) || "Request could not be processed";
 }
 function errorResult(message) {
-  const safe = message.replace(/[A-Za-z]:\\[^\s]+|\/[^\s]+\/[^\s]+/g, "[path]").slice(0, 300);
   return {
     isError: true,
-    content: [{ type: "text", text: safe }]
+    content: [{ type: "text", text: sanitizeErrorMessage(message) }]
+  };
+}
+function formatResponse(payload) {
+  if (typeof payload === "string") {
+    if (utf8ByteLength(payload) <= MAX_RESPONSE_BYTES) {
+      return { content: [{ type: "text", text: payload }] };
+    }
+    const notice = "\n\n[Truncated: response exceeded ~48 KB limit.]";
+    const slice = truncateUtf8Safe(payload, MAX_RESPONSE_BYTES - utf8ByteLength(notice));
+    return { content: [{ type: "text", text: slice + notice }] };
+  }
+  const raw = JSON.stringify(payload, null, 2);
+  if (utf8ByteLength(raw) <= MAX_RESPONSE_BYTES) {
+    return { content: [{ type: "text", text: raw }] };
+  }
+  return {
+    isError: true,
+    content: [
+      {
+        type: "text",
+        text: JSON.stringify(
+          {
+            error: "Response exceeded ~48 KB limit",
+            truncated: true,
+            hint: "Narrow your query or request fewer items."
+          },
+          null,
+          2
+        )
+      }
+    ]
+  };
+}
+function safeTool(fn) {
+  return async (args) => {
+    try {
+      return await fn(args);
+    } catch (err) {
+      return errorResult(err instanceof Error ? err.message : "Tool execution failed");
+    }
   };
 }
 function createDesignListMcpServer(index2, options = {}) {
-  const studioBaseUrl2 = options.studioBaseUrl ?? "https://stylelab.pages.dev/";
+  const studioBaseUrl2 = validateSafeBaseUrl(options.studioBaseUrl ?? DEFAULT_STUDIO_BASE_URL);
   const server = new McpServer(
     {
       name: "ui-design-engine",
@@ -3994,7 +4208,8 @@ function createDesignListMcpServer(index2, options = {}) {
         tools: {},
         resources: {},
         prompts: {}
-      }
+      },
+      maxToolInputElements: MAX_TOOL_INPUT_ELEMENTS
     }
   );
   server.registerTool(
@@ -4002,70 +4217,66 @@ function createDesignListMcpServer(index2, options = {}) {
     {
       title: "Open in DesignList Studio",
       description: "Build a validated deep-link URL to open the interactive DesignList Studio pre-loaded with a style, palette, font pair, radius, motion, and optional blueprint.",
-      inputSchema: z2.object({
-        s: SafeIdSchema.max(64).optional().describe('Style ID or slug (e.g. "bento-grid")'),
-        p: SafeIdSchema.max(64).optional().describe('Palette ID (e.g. "bento-midnight")'),
-        f: SafeIdSchema.max(64).optional().describe('Font pair ID (e.g. "plus-jakarta")'),
-        r: z2.number().min(0).max(64).optional().describe("Corner radius in px (0-64)"),
+      inputSchema: z2.strictObject({
+        s: SafeIdSchema.optional().describe('Style ID or slug (e.g. "bento-grid")'),
+        p: SafeIdSchema.optional().describe('Palette ID (e.g. "bento-midnight")'),
+        f: SafeIdSchema.optional().describe('Font pair ID (e.g. "plus-jakarta")'),
+        r: z2.number().int().min(0).max(64).optional().describe("Corner radius in px (0-64)"),
         m: z2.enum(["none", "subtle", "expressive"]).optional().describe("Motion preset"),
-        b: SafeIdSchema.max(64).optional().describe('Blueprint ID (e.g. "workspace-dashboard")')
+        b: SafeIdSchema.optional().describe('Blueprint ID (e.g. "workspace-dashboard")')
       }),
       annotations: READ_ONLY_ANNOTATIONS
     },
-    async ({ s, p, f, r, m, b }) => {
-      try {
-        const style = s ? resolveStyleEntry(index2, s) : index2.dataset.styles[0];
-        if (s && !style) {
-          return errorResult(`Unknown style "${s}". Call list_styles to see valid style IDs.`);
-        }
-        const resolvedStyle = style ?? index2.dataset.styles[0];
-        const paletteId = p ?? resolvedStyle.defaults.paletteId;
-        if (!index2.palettesById.has(paletteId)) {
-          return errorResult(`Unknown palette "${paletteId}". Call list_palettes to see valid IDs.`);
-        }
-        const fontId = f ?? resolvedStyle.defaults.fontId;
-        if (!index2.fontsById.has(fontId)) {
-          return errorResult(`Unknown font pair "${fontId}". Call list_font_pairs to see valid IDs.`);
-        }
-        if (b && !index2.blueprintsById.has(b)) {
-          return errorResult(`Unknown blueprint "${b}". Call list_blueprints to see valid IDs.`);
-        }
-        const radius = r !== void 0 ? Math.min(Math.max(Math.round(r), 0), 64) : resolvedStyle.defaults.geometry.radius;
-        const motion = m ?? "subtle";
-        const url = buildStudioUrl(
-          {
-            styleId: resolvedStyle.id,
-            paletteId,
-            fontId,
-            radius,
-            motion,
-            blueprintId: b
-          },
-          studioBaseUrl2
-        );
-        return formatResponse({
-          url,
-          params: { s: resolvedStyle.id, p: paletteId, f: fontId, r: radius, m: motion, b: b ?? null },
-          note: "Open this URL in a browser to inspect and customize the theme live."
-        });
-      } catch (err) {
-        return errorResult(err.message);
+    safeTool(async ({ s, p, f, r, m, b }) => {
+      const style = s ? resolveStyleEntry(index2, s) : index2.dataset.styles[0];
+      if (s && !style) {
+        return errorResult(`Unknown style "${s}". Call list_styles to see valid style IDs.`);
       }
-    }
+      const resolvedStyle = style ?? index2.dataset.styles[0];
+      const paletteId = p ?? resolvedStyle.defaults.paletteId;
+      if (!index2.palettesById.has(paletteId)) {
+        return errorResult(`Unknown palette "${paletteId}". Call list_palettes to see valid IDs.`);
+      }
+      const fontId = f ?? resolvedStyle.defaults.fontId;
+      if (!index2.fontsById.has(fontId)) {
+        return errorResult(`Unknown font pair "${fontId}". Call list_font_pairs to see valid IDs.`);
+      }
+      if (b && !index2.blueprintsById.has(b)) {
+        return errorResult(`Unknown blueprint "${b}". Call list_blueprints to see valid IDs.`);
+      }
+      const radius = r !== void 0 ? r : Math.min(Math.max(resolvedStyle.defaults.geometry.radius, 0), 64);
+      const motion = m ?? "subtle";
+      const url = buildStudioUrl(
+        {
+          styleId: resolvedStyle.id,
+          paletteId,
+          fontId,
+          radius,
+          motion,
+          blueprintId: b
+        },
+        studioBaseUrl2
+      );
+      return formatResponse({
+        url,
+        params: { s: resolvedStyle.id, p: paletteId, f: fontId, r: radius, m: motion, b: b ?? null },
+        note: "Open this URL in a browser to inspect and customize the theme live."
+      });
+    })
   );
   server.registerTool(
     "list_styles",
     {
       title: "List Design Styles",
       description: "List the 28 UI design styles with compact summaries (numId, id/slug, family, tagline, best_for, palette).",
-      inputSchema: z2.object({
+      inputSchema: z2.strictObject({
         family: SafeOptionalFamilySchema.describe(
           "Optional family filter: Clean & Structured, Soft & Tactile, Bold & Expressive, Retro & Digital, or Artful & Heritage"
         )
       }),
       annotations: READ_ONLY_ANNOTATIONS
     },
-    async ({ family }) => {
+    safeTool(async ({ family }) => {
       let items = index2.dataset.catalog;
       if (family) {
         const needle = family.toLowerCase();
@@ -4078,95 +4289,95 @@ function createDesignListMcpServer(index2, options = {}) {
         family: c.family,
         tagline: c.tagline,
         best_for: c.best_for,
-        palette: c.palette
+        palette: [...c.palette]
       }));
       return formatResponse({ count: compact.length, styles: compact });
-    }
+    })
   );
   server.registerTool(
     "get_style",
     {
       title: "Get Design Style",
       description: "Get complete design details, default tokens, palette, typefaces, signature moves, and prompt template for a style by numeric ID or slug.",
-      inputSchema: z2.object({
-        id: SafeIdSchema.max(64).describe('Style 2-digit ID or slug (e.g. "01", "bento-grid")')
+      inputSchema: z2.strictObject({
+        id: SafeIdSchema.describe('Style 2-digit ID or slug (e.g. "01", "bento-grid")')
       }),
       annotations: READ_ONLY_ANNOTATIONS
     },
-    async ({ id }) => {
+    safeTool(async ({ id }) => {
       const style = resolveStyleEntry(index2, id);
       if (!style) {
         return errorResult(`Style "${id}" not found. Call list_styles to browse all 28 styles.`);
       }
       return formatResponse(style);
-    }
+    })
   );
   server.registerTool(
     "search_styles",
     {
       title: "Search Design Styles",
       description: "Tokenized scored search across style names, taglines, descriptions, signature moves, typefaces, and best-for domains. Returns empty list + hint when nothing matches.",
-      inputSchema: z2.object({
+      inputSchema: z2.strictObject({
         query: SafeTextQuerySchema.describe("Search keywords or product description"),
         family: SafeOptionalFamilySchema.describe("Optional family filter"),
         limit: z2.number().int().min(1).max(10).optional().describe("Max results (1-10, default 5)")
       }),
       annotations: READ_ONLY_ANNOTATIONS
     },
-    async ({ query, family, limit }) => {
-      const clampedLimit = Math.min(Math.max(Math.floor(limit ?? 5), 1), 10);
+    safeTool(async ({ query, family, limit }) => {
+      const clampedLimit = Math.min(Math.max(limit ?? 5, 1), 10);
       const outcome = searchStyles(index2, query, { family, limit: clampedLimit });
       return formatResponse(outcome);
-    }
+    })
   );
   server.registerTool(
     "list_palettes",
     {
       title: "List Color Palettes",
       description: "List all curated DesignList color palettes and their semantic hex tokens.",
-      inputSchema: z2.object({}),
+      inputSchema: z2.strictObject({}),
       annotations: READ_ONLY_ANNOTATIONS
     },
-    async () => {
+    safeTool(async () => {
       return formatResponse({ count: index2.dataset.palettes.length, palettes: index2.dataset.palettes });
-    }
+    })
   );
   server.registerTool(
     "list_font_pairs",
     {
       title: "List Font Pairings",
       description: "List all available typography pairings (heading, body, mono, weights, tracking).",
-      inputSchema: z2.object({}),
+      inputSchema: z2.strictObject({}),
       annotations: READ_ONLY_ANNOTATIONS
     },
-    async () => {
+    safeTool(async () => {
       return formatResponse({ count: index2.dataset.fonts.length, fontPairs: index2.dataset.fonts });
-    }
+    })
   );
   server.registerTool(
     "suggest_font_pairings",
     {
       title: "Suggest Font Pairings",
       description: 'Suggest typography pairings for a given style ID/slug or aesthetic mood (e.g. "editorial-design", "luxury", "minimal", "retro terminal").',
-      inputSchema: z2.object({
+      inputSchema: z2.strictObject({
         styleIdOrMood: SafeMoodOrIdSchema.describe("Style ID/slug or mood keywords")
       }),
       annotations: READ_ONLY_ANNOTATIONS
     },
-    async ({ styleIdOrMood }) => {
+    safeTool(async ({ styleIdOrMood }) => {
       const suggestion = suggestFontPairings(index2, styleIdOrMood);
       return formatResponse(suggestion);
-    }
+    })
   );
   server.registerTool(
     "list_blueprints",
     {
       title: "List Real-World Blueprints",
       description: "List all real-world UI blueprints (Product UI, Presentation & Story, Marketing, Industry Homepages) with defaults and deliverables.",
-      inputSchema: z2.object({}),
+      inputSchema: z2.strictObject({}),
       annotations: READ_ONLY_ANNOTATIONS
     },
-    async () => {
+    safeTool(async () => {
       const compact = index2.dataset.blueprints.map((bp) => ({
         id: bp.id,
         name: bp.name,
@@ -4179,88 +4390,80 @@ function createDesignListMcpServer(index2, options = {}) {
           geometry: bp.defaults.geometry,
           motion: bp.defaults.motion
         },
-        placeholders: bp.placeholders
+        placeholders: [...bp.placeholders]
       }));
       return formatResponse({ count: compact.length, blueprints: compact });
-    }
+    })
   );
   server.registerTool(
     "compose_design_system",
     {
       title: "Compose Design System",
       description: "Merge a style, optional palette, font pair, blueprint, radius, and motion into tokens JSON, CSS variables, Tailwind config, a ready-to-paste AI prompt, and a Studio deep link.",
-      inputSchema: z2.object({
-        styleId: SafeIdSchema.max(64).describe("Style 2-digit ID or slug"),
-        paletteId: SafeIdSchema.max(64).optional().describe("Optional palette ID override"),
-        fontPairId: SafeIdSchema.max(64).optional().describe("Optional font pair ID override"),
-        blueprintId: SafeIdSchema.max(64).optional().describe("Optional blueprint ID"),
-        radius: z2.number().min(0).max(64).optional().describe("Optional border radius (0-64px)"),
+      inputSchema: z2.strictObject({
+        styleId: SafeIdSchema.describe("Style 2-digit ID or slug"),
+        paletteId: SafeIdSchema.optional().describe("Optional palette ID override"),
+        fontPairId: SafeIdSchema.optional().describe("Optional font pair ID override"),
+        blueprintId: SafeIdSchema.optional().describe("Optional blueprint ID"),
+        radius: z2.number().int().min(0).max(64).optional().describe("Optional border radius (0-64px)"),
         motion: z2.enum(["none", "subtle", "expressive"]).optional().describe("Optional motion preset")
       }),
       annotations: READ_ONLY_ANNOTATIONS
     },
-    async ({ styleId, paletteId, fontPairId, blueprintId, radius, motion }) => {
-      try {
-        const composed = composeDesignSystem(index2, {
-          styleId,
-          paletteId,
-          fontPairId,
-          blueprintId,
-          radius,
-          motion,
-          studioBaseUrl: studioBaseUrl2
-        });
-        return formatResponse(composed);
-      } catch (err) {
-        return errorResult(err.message);
-      }
-    }
+    safeTool(async ({ styleId, paletteId, fontPairId, blueprintId, radius, motion }) => {
+      const composed = composeDesignSystem(index2, {
+        styleId,
+        paletteId,
+        fontPairId,
+        blueprintId,
+        radius,
+        motion,
+        studioBaseUrl: studioBaseUrl2
+      });
+      return formatResponse(composed);
+    })
   );
   server.registerTool(
     "compose_bento",
     {
       title: "Compose Bento Grid",
       description: "Generate a modular Bento Grid layout blueprint and Tailwind CSS classes using the chosen style and palette tokens (never hardcoded colors).",
-      inputSchema: z2.object({
-        title: z2.string().trim().min(1).max(120).optional().describe("Section or dashboard title"),
-        styleId: SafeIdSchema.max(64).optional().describe("Style ID or slug (defaults to bento-grid)"),
-        paletteId: SafeIdSchema.max(64).optional().describe("Optional palette ID override"),
+      inputSchema: z2.strictObject({
+        title: SafeSingleLineText(120).optional().describe("Section or dashboard title"),
+        styleId: SafeIdSchema.optional().describe("Style ID or slug (defaults to bento-grid)"),
+        paletteId: SafeIdSchema.optional().describe("Optional palette ID override"),
         cards: z2.array(
-          z2.object({
-            title: z2.string().trim().min(1).max(120),
+          z2.strictObject({
+            title: SafeSingleLineText(120),
             type: z2.enum(["hero", "wide_metric", "tall_preview", "compact_badge"]),
-            description: z2.string().trim().max(300).optional()
+            description: SafeSingleLineText(300).optional()
           })
         ).min(1).max(24).describe("Cards to place into the Bento grid (1-24)")
       }),
       annotations: READ_ONLY_ANNOTATIONS
     },
-    async ({ title, styleId, paletteId, cards }) => {
-      try {
-        const result = composeBentoBoard(index2, { title, styleId, paletteId, cards });
-        return formatResponse(result);
-      } catch (err) {
-        return errorResult(err.message);
-      }
-    }
+    safeTool(async ({ title, styleId, paletteId, cards }) => {
+      const result = composeBentoBoard(index2, { title, styleId, paletteId, cards });
+      return formatResponse(result);
+    })
   );
   server.registerTool(
     "get_audit_rubric",
     {
       title: "Get Senior UI Audit Rubric",
       description: "Retrieve one of the 4 senior-level UI/UX audit rubrics: better-interface, accessibility-review, find-animation-opportunities, or bento-board-ui.",
-      inputSchema: z2.object({
+      inputSchema: z2.strictObject({
         rubric_id: RubricIdSchema.describe("Audit rubric ID")
       }),
       annotations: READ_ONLY_ANNOTATIONS
     },
-    async ({ rubric_id }) => {
+    safeTool(async ({ rubric_id }) => {
       const rubric = index2.rubricsById.get(rubric_id);
       if (!rubric) {
         return errorResult(`Rubric "${rubric_id}" not found.`);
       }
       return formatResponse(rubric);
-    }
+    })
   );
   server.registerResource(
     "catalog",
@@ -4270,15 +4473,21 @@ function createDesignListMcpServer(index2, options = {}) {
       description: "Compact index of all 28 UI design styles",
       mimeType: "application/json"
     },
-    async (uri) => ({
-      contents: [
-        {
-          uri: uri.href,
-          mimeType: "application/json",
-          text: JSON.stringify(index2.dataset.catalog, null, 2)
-        }
-      ]
-    })
+    async (uri) => {
+      const text = JSON.stringify(index2.dataset.catalog, null, 2);
+      if (utf8ByteLength(text) > MAX_RESPONSE_BYTES) {
+        throw new ProtocolError(ProtocolErrorCode.InternalError, "Catalog resource exceeded size limit");
+      }
+      return {
+        contents: [
+          {
+            uri: uri.href,
+            mimeType: "application/json",
+            text
+          }
+        ]
+      };
+    }
   );
   const styleTemplate = new ResourceTemplate("designlist://styles/{id}", {
     list: async () => ({
@@ -4292,6 +4501,7 @@ function createDesignListMcpServer(index2, options = {}) {
     }),
     complete: {
       id: async (value) => {
+        if (typeof value !== "string" || value.length > 64) return [];
         const needle = value.toLowerCase();
         return index2.dataset.styles.map((s) => s.id).filter((id) => id.startsWith(needle)).slice(0, 20);
       }
@@ -4307,20 +4517,24 @@ function createDesignListMcpServer(index2, options = {}) {
     },
     async (uri, variables) => {
       const rawId = Array.isArray(variables.id) ? variables.id[0] : variables.id;
-      const parsed = SafeIdSchema.max(64).safeParse(rawId);
+      const parsed = SafeIdSchema.safeParse(rawId);
       if (!parsed.success) {
-        throw new Error("Invalid style resource ID");
+        throw new ProtocolError(ProtocolErrorCode.InvalidParams, "Invalid style resource ID");
       }
       const style = resolveStyleEntry(index2, parsed.data);
       if (!style) {
-        throw new Error(`Style "${parsed.data}" not found`);
+        throw new ResourceNotFoundError(uri.href);
+      }
+      const text = JSON.stringify(style, null, 2);
+      if (utf8ByteLength(text) > MAX_RESPONSE_BYTES) {
+        throw new ProtocolError(ProtocolErrorCode.InternalError, "Style resource exceeded size limit");
       }
       return {
         contents: [
           {
             uri: uri.href,
             mimeType: "application/json",
-            text: JSON.stringify(style, null, 2)
+            text
           }
         ]
       };
@@ -4331,31 +4545,35 @@ function createDesignListMcpServer(index2, options = {}) {
     {
       title: "Build Dashboard in Style",
       description: "Generate a complete prompt and token spec to build a workspace dashboard in a chosen DesignList style.",
-      argsSchema: z2.object({
-        styleId: SafeIdSchema.max(64).describe('Style ID or slug (e.g. "bento-grid", "swiss-design")'),
-        projectName: z2.string().trim().min(1).max(100).optional().describe("Product or project name")
+      argsSchema: z2.strictObject({
+        styleId: SafeIdSchema.describe('Style ID or slug (e.g. "bento-grid", "swiss-design")'),
+        projectName: SafeSingleLineText(100).optional().describe("Product or project name")
       })
     },
     async ({ styleId, projectName }) => {
-      const style = resolveStyleEntry(index2, styleId) ?? index2.dataset.styles[0];
+      const style = resolveStyleEntry(index2, styleId);
+      if (!style) {
+        throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Unknown style "${sanitizeSafeText(styleId, 64)}"`);
+      }
       const composed = composeDesignSystem(index2, {
         styleId: style.id,
         blueprintId: "workspace-dashboard",
         studioBaseUrl: studioBaseUrl2
       });
-      const label = projectName?.trim() || "[PROJECT]";
+      const label = sanitizeSafeText(projectName ?? "", 100) || "[PROJECT]";
+      const promptText = `${composed.prompt.split("[PROJECT]").join(label)}
+
+## CSS Variables
+\`\`\`css
+${composed.cssVariables}
+\`\`\``;
       return {
         messages: [
           {
             role: "user",
             content: {
               type: "text",
-              text: `${composed.prompt.replace("[PROJECT]", label)}
-
-## CSS Variables
-\`\`\`css
-${composed.cssVariables}
-\`\`\``
+              text: truncateUtf8Safe(promptText, MAX_RESPONSE_BYTES)
             }
           }
         ]
@@ -4367,29 +4585,33 @@ ${composed.cssVariables}
     {
       title: "Build Landing Page in Style",
       description: "Generate a launch-page prompt and token spec for a chosen DesignList style.",
-      argsSchema: z2.object({
-        styleId: SafeIdSchema.max(64).describe('Style ID or slug (e.g. "minimalism", "neo-brutalism")'),
-        projectName: z2.string().trim().min(1).max(100).optional().describe("Product or brand name")
+      argsSchema: z2.strictObject({
+        styleId: SafeIdSchema.describe('Style ID or slug (e.g. "minimalism", "neo-brutalism")'),
+        projectName: SafeSingleLineText(100).optional().describe("Product or brand name")
       })
     },
     async ({ styleId, projectName }) => {
-      const style = resolveStyleEntry(index2, styleId) ?? index2.dataset.styles[0];
+      const style = resolveStyleEntry(index2, styleId);
+      if (!style) {
+        throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Unknown style "${sanitizeSafeText(styleId, 64)}"`);
+      }
       const composed = composeDesignSystem(index2, {
         styleId: style.id,
         blueprintId: "launch-page",
         studioBaseUrl: studioBaseUrl2
       });
-      const label = projectName?.trim() || "[PROJECT]";
+      const label = sanitizeSafeText(projectName ?? "", 100) || "[PROJECT]";
+      const promptText = `${composed.prompt.split("[PROJECT]").join(label)}
+
+## Style Prompt Template
+${composed.stylePromptTemplate}`;
       return {
         messages: [
           {
             role: "user",
             content: {
               type: "text",
-              text: `${composed.prompt.replace("[PROJECT]", label)}
-
-## Style Prompt Template
-${composed.stylePromptTemplate}`
+              text: truncateUtf8Safe(promptText, MAX_RESPONSE_BYTES)
             }
           }
         ]
@@ -4401,23 +4623,27 @@ ${composed.stylePromptTemplate}`
     {
       title: "Audit UI with Senior Rubric",
       description: "Apply one of the 4 DesignList audit rubrics to review an existing interface.",
-      argsSchema: z2.object({
+      argsSchema: z2.strictObject({
         rubricId: RubricIdSchema.describe("Audit rubric ID")
       })
     },
     async ({ rubricId }) => {
       const rubric = index2.rubricsById.get(rubricId);
+      if (!rubric) {
+        throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Unknown rubric "${rubricId}"`);
+      }
+      const text = `Audit the UI strictly using the "${rubric.name}" rubric below:
+
+\`\`\`json
+${JSON.stringify(rubric, null, 2)}
+\`\`\``;
       return {
         messages: [
           {
             role: "user",
             content: {
               type: "text",
-              text: `Audit the UI strictly using the "${rubric?.name ?? rubricId}" rubric below:
-
-\`\`\`json
-${JSON.stringify(rubric, null, 2)}
-\`\`\``
+              text: truncateUtf8Safe(text, MAX_RESPONSE_BYTES)
             }
           }
         ]
@@ -4428,34 +4654,54 @@ ${JSON.stringify(rubric, null, 2)}
 }
 
 // server/src/index.ts
+var MAX_STDIO_BUFFER_BYTES = 64 * 1024;
 function getStudioBaseUrl() {
   const raw = process.env.DESIGNLIST_STUDIO_URL;
-  if (!raw) return "https://stylelab.pages.dev/";
-  try {
-    const parsed = new URL(raw);
-    if (parsed.protocol === "https:" || parsed.protocol === "http:" && parsed.hostname === "localhost") {
-      return parsed.toString();
-    }
-  } catch {
+  if (!raw) return DEFAULT_STUDIO_BASE_URL;
+  const validated = validateSafeBaseUrl(raw);
+  if (validated === DEFAULT_STUDIO_BASE_URL && raw.trim() !== DEFAULT_STUDIO_BASE_URL) {
+    console.error("Invalid DESIGNLIST_STUDIO_URL ignored; using default Studio URL.");
   }
-  console.error("Invalid DESIGNLIST_STUDIO_URL ignored; using default Studio URL.");
-  return "https://stylelab.pages.dev/";
+  return validated;
+}
+process.stderr.on("error", () => {
+});
+function formatErr(err) {
+  const msg = err instanceof Error ? err.message : String(err);
+  return msg.replace(/[\r\n\u0000-\u001F\u007F]+/g, " ").slice(0, 200);
 }
 var index = getDefaultIndex();
 var studioBaseUrl = getStudioBaseUrl();
+var transport = new StdioServerTransport(process.stdin, process.stdout, {
+  maxBufferSize: MAX_STDIO_BUFFER_BYTES
+});
 var handle = serveStdio(
   () => createDesignListMcpServer(index, { studioBaseUrl }),
   {
+    transport,
     onerror: (err) => {
-      console.error("[ui-design-engine] Transport error:", err.message);
+      console.error("[ui-design-engine] Transport error:", formatErr(err));
     }
   }
 );
-function shutdown() {
-  void handle.close().finally(() => process.exit(0));
+var shuttingDown = false;
+function shutdown(exitCode = 0) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  const timer = setTimeout(() => process.exit(exitCode), 1500);
+  timer.unref();
+  void handle.close().finally(() => process.exit(exitCode));
 }
-process.on("SIGINT", shutdown);
-process.on("SIGTERM", shutdown);
+process.on("SIGINT", () => shutdown(0));
+process.on("SIGTERM", () => shutdown(0));
+process.on("unhandledRejection", (err) => {
+  console.error("[ui-design-engine] Unhandled rejection:", formatErr(err));
+  shutdown(1);
+});
+process.on("uncaughtException", (err) => {
+  console.error("[ui-design-engine] Uncaught exception:", formatErr(err));
+  shutdown(1);
+});
 console.error(
   `[ui-design-engine] stdio MCP server ready (${index.dataset.styles.length} styles, ${index.dataset.palettes.length} palettes, ${index.dataset.fonts.length} fonts, ${index.dataset.blueprints.length} blueprints).`
 );

@@ -1,16 +1,26 @@
-import { McpServer, ResourceTemplate } from '@modelcontextprotocol/server';
+import {
+  McpServer,
+  ProtocolError,
+  ProtocolErrorCode,
+  ResourceNotFoundError,
+  ResourceTemplate,
+} from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import {
+  buildStudioUrl,
   composeBentoBoard,
   composeDesignSystem,
-  buildStudioUrl,
+  DEFAULT_STUDIO_BASE_URL,
   resolveStyleEntry,
+  sanitizeSafeText,
+  validateSafeBaseUrl,
 } from './compose.js';
-import { RubricIdSchema, SafeIdSchema } from './schemas.js';
+import { isSafeKey, RubricIdSchema, SafeIdSchema } from './schemas.js';
 import { searchStyles, suggestFontPairings } from './search.js';
 import type { DesignIndex } from './types.js';
 
 const MAX_RESPONSE_BYTES = 48 * 1024;
+const MAX_TOOL_INPUT_ELEMENTS = 256;
 const READ_ONLY_ANNOTATIONS = {
   readOnlyHint: true,
   destructiveHint: false,
@@ -18,35 +28,127 @@ const READ_ONLY_ANNOTATIONS = {
   openWorldHint: false,
 } as const;
 
-const SafeTextQuerySchema = z.string().trim().min(1).max(200);
-const SafeOptionalFamilySchema = z.string().trim().min(1).max(60).optional();
+const SafeTextQuerySchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(200)
+  .refine(isSafeKey, 'Reserved query keyword is not allowed');
+
+const SafeOptionalFamilySchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(60)
+  .refine(isSafeKey, 'Reserved family value is not allowed')
+  .optional();
+
 const SafeMoodOrIdSchema = z
   .string()
   .trim()
   .min(1)
   .max(80)
-  .regex(/^[a-zA-Z0-9\s-]+$/, 'Only letters, numbers, spaces, and hyphens are allowed');
+  .regex(/^[a-zA-Z0-9\s-]+$/, 'Only letters, numbers, spaces, and hyphens are allowed')
+  .refine(isSafeKey, 'Reserved identifier is not allowed');
 
-function formatResponse(payload: unknown) {
-  const raw = typeof payload === 'string' ? payload : JSON.stringify(payload, null, 2);
-  const encoder = new TextEncoder();
-  if (encoder.encode(raw).length <= MAX_RESPONSE_BYTES) {
-    return { content: [{ type: 'text' as const, text: raw }] };
+const SafeSingleLineText = (maxLen: number) =>
+  z
+    .string()
+    .trim()
+    .min(1)
+    .max(maxLen)
+    .refine((v) => !/[\r\n\u0000-\u001F\u007F]/.test(v), 'Control characters and newlines are not allowed');
+
+const utf8Encoder = new TextEncoder();
+
+function utf8ByteLength(text: string): number {
+  return utf8Encoder.encode(text).length;
+}
+
+function truncateUtf8Safe(text: string, maxBytes: number): string {
+  if (utf8ByteLength(text) <= maxBytes) return text;
+  let low = 0;
+  let high = text.length;
+  while (low < high) {
+    const mid = (low + high + 1) >> 1;
+    if (utf8ByteLength(text.slice(0, mid)) <= maxBytes) {
+      low = mid;
+    } else {
+      high = mid - 1;
+    }
   }
-  const notice =
-    '\n\n[Truncated: response exceeded ~50 KB limit. Narrow your query or inspect individual items.]';
-  const maxChars = Math.max(1000, MAX_RESPONSE_BYTES - notice.length - 128);
-  return {
-    content: [{ type: 'text' as const, text: raw.slice(0, maxChars) + notice }],
-  };
+  // Avoid splitting a UTF-16 surrogate pair
+  if (low > 0) {
+    const code = text.charCodeAt(low - 1);
+    if (code >= 0xd800 && code <= 0xdbff) {
+      low -= 1;
+    }
+  }
+  return text.slice(0, low);
+}
+
+function sanitizeErrorMessage(message: string): string {
+  const noStack = message.split(/\r?\n\s+at\s+/)[0] ?? message;
+  return noStack
+    .replace(/file:\/\/[^\s]+/gi, '[path]')
+    .replace(/node:[^\s]+/gi, '[internal]')
+    .replace(/\\\\[^\s]+/g, '[path]')
+    .replace(/[A-Za-z]:[\\/][^\s]+/g, '[path]')
+    .replace(/\/[^\s]+/g, '[path]')
+    .replace(/[\u0000-\u001F\u007F]/g, ' ')
+    .trim()
+    .slice(0, 240) || 'Request could not be processed';
 }
 
 function errorResult(message: string) {
-  // Never expose stack traces or filesystem paths in MCP errors
-  const safe = message.replace(/[A-Za-z]:\\[^\s]+|\/[^\s]+\/[^\s]+/g, '[path]').slice(0, 300);
   return {
-    isError: true,
-    content: [{ type: 'text' as const, text: safe }],
+    isError: true as const,
+    content: [{ type: 'text' as const, text: sanitizeErrorMessage(message) }],
+  };
+}
+
+function formatResponse(payload: unknown) {
+  if (typeof payload === 'string') {
+    if (utf8ByteLength(payload) <= MAX_RESPONSE_BYTES) {
+      return { content: [{ type: 'text' as const, text: payload }] };
+    }
+    const notice = '\n\n[Truncated: response exceeded ~48 KB limit.]';
+    const slice = truncateUtf8Safe(payload, MAX_RESPONSE_BYTES - utf8ByteLength(notice));
+    return { content: [{ type: 'text' as const, text: slice + notice }] };
+  }
+
+  const raw = JSON.stringify(payload, null, 2);
+  if (utf8ByteLength(raw) <= MAX_RESPONSE_BYTES) {
+    return { content: [{ type: 'text' as const, text: raw }] };
+  }
+  return {
+    isError: true as const,
+    content: [
+      {
+        type: 'text' as const,
+        text: JSON.stringify(
+          {
+            error: 'Response exceeded ~48 KB limit',
+            truncated: true,
+            hint: 'Narrow your query or request fewer items.',
+          },
+          null,
+          2
+        ),
+      },
+    ],
+  };
+}
+
+function safeTool<Args>(
+  fn: (args: Args) => Promise<ReturnType<typeof formatResponse> | ReturnType<typeof errorResult>>
+) {
+  return async (args: Args) => {
+    try {
+      return await fn(args);
+    } catch (err) {
+      return errorResult(err instanceof Error ? err.message : 'Tool execution failed');
+    }
   };
 }
 
@@ -59,7 +161,7 @@ export function createDesignListMcpServer(
   index: DesignIndex,
   options: CreateMcpServerOptions = {}
 ): McpServer {
-  const studioBaseUrl = options.studioBaseUrl ?? 'https://stylelab.pages.dev/';
+  const studioBaseUrl = validateSafeBaseUrl(options.studioBaseUrl ?? DEFAULT_STUDIO_BASE_URL);
 
   const server = new McpServer(
     {
@@ -72,6 +174,7 @@ export function createDesignListMcpServer(
         resources: {},
         prompts: {},
       },
+      maxToolInputElements: MAX_TOOL_INPUT_ELEMENTS,
     }
   );
 
@@ -82,63 +185,58 @@ export function createDesignListMcpServer(
       title: 'Open in DesignList Studio',
       description:
         'Build a validated deep-link URL to open the interactive DesignList Studio pre-loaded with a style, palette, font pair, radius, motion, and optional blueprint.',
-      inputSchema: z.object({
-        s: SafeIdSchema.max(64).optional().describe('Style ID or slug (e.g. "bento-grid")'),
-        p: SafeIdSchema.max(64).optional().describe('Palette ID (e.g. "bento-midnight")'),
-        f: SafeIdSchema.max(64).optional().describe('Font pair ID (e.g. "plus-jakarta")'),
-        r: z.number().min(0).max(64).optional().describe('Corner radius in px (0-64)'),
+      inputSchema: z.strictObject({
+        s: SafeIdSchema.optional().describe('Style ID or slug (e.g. "bento-grid")'),
+        p: SafeIdSchema.optional().describe('Palette ID (e.g. "bento-midnight")'),
+        f: SafeIdSchema.optional().describe('Font pair ID (e.g. "plus-jakarta")'),
+        r: z.number().int().min(0).max(64).optional().describe('Corner radius in px (0-64)'),
         m: z.enum(['none', 'subtle', 'expressive']).optional().describe('Motion preset'),
-        b: SafeIdSchema.max(64).optional().describe('Blueprint ID (e.g. "workspace-dashboard")'),
+        b: SafeIdSchema.optional().describe('Blueprint ID (e.g. "workspace-dashboard")'),
       }),
       annotations: READ_ONLY_ANNOTATIONS,
     },
-    async ({ s, p, f, r, m, b }) => {
-      try {
-        const style = s ? resolveStyleEntry(index, s) : index.dataset.styles[0];
-        if (s && !style) {
-          return errorResult(`Unknown style "${s}". Call list_styles to see valid style IDs.`);
-        }
-        const resolvedStyle = style ?? index.dataset.styles[0];
-
-        const paletteId = p ?? resolvedStyle.defaults.paletteId;
-        if (!index.palettesById.has(paletteId)) {
-          return errorResult(`Unknown palette "${paletteId}". Call list_palettes to see valid IDs.`);
-        }
-
-        const fontId = f ?? resolvedStyle.defaults.fontId;
-        if (!index.fontsById.has(fontId)) {
-          return errorResult(`Unknown font pair "${fontId}". Call list_font_pairs to see valid IDs.`);
-        }
-
-        if (b && !index.blueprintsById.has(b)) {
-          return errorResult(`Unknown blueprint "${b}". Call list_blueprints to see valid IDs.`);
-        }
-
-        const radius =
-          r !== undefined ? Math.min(Math.max(Math.round(r), 0), 64) : resolvedStyle.defaults.geometry.radius;
-        const motion = m ?? 'subtle';
-
-        const url = buildStudioUrl(
-          {
-            styleId: resolvedStyle.id,
-            paletteId,
-            fontId,
-            radius,
-            motion,
-            blueprintId: b,
-          },
-          studioBaseUrl
-        );
-
-        return formatResponse({
-          url,
-          params: { s: resolvedStyle.id, p: paletteId, f: fontId, r: radius, m: motion, b: b ?? null },
-          note: 'Open this URL in a browser to inspect and customize the theme live.',
-        });
-      } catch (err) {
-        return errorResult((err as Error).message);
+    safeTool(async ({ s, p, f, r, m, b }) => {
+      const style = s ? resolveStyleEntry(index, s) : index.dataset.styles[0];
+      if (s && !style) {
+        return errorResult(`Unknown style "${s}". Call list_styles to see valid style IDs.`);
       }
-    }
+      const resolvedStyle = style ?? index.dataset.styles[0];
+
+      const paletteId = p ?? resolvedStyle.defaults.paletteId;
+      if (!index.palettesById.has(paletteId)) {
+        return errorResult(`Unknown palette "${paletteId}". Call list_palettes to see valid IDs.`);
+      }
+
+      const fontId = f ?? resolvedStyle.defaults.fontId;
+      if (!index.fontsById.has(fontId)) {
+        return errorResult(`Unknown font pair "${fontId}". Call list_font_pairs to see valid IDs.`);
+      }
+
+      if (b && !index.blueprintsById.has(b)) {
+        return errorResult(`Unknown blueprint "${b}". Call list_blueprints to see valid IDs.`);
+      }
+
+      const radius = r !== undefined ? r : Math.min(Math.max(resolvedStyle.defaults.geometry.radius, 0), 64);
+      const motion = m ?? 'subtle';
+
+      const url = buildStudioUrl(
+        {
+          styleId: resolvedStyle.id,
+          paletteId,
+          fontId,
+          radius,
+          motion,
+          blueprintId: b,
+        },
+        studioBaseUrl
+      );
+
+      return formatResponse({
+        url,
+        params: { s: resolvedStyle.id, p: paletteId, f: fontId, r: radius, m: motion, b: b ?? null },
+        note: 'Open this URL in a browser to inspect and customize the theme live.',
+      });
+    })
   );
 
   // 2. list_styles
@@ -148,14 +246,14 @@ export function createDesignListMcpServer(
       title: 'List Design Styles',
       description:
         'List the 28 UI design styles with compact summaries (numId, id/slug, family, tagline, best_for, palette).',
-      inputSchema: z.object({
+      inputSchema: z.strictObject({
         family: SafeOptionalFamilySchema.describe(
           'Optional family filter: Clean & Structured, Soft & Tactile, Bold & Expressive, Retro & Digital, or Artful & Heritage'
         ),
       }),
       annotations: READ_ONLY_ANNOTATIONS,
     },
-    async ({ family }) => {
+    safeTool(async ({ family }) => {
       let items = index.dataset.catalog;
       if (family) {
         const needle = family.toLowerCase();
@@ -168,10 +266,10 @@ export function createDesignListMcpServer(
         family: c.family,
         tagline: c.tagline,
         best_for: c.best_for,
-        palette: c.palette,
+        palette: [...c.palette],
       }));
       return formatResponse({ count: compact.length, styles: compact });
-    }
+    })
   );
 
   // 3. get_style
@@ -181,18 +279,18 @@ export function createDesignListMcpServer(
       title: 'Get Design Style',
       description:
         'Get complete design details, default tokens, palette, typefaces, signature moves, and prompt template for a style by numeric ID or slug.',
-      inputSchema: z.object({
-        id: SafeIdSchema.max(64).describe('Style 2-digit ID or slug (e.g. "01", "bento-grid")'),
+      inputSchema: z.strictObject({
+        id: SafeIdSchema.describe('Style 2-digit ID or slug (e.g. "01", "bento-grid")'),
       }),
       annotations: READ_ONLY_ANNOTATIONS,
     },
-    async ({ id }) => {
+    safeTool(async ({ id }) => {
       const style = resolveStyleEntry(index, id);
       if (!style) {
         return errorResult(`Style "${id}" not found. Call list_styles to browse all 28 styles.`);
       }
       return formatResponse(style);
-    }
+    })
   );
 
   // 4. search_styles
@@ -202,18 +300,18 @@ export function createDesignListMcpServer(
       title: 'Search Design Styles',
       description:
         'Tokenized scored search across style names, taglines, descriptions, signature moves, typefaces, and best-for domains. Returns empty list + hint when nothing matches.',
-      inputSchema: z.object({
+      inputSchema: z.strictObject({
         query: SafeTextQuerySchema.describe('Search keywords or product description'),
         family: SafeOptionalFamilySchema.describe('Optional family filter'),
         limit: z.number().int().min(1).max(10).optional().describe('Max results (1-10, default 5)'),
       }),
       annotations: READ_ONLY_ANNOTATIONS,
     },
-    async ({ query, family, limit }) => {
-      const clampedLimit = Math.min(Math.max(Math.floor(limit ?? 5), 1), 10);
+    safeTool(async ({ query, family, limit }) => {
+      const clampedLimit = Math.min(Math.max(limit ?? 5, 1), 10);
       const outcome = searchStyles(index, query, { family, limit: clampedLimit });
       return formatResponse(outcome);
-    }
+    })
   );
 
   // 5. list_palettes
@@ -222,12 +320,12 @@ export function createDesignListMcpServer(
     {
       title: 'List Color Palettes',
       description: 'List all curated DesignList color palettes and their semantic hex tokens.',
-      inputSchema: z.object({}),
+      inputSchema: z.strictObject({}),
       annotations: READ_ONLY_ANNOTATIONS,
     },
-    async () => {
+    safeTool(async () => {
       return formatResponse({ count: index.dataset.palettes.length, palettes: index.dataset.palettes });
-    }
+    })
   );
 
   // 6. list_font_pairs
@@ -236,12 +334,12 @@ export function createDesignListMcpServer(
     {
       title: 'List Font Pairings',
       description: 'List all available typography pairings (heading, body, mono, weights, tracking).',
-      inputSchema: z.object({}),
+      inputSchema: z.strictObject({}),
       annotations: READ_ONLY_ANNOTATIONS,
     },
-    async () => {
+    safeTool(async () => {
       return formatResponse({ count: index.dataset.fonts.length, fontPairs: index.dataset.fonts });
-    }
+    })
   );
 
   // 7. suggest_font_pairings
@@ -251,15 +349,15 @@ export function createDesignListMcpServer(
       title: 'Suggest Font Pairings',
       description:
         'Suggest typography pairings for a given style ID/slug or aesthetic mood (e.g. "editorial-design", "luxury", "minimal", "retro terminal").',
-      inputSchema: z.object({
+      inputSchema: z.strictObject({
         styleIdOrMood: SafeMoodOrIdSchema.describe('Style ID/slug or mood keywords'),
       }),
       annotations: READ_ONLY_ANNOTATIONS,
     },
-    async ({ styleIdOrMood }) => {
+    safeTool(async ({ styleIdOrMood }) => {
       const suggestion = suggestFontPairings(index, styleIdOrMood);
       return formatResponse(suggestion);
-    }
+    })
   );
 
   // 8. list_blueprints
@@ -269,10 +367,10 @@ export function createDesignListMcpServer(
       title: 'List Real-World Blueprints',
       description:
         'List all real-world UI blueprints (Product UI, Presentation & Story, Marketing, Industry Homepages) with defaults and deliverables.',
-      inputSchema: z.object({}),
+      inputSchema: z.strictObject({}),
       annotations: READ_ONLY_ANNOTATIONS,
     },
-    async () => {
+    safeTool(async () => {
       const compact = index.dataset.blueprints.map((bp) => ({
         id: bp.id,
         name: bp.name,
@@ -285,10 +383,10 @@ export function createDesignListMcpServer(
           geometry: bp.defaults.geometry,
           motion: bp.defaults.motion,
         },
-        placeholders: bp.placeholders,
+        placeholders: [...bp.placeholders],
       }));
       return formatResponse({ count: compact.length, blueprints: compact });
-    }
+    })
   );
 
   // 9. compose_design_system
@@ -298,32 +396,28 @@ export function createDesignListMcpServer(
       title: 'Compose Design System',
       description:
         'Merge a style, optional palette, font pair, blueprint, radius, and motion into tokens JSON, CSS variables, Tailwind config, a ready-to-paste AI prompt, and a Studio deep link.',
-      inputSchema: z.object({
-        styleId: SafeIdSchema.max(64).describe('Style 2-digit ID or slug'),
-        paletteId: SafeIdSchema.max(64).optional().describe('Optional palette ID override'),
-        fontPairId: SafeIdSchema.max(64).optional().describe('Optional font pair ID override'),
-        blueprintId: SafeIdSchema.max(64).optional().describe('Optional blueprint ID'),
-        radius: z.number().min(0).max(64).optional().describe('Optional border radius (0-64px)'),
+      inputSchema: z.strictObject({
+        styleId: SafeIdSchema.describe('Style 2-digit ID or slug'),
+        paletteId: SafeIdSchema.optional().describe('Optional palette ID override'),
+        fontPairId: SafeIdSchema.optional().describe('Optional font pair ID override'),
+        blueprintId: SafeIdSchema.optional().describe('Optional blueprint ID'),
+        radius: z.number().int().min(0).max(64).optional().describe('Optional border radius (0-64px)'),
         motion: z.enum(['none', 'subtle', 'expressive']).optional().describe('Optional motion preset'),
       }),
       annotations: READ_ONLY_ANNOTATIONS,
     },
-    async ({ styleId, paletteId, fontPairId, blueprintId, radius, motion }) => {
-      try {
-        const composed = composeDesignSystem(index, {
-          styleId,
-          paletteId,
-          fontPairId,
-          blueprintId,
-          radius,
-          motion,
-          studioBaseUrl,
-        });
-        return formatResponse(composed);
-      } catch (err) {
-        return errorResult((err as Error).message);
-      }
-    }
+    safeTool(async ({ styleId, paletteId, fontPairId, blueprintId, radius, motion }) => {
+      const composed = composeDesignSystem(index, {
+        styleId,
+        paletteId,
+        fontPairId,
+        blueprintId,
+        radius,
+        motion,
+        studioBaseUrl,
+      });
+      return formatResponse(composed);
+    })
   );
 
   // 10. compose_bento
@@ -333,16 +427,16 @@ export function createDesignListMcpServer(
       title: 'Compose Bento Grid',
       description:
         'Generate a modular Bento Grid layout blueprint and Tailwind CSS classes using the chosen style and palette tokens (never hardcoded colors).',
-      inputSchema: z.object({
-        title: z.string().trim().min(1).max(120).optional().describe('Section or dashboard title'),
-        styleId: SafeIdSchema.max(64).optional().describe('Style ID or slug (defaults to bento-grid)'),
-        paletteId: SafeIdSchema.max(64).optional().describe('Optional palette ID override'),
+      inputSchema: z.strictObject({
+        title: SafeSingleLineText(120).optional().describe('Section or dashboard title'),
+        styleId: SafeIdSchema.optional().describe('Style ID or slug (defaults to bento-grid)'),
+        paletteId: SafeIdSchema.optional().describe('Optional palette ID override'),
         cards: z
           .array(
-            z.object({
-              title: z.string().trim().min(1).max(120),
+            z.strictObject({
+              title: SafeSingleLineText(120),
               type: z.enum(['hero', 'wide_metric', 'tall_preview', 'compact_badge']),
-              description: z.string().trim().max(300).optional(),
+              description: SafeSingleLineText(300).optional(),
             })
           )
           .min(1)
@@ -351,14 +445,10 @@ export function createDesignListMcpServer(
       }),
       annotations: READ_ONLY_ANNOTATIONS,
     },
-    async ({ title, styleId, paletteId, cards }) => {
-      try {
-        const result = composeBentoBoard(index, { title, styleId, paletteId, cards });
-        return formatResponse(result);
-      } catch (err) {
-        return errorResult((err as Error).message);
-      }
-    }
+    safeTool(async ({ title, styleId, paletteId, cards }) => {
+      const result = composeBentoBoard(index, { title, styleId, paletteId, cards });
+      return formatResponse(result);
+    })
   );
 
   // 11. get_audit_rubric
@@ -368,18 +458,18 @@ export function createDesignListMcpServer(
       title: 'Get Senior UI Audit Rubric',
       description:
         'Retrieve one of the 4 senior-level UI/UX audit rubrics: better-interface, accessibility-review, find-animation-opportunities, or bento-board-ui.',
-      inputSchema: z.object({
+      inputSchema: z.strictObject({
         rubric_id: RubricIdSchema.describe('Audit rubric ID'),
       }),
       annotations: READ_ONLY_ANNOTATIONS,
     },
-    async ({ rubric_id }) => {
+    safeTool(async ({ rubric_id }) => {
       const rubric = index.rubricsById.get(rubric_id);
       if (!rubric) {
         return errorResult(`Rubric "${rubric_id}" not found.`);
       }
       return formatResponse(rubric);
-    }
+    })
   );
 
   // Resources
@@ -391,15 +481,21 @@ export function createDesignListMcpServer(
       description: 'Compact index of all 28 UI design styles',
       mimeType: 'application/json',
     },
-    async (uri) => ({
-      contents: [
-        {
-          uri: uri.href,
-          mimeType: 'application/json',
-          text: JSON.stringify(index.dataset.catalog, null, 2),
-        },
-      ],
-    })
+    async (uri) => {
+      const text = JSON.stringify(index.dataset.catalog, null, 2);
+      if (utf8ByteLength(text) > MAX_RESPONSE_BYTES) {
+        throw new ProtocolError(ProtocolErrorCode.InternalError, 'Catalog resource exceeded size limit');
+      }
+      return {
+        contents: [
+          {
+            uri: uri.href,
+            mimeType: 'application/json',
+            text,
+          },
+        ],
+      };
+    }
   );
 
   const styleTemplate = new ResourceTemplate('designlist://styles/{id}', {
@@ -414,6 +510,7 @@ export function createDesignListMcpServer(
     }),
     complete: {
       id: async (value) => {
+        if (typeof value !== 'string' || value.length > 64) return [];
         const needle = value.toLowerCase();
         return index.dataset.styles
           .map((s) => s.id)
@@ -433,20 +530,24 @@ export function createDesignListMcpServer(
     },
     async (uri, variables) => {
       const rawId = Array.isArray(variables.id) ? variables.id[0] : variables.id;
-      const parsed = SafeIdSchema.max(64).safeParse(rawId);
+      const parsed = SafeIdSchema.safeParse(rawId);
       if (!parsed.success) {
-        throw new Error('Invalid style resource ID');
+        throw new ProtocolError(ProtocolErrorCode.InvalidParams, 'Invalid style resource ID');
       }
       const style = resolveStyleEntry(index, parsed.data);
       if (!style) {
-        throw new Error(`Style "${parsed.data}" not found`);
+        throw new ResourceNotFoundError(uri.href);
+      }
+      const text = JSON.stringify(style, null, 2);
+      if (utf8ByteLength(text) > MAX_RESPONSE_BYTES) {
+        throw new ProtocolError(ProtocolErrorCode.InternalError, 'Style resource exceeded size limit');
       }
       return {
         contents: [
           {
             uri: uri.href,
             mimeType: 'application/json',
-            text: JSON.stringify(style, null, 2),
+            text,
           },
         ],
       };
@@ -458,27 +559,32 @@ export function createDesignListMcpServer(
     'build-dashboard-in-style',
     {
       title: 'Build Dashboard in Style',
-      description: 'Generate a complete prompt and token spec to build a workspace dashboard in a chosen DesignList style.',
-      argsSchema: z.object({
-        styleId: SafeIdSchema.max(64).describe('Style ID or slug (e.g. "bento-grid", "swiss-design")'),
-        projectName: z.string().trim().min(1).max(100).optional().describe('Product or project name'),
+      description:
+        'Generate a complete prompt and token spec to build a workspace dashboard in a chosen DesignList style.',
+      argsSchema: z.strictObject({
+        styleId: SafeIdSchema.describe('Style ID or slug (e.g. "bento-grid", "swiss-design")'),
+        projectName: SafeSingleLineText(100).optional().describe('Product or project name'),
       }),
     },
     async ({ styleId, projectName }) => {
-      const style = resolveStyleEntry(index, styleId) ?? index.dataset.styles[0];
+      const style = resolveStyleEntry(index, styleId);
+      if (!style) {
+        throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Unknown style "${sanitizeSafeText(styleId, 64)}"`);
+      }
       const composed = composeDesignSystem(index, {
         styleId: style.id,
         blueprintId: 'workspace-dashboard',
         studioBaseUrl,
       });
-      const label = projectName?.trim() || '[PROJECT]';
+      const label = sanitizeSafeText(projectName ?? '', 100) || '[PROJECT]';
+      const promptText = `${composed.prompt.split('[PROJECT]').join(label)}\n\n## CSS Variables\n\`\`\`css\n${composed.cssVariables}\n\`\`\``;
       return {
         messages: [
           {
             role: 'user',
             content: {
               type: 'text',
-              text: `${composed.prompt.replace('[PROJECT]', label)}\n\n## CSS Variables\n\`\`\`css\n${composed.cssVariables}\n\`\`\``,
+              text: truncateUtf8Safe(promptText, MAX_RESPONSE_BYTES),
             },
           },
         ],
@@ -491,26 +597,30 @@ export function createDesignListMcpServer(
     {
       title: 'Build Landing Page in Style',
       description: 'Generate a launch-page prompt and token spec for a chosen DesignList style.',
-      argsSchema: z.object({
-        styleId: SafeIdSchema.max(64).describe('Style ID or slug (e.g. "minimalism", "neo-brutalism")'),
-        projectName: z.string().trim().min(1).max(100).optional().describe('Product or brand name'),
+      argsSchema: z.strictObject({
+        styleId: SafeIdSchema.describe('Style ID or slug (e.g. "minimalism", "neo-brutalism")'),
+        projectName: SafeSingleLineText(100).optional().describe('Product or brand name'),
       }),
     },
     async ({ styleId, projectName }) => {
-      const style = resolveStyleEntry(index, styleId) ?? index.dataset.styles[0];
+      const style = resolveStyleEntry(index, styleId);
+      if (!style) {
+        throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Unknown style "${sanitizeSafeText(styleId, 64)}"`);
+      }
       const composed = composeDesignSystem(index, {
         styleId: style.id,
         blueprintId: 'launch-page',
         studioBaseUrl,
       });
-      const label = projectName?.trim() || '[PROJECT]';
+      const label = sanitizeSafeText(projectName ?? '', 100) || '[PROJECT]';
+      const promptText = `${composed.prompt.split('[PROJECT]').join(label)}\n\n## Style Prompt Template\n${composed.stylePromptTemplate}`;
       return {
         messages: [
           {
             role: 'user',
             content: {
               type: 'text',
-              text: `${composed.prompt.replace('[PROJECT]', label)}\n\n## Style Prompt Template\n${composed.stylePromptTemplate}`,
+              text: truncateUtf8Safe(promptText, MAX_RESPONSE_BYTES),
             },
           },
         ],
@@ -523,19 +633,23 @@ export function createDesignListMcpServer(
     {
       title: 'Audit UI with Senior Rubric',
       description: 'Apply one of the 4 DesignList audit rubrics to review an existing interface.',
-      argsSchema: z.object({
+      argsSchema: z.strictObject({
         rubricId: RubricIdSchema.describe('Audit rubric ID'),
       }),
     },
     async ({ rubricId }) => {
       const rubric = index.rubricsById.get(rubricId);
+      if (!rubric) {
+        throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Unknown rubric "${rubricId}"`);
+      }
+      const text = `Audit the UI strictly using the "${rubric.name}" rubric below:\n\n\`\`\`json\n${JSON.stringify(rubric, null, 2)}\n\`\`\``;
       return {
         messages: [
           {
             role: 'user',
             content: {
               type: 'text',
-              text: `Audit the UI strictly using the "${rubric?.name ?? rubricId}" rubric below:\n\n\`\`\`json\n${JSON.stringify(rubric, null, 2)}\n\`\`\``,
+              text: truncateUtf8Safe(text, MAX_RESPONSE_BYTES),
             },
           },
         ],

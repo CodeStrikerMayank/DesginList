@@ -17,12 +17,31 @@ import type {
   RubricJson,
 } from './types.js';
 
+function deepFreeze<T>(value: T): T {
+  if (value && typeof value === 'object' && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    for (const prop of Object.values(value as Record<string, unknown>)) {
+      deepFreeze(prop);
+    }
+  }
+  return value;
+}
+
 export function buildDesignIndex(dataset: DesignDataset): DesignIndex {
+  if (!Array.isArray(dataset.styles) || dataset.styles.length === 0) {
+    throw new Error('DesignDataset must contain at least one style');
+  }
+
   const stylesBySlug = new Map<string, EnrichedStyle>();
   const stylesByNumId = new Map<string, EnrichedStyle>();
   for (const s of dataset.styles) {
-    stylesBySlug.set(s.id.toLowerCase(), s);
-    stylesByNumId.set(s.numId.toLowerCase(), s);
+    const slugKey = s.id.toLowerCase();
+    const numKey = s.numId.toLowerCase();
+    if (stylesBySlug.has(slugKey) || stylesByNumId.has(numKey)) {
+      throw new Error(`Duplicate style entry: ${s.id}`);
+    }
+    stylesBySlug.set(slugKey, s);
+    stylesByNumId.set(numKey, s);
   }
 
   const catalogBySlug = new Map<string, CatalogEntry>();
@@ -34,16 +53,19 @@ export function buildDesignIndex(dataset: DesignDataset): DesignIndex {
 
   const palettesById = new Map<string, Palette>();
   for (const p of dataset.palettes) {
+    if (palettesById.has(p.id)) throw new Error(`Duplicate palette: ${p.id}`);
     palettesById.set(p.id, p);
   }
 
   const fontsById = new Map<string, FontPairMeta>();
   for (const f of dataset.fonts) {
+    if (fontsById.has(f.id)) throw new Error(`Duplicate font: ${f.id}`);
     fontsById.set(f.id, f);
   }
 
   const blueprintsById = new Map<string, Blueprint>();
   for (const b of dataset.blueprints) {
+    if (blueprintsById.has(b.id)) throw new Error(`Duplicate blueprint: ${b.id}`);
     blueprintsById.set(b.id, b);
   }
 
@@ -65,7 +87,7 @@ export function buildDesignIndex(dataset: DesignDataset): DesignIndex {
   };
 }
 
-const DEFAULT_DATASET: DesignDataset = {
+const DEFAULT_DATASET: DesignDataset = deepFreeze({
   catalog: catalogData as CatalogEntry[],
   styles: stylesData as EnrichedStyle[],
   palettes: palettesData as Palette[],
@@ -73,7 +95,7 @@ const DEFAULT_DATASET: DesignDataset = {
   geometry: geometryData as GeometryPreset[],
   blueprints: blueprintsData as Blueprint[],
   rubrics: rubricsData as Record<string, RubricJson>,
-};
+});
 
 let cachedIndex: DesignIndex | null = null;
 

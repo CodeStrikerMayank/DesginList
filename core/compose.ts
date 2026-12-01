@@ -18,6 +18,47 @@ import type {
   StyleDef,
 } from './types.js';
 
+export const DEFAULT_STUDIO_BASE_URL = 'https://desginlist.rexclave66.workers.dev/';
+
+const CONTROL_AND_BIDI_RE = /[\u0000-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g;
+const SAFE_HEX_RE = /^#[0-9A-Fa-f]{6}$/;
+const UNSAFE_CSS_TOKEN_RE = /([;{}<>\\\r\n]|url\s*\(|@import|expression\s*\()/i;
+
+export function sanitizeSafeText(value: string, maxLen = 300): string {
+  return value.replace(CONTROL_AND_BIDI_RE, ' ').replace(/\s+/g, ' ').trim().slice(0, maxLen);
+}
+
+function clampFiniteInt(value: unknown, min: number, max: number, fallback: number): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
+  return Math.min(Math.max(Math.round(value), min), max) + 0;
+}
+
+function safeCssToken(value: string, fallback: string): string {
+  if (typeof value !== 'string' || UNSAFE_CSS_TOKEN_RE.test(value)) return fallback;
+  return value.trim() || fallback;
+}
+
+function normalizeGeometry(geo: Geometry): Geometry {
+  const shadow: ShadowStyle =
+    geo.shadow === 'none' || geo.shadow === 'soft' || geo.shadow === 'hard' || geo.shadow === 'glow'
+      ? geo.shadow
+      : 'soft';
+  return {
+    radius: clampFiniteInt(geo.radius, 0, 999, 16),
+    gap: clampFiniteInt(geo.gap, 0, 64, 16),
+    borderWidth: clampFiniteInt(geo.borderWidth, 0, 16, 1),
+    shadow,
+    blur: clampFiniteInt(geo.blur, 0, 64, 0),
+  };
+}
+
+function parseFontStack(cssFontList: string): string[] {
+  return cssFontList
+    .split(',')
+    .map((part) => part.trim().replace(/^['"]+|['"]+$/g, ''))
+    .filter((part) => part.length > 0 && !UNSAFE_CSS_TOKEN_RE.test(part));
+}
+
 export type ResolvedTokens = {
   style: StyleDef | EnrichedStyle;
   palette: Palette;
@@ -31,42 +72,46 @@ export function computeShadow(
   accentColor: string,
   borderColor: string
 ): string {
+  const safeBorder = safeCssToken(borderColor, '#2a2f47');
+  const safeAccentHex = SAFE_HEX_RE.test(accentColor) ? accentColor : '#6366f1';
+
   switch (shadowType) {
     case 'none':
       return 'none';
     case 'soft':
       return '0 10px 25px -5px rgba(0, 0, 0, 0.25), 0 8px 10px -6px rgba(0, 0, 0, 0.2)';
     case 'hard':
-      return `5px 5px 0px ${borderColor}`;
+      return `5px 5px 0px ${safeBorder}`;
     case 'glow':
-      return `0 0 25px ${accentColor}44, 0 0 50px ${accentColor}22`;
+      return `0 0 25px ${safeAccentHex}44, 0 0 50px ${safeAccentHex}22`;
     default:
       return '0 8px 20px -4px rgba(0,0,0,0.2)';
   }
 }
 
 export function buildThemeVariables(resolved: ResolvedTokens): Record<string, string> {
-  const { palette, font, geometry: geo } = resolved;
+  const { palette, font } = resolved;
+  const geo = normalizeGeometry(resolved.geometry);
   const shadowValue = computeShadow(geo.shadow, palette.accent, palette.border);
 
   return {
-    '--bg': palette.bg,
-    '--surface': palette.surface,
-    '--surface2': palette.surface2,
-    '--text': palette.text,
-    '--muted': palette.muted,
-    '--accent': palette.accent,
-    '--accent2': palette.accent2,
-    '--success': palette.success,
-    '--danger': palette.danger,
-    '--border': palette.border,
+    '--bg': safeCssToken(palette.bg, '#0c0d14'),
+    '--surface': safeCssToken(palette.surface, '#151724'),
+    '--surface2': safeCssToken(palette.surface2, '#1f2235'),
+    '--text': safeCssToken(palette.text, '#f1f3f9'),
+    '--muted': safeCssToken(palette.muted, '#9ba3b8'),
+    '--accent': safeCssToken(palette.accent, '#6366f1'),
+    '--accent2': safeCssToken(palette.accent2, '#a855f7'),
+    '--success': safeCssToken(palette.success, '#10b981'),
+    '--danger': safeCssToken(palette.danger, '#f43f5e'),
+    '--border': safeCssToken(palette.border, '#2a2f47'),
 
-    '--font-heading': font.heading,
-    '--font-body': font.body,
-    '--font-mono': font.mono || "'JetBrains Mono', monospace",
-    '--heading-weight': font.headingWeight.toString(),
-    '--body-weight': font.bodyWeight.toString(),
-    '--tracking': font.tracking,
+    '--font-heading': safeCssToken(font.heading, "'Inter Variable', sans-serif"),
+    '--font-body': safeCssToken(font.body, "'Inter Variable', sans-serif"),
+    '--font-mono': safeCssToken(font.mono || "'JetBrains Mono', monospace", "'JetBrains Mono', monospace"),
+    '--heading-weight': String(clampFiniteInt(font.headingWeight, 100, 900, 700)),
+    '--body-weight': String(clampFiniteInt(font.bodyWeight, 100, 900, 400)),
+    '--tracking': safeCssToken(font.tracking, '-0.02em'),
 
     '--radius': `${geo.radius}px`,
     '--gap': `${geo.gap}px`,
@@ -83,33 +128,36 @@ export function formatCssVariables(resolved: ResolvedTokens): string {
 }
 
 export function formatTailwindConfig(resolved: ResolvedTokens): string {
-  const { palette, font, geometry: geo } = resolved;
+  const { palette, font } = resolved;
+  const geo = normalizeGeometry(resolved.geometry);
+  const headingFonts = parseFontStack(font.heading);
+  const bodyFonts = parseFontStack(font.body);
 
   return `/** @type {import('tailwindcss').Config} */
 module.exports = {
   theme: {
     extend: {
       colors: {
-        bg: '${palette.bg}',
-        surface: '${palette.surface}',
-        surface2: '${palette.surface2}',
-        text: '${palette.text}',
-        muted: '${palette.muted}',
-        accent: '${palette.accent}',
-        accent2: '${palette.accent2}',
-        border: '${palette.border}',
-        success: '${palette.success}',
-        danger: '${palette.danger}',
+        bg: ${JSON.stringify(safeCssToken(palette.bg, '#0c0d14'))},
+        surface: ${JSON.stringify(safeCssToken(palette.surface, '#151724'))},
+        surface2: ${JSON.stringify(safeCssToken(palette.surface2, '#1f2235'))},
+        text: ${JSON.stringify(safeCssToken(palette.text, '#f1f3f9'))},
+        muted: ${JSON.stringify(safeCssToken(palette.muted, '#9ba3b8'))},
+        accent: ${JSON.stringify(safeCssToken(palette.accent, '#6366f1'))},
+        accent2: ${JSON.stringify(safeCssToken(palette.accent2, '#a855f7'))},
+        border: ${JSON.stringify(safeCssToken(palette.border, '#2a2f47'))},
+        success: ${JSON.stringify(safeCssToken(palette.success, '#10b981'))},
+        danger: ${JSON.stringify(safeCssToken(palette.danger, '#f43f5e'))},
       },
       borderRadius: {
-        theme: '${geo.radius}px',
+        theme: ${JSON.stringify(`${geo.radius}px`)},
       },
       fontFamily: {
-        heading: [${font.heading}],
-        body: [${font.body}],
+        heading: ${JSON.stringify(headingFonts)},
+        body: ${JSON.stringify(bodyFonts)},
       },
       letterSpacing: {
-        heading: '${font.tracking}',
+        heading: ${JSON.stringify(safeCssToken(font.tracking, '-0.02em'))},
       },
     },
   },
@@ -117,15 +165,16 @@ module.exports = {
 }
 
 export function formatThemeJsonObj(resolved: ResolvedTokens) {
-  const { style, palette, font, geometry, motion } = resolved;
+  const { style, palette, font, motion } = resolved;
+  const geometry = normalizeGeometry(resolved.geometry);
   return {
     style: {
       id: style.id,
       name: style.name,
       category: style.category,
-      rules: style.rules,
+      rules: [...style.rules],
     },
-    palette,
+    palette: { ...palette },
     font: {
       id: font.id,
       name: font.name,
@@ -156,12 +205,32 @@ export function serializeStudioQuery(params: {
   sp.set('s', params.styleId);
   sp.set('p', params.paletteId);
   sp.set('f', params.fontId);
-  sp.set('r', String(params.radius));
+  sp.set('r', String(clampFiniteInt(params.radius, 0, 64, 16)));
   sp.set('m', params.motion);
   if (params.blueprintId) {
     sp.set('b', params.blueprintId);
   }
   return sp.toString();
+}
+
+export function validateSafeBaseUrl(rawUrl: string): string {
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    return DEFAULT_STUDIO_BASE_URL;
+  }
+  if (parsed.username || parsed.password || parsed.search || parsed.hash) {
+    return DEFAULT_STUDIO_BASE_URL;
+  }
+  const isLocalHttp =
+    parsed.protocol === 'http:' &&
+    (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1');
+  if (parsed.protocol !== 'https:' && !isLocalHttp) {
+    return DEFAULT_STUDIO_BASE_URL;
+  }
+  const cleanPath = parsed.pathname.endsWith('/') ? parsed.pathname : `${parsed.pathname}/`;
+  return `${parsed.origin}${cleanPath}`;
 }
 
 export function buildStudioUrl(
@@ -173,15 +242,16 @@ export function buildStudioUrl(
     motion: MotionLevel;
     blueprintId?: string | null;
   },
-  baseUrl = 'https://stylelab.pages.dev/'
+  baseUrl = DEFAULT_STUDIO_BASE_URL
 ): string {
-  const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+  const safeBase = validateSafeBaseUrl(baseUrl);
   const query = serializeStudioQuery(params);
-  return `${normalizedBase}?${query}`;
+  return `${safeBase}?${query}`;
 }
 
 export function themeToDirection(resolved: ResolvedTokens): string {
-  const { palette, font, style, geometry: geo } = resolved;
+  const { palette, font, style } = resolved;
+  const geo = normalizeGeometry(resolved.geometry);
 
   const shadowDescription =
     geo.shadow === 'none'
@@ -196,8 +266,8 @@ export function themeToDirection(resolved: ResolvedTokens): string {
     geo.blur > 0 ? ` with ${geo.blur}px backdrop-filter glass blur` : '';
 
   return (
-    `Style archetype: ${style.name} (${style.tagline}). ` +
-    `Palette "${palette.name}": background ${palette.bg}, surface ${palette.surface}, text ${palette.text}, ` +
+    `Style archetype: ${sanitizeSafeText(style.name, 120)} (${sanitizeSafeText(style.tagline, 240)}). ` +
+    `Palette "${sanitizeSafeText(palette.name, 80)}": background ${palette.bg}, surface ${palette.surface}, text ${palette.text}, ` +
     `muted ${palette.muted}, primary accent ${palette.accent}${palette.accent2 ? `, secondary accent ${palette.accent2}` : ''}, border ${palette.border}. ` +
     `Typography: ${font.heading} for headings (weight ${font.headingWeight}, letter-spacing ${font.tracking}), ${font.body} for body text. ` +
     `Geometry: ${geo.radius}px border-radius, ${geo.gap}px layout gap, ${geo.borderWidth}px borders, ${shadowDescription}${blurDescription}.`
@@ -218,15 +288,15 @@ export function assembleBlueprintPrompt(
   inputs: BlueprintInputs = {},
   opts: { reference?: boolean } = {}
 ): string {
-  const project = inputs.PROJECT?.trim() || '[PROJECT]';
-  const audience = inputs.AUDIENCE?.trim() || '[AUDIENCE]';
-  const approvedContent = inputs.APPROVED_CONTENT?.trim() || '[APPROVED_CONTENT]';
-  const brandRules = inputs.BRAND_RULES?.trim() || '[BRAND_RULES]';
+  const project = sanitizeSafeText(inputs.PROJECT ?? '', 120) || '[PROJECT]';
+  const audience = sanitizeSafeText(inputs.AUDIENCE ?? '', 160) || '[AUDIENCE]';
+  const approvedContent = sanitizeSafeText(inputs.APPROVED_CONTENT ?? '', 400) || '[APPROVED_CONTENT]';
+  const brandRules = sanitizeSafeText(inputs.BRAND_RULES ?? '', 400) || '[BRAND_RULES]';
 
   const direction = resolved ? themeToDirection(resolved) : bp.defaultDirection;
 
-  const blockA = BLOCK_A_CONTENT_INTEGRITY.replace('[APPROVED_CONTENT]', approvedContent);
-  const blockC = BLOCK_C_REFERENCE_RECONSTRUCTION.replace('{name}', bp.name);
+  const blockA = BLOCK_A_CONTENT_INTEGRITY.split('[APPROVED_CONTENT]').join(approvedContent);
+  const blockC = BLOCK_C_REFERENCE_RECONSTRUCTION.split('{name}').join(bp.name);
 
   const parts = [
     `Create ${bp.deliverable} for ${project} and ${audience}. The task is: ${bp.name}.`,
@@ -253,14 +323,20 @@ export function generateStylePrompt(
   resolved: ResolvedTokens,
   pageType = 'landing page and dashboard'
 ): string {
-  const { palette, font, style, geometry: geo } = resolved;
+  const { palette, font, style } = resolved;
+  const geo = normalizeGeometry(resolved.geometry);
+  const safePageType = sanitizeSafeText(pageType, 100) || 'landing page and dashboard';
+  const safeName = sanitizeSafeText(style.name, 120);
+  const safeRules = style.rules
+    .map((r) => sanitizeSafeText(r, 300))
+    .filter(Boolean);
 
   const rulesFormatted =
-    style.rules.length > 0
-      ? style.rules.join('; ')
+    safeRules.length > 0
+      ? safeRules.join('; ')
       : 'Maintain visual hierarchy, crisp contrast, and cohesive geometry.';
 
-  return `Design a ${pageType} using the "${style.name}" design style.
+  return `Design a ${safePageType} using the "${safeName}" design style.
 Colors: background ${palette.bg}, surface ${palette.surface}, text ${palette.text}, accent ${palette.accent}, secondary ${palette.accent2}.
 Typography: headings in ${font.heading} (weight ${font.headingWeight}), body in ${font.body} (weight ${font.bodyWeight}); heading tracking ${font.tracking}.
 Shape: corner radius ${geo.radius}px, gap ${geo.gap}px, border ${geo.borderWidth}px, shadow style ${geo.shadow}, glass blur ${geo.blur}px.
@@ -290,35 +366,37 @@ export function resolveStyleEntry(index: DesignIndex, idOrSlug: string): Enriche
 export function composeDesignSystem(index: DesignIndex, input: ComposeDesignSystemInput) {
   const style = resolveStyleEntry(index, input.styleId);
   if (!style) {
-    throw new Error(`Unknown style "${input.styleId}"`);
+    throw new Error(`Unknown style "${sanitizeSafeText(input.styleId, 64)}"`);
   }
 
   const blueprint = input.blueprintId ? index.blueprintsById.get(input.blueprintId) : undefined;
   if (input.blueprintId && !blueprint) {
-    throw new Error(`Unknown blueprint "${input.blueprintId}"`);
+    throw new Error(`Unknown blueprint "${sanitizeSafeText(input.blueprintId, 64)}"`);
   }
 
   const paletteId = input.paletteId ?? style.defaults.paletteId;
   const palette = index.palettesById.get(paletteId);
   if (!palette) {
-    throw new Error(`Unknown palette "${paletteId}"`);
+    throw new Error(`Unknown palette "${sanitizeSafeText(paletteId, 64)}"`);
   }
 
   const fontId = input.fontPairId ?? style.defaults.fontId;
   const font = index.fontsById.get(fontId);
   if (!font) {
-    throw new Error(`Unknown fontPair "${fontId}"`);
+    throw new Error(`Unknown fontPair "${sanitizeSafeText(fontId, 64)}"`);
   }
 
-  const clampedRadius =
-    input.radius !== undefined
-      ? Math.min(Math.max(Math.round(input.radius), 0), 64)
-      : style.defaults.geometry.radius;
+  const clampedRadius = clampFiniteInt(
+    input.radius,
+    0,
+    64,
+    clampFiniteInt(style.defaults.geometry.radius, 0, 64, 16)
+  );
 
-  const geometry: Geometry = {
+  const geometry: Geometry = normalizeGeometry({
     ...style.defaults.geometry,
     radius: clampedRadius,
-  };
+  });
   const motion: MotionLevel = input.motion ?? blueprint?.defaults.motion ?? 'subtle';
 
   const resolved: ResolvedTokens = { style, palette, font, geometry, motion };
@@ -338,7 +416,7 @@ export function composeDesignSystem(index: DesignIndex, input: ComposeDesignSyst
       motion,
       blueprintId: blueprint?.id,
     },
-    input.studioBaseUrl
+    input.studioBaseUrl ?? DEFAULT_STUDIO_BASE_URL
   );
 
   return {
@@ -357,6 +435,13 @@ export type BentoCardInput = {
   description?: string;
 };
 
+const BENTO_SPAN_MAP = new Map<BentoCardInput['type'], string>([
+  ['hero', 'col-span-1 md:col-span-2 row-span-2'],
+  ['wide_metric', 'col-span-1 md:col-span-2 row-span-1'],
+  ['tall_preview', 'col-span-1 row-span-2'],
+  ['compact_badge', 'col-span-1 row-span-1'],
+]);
+
 export function composeBentoBoard(
   index: DesignIndex,
   params: { title?: string; styleId?: string; paletteId?: string; cards: BentoCardInput[] }
@@ -365,24 +450,21 @@ export function composeBentoBoard(
     ? resolveStyleEntry(index, params.styleId)
     : resolveStyleEntry(index, 'bento-grid');
   if (params.styleId && !style) {
-    throw new Error(`Unknown style "${params.styleId}"`);
+    throw new Error(`Unknown style "${sanitizeSafeText(params.styleId, 64)}"`);
   }
   const resolvedStyle = style ?? index.dataset.styles[0];
+  if (!resolvedStyle) {
+    throw new Error('No styles loaded in design index');
+  }
+
   const paletteId = params.paletteId ?? resolvedStyle.defaults.paletteId;
   const palette = index.palettesById.get(paletteId);
   if (!palette) {
-    throw new Error(`Unknown palette "${paletteId}"`);
+    throw new Error(`Unknown palette "${sanitizeSafeText(paletteId, 64)}"`);
   }
 
-  const geo = resolvedStyle.defaults.geometry;
+  const geo = normalizeGeometry(resolvedStyle.defaults.geometry);
   const shadowValue = computeShadow(geo.shadow, palette.accent, palette.border);
-
-  const spanMap: Record<BentoCardInput['type'], string> = {
-    hero: 'col-span-1 md:col-span-2 row-span-2',
-    wide_metric: 'col-span-1 md:col-span-2 row-span-1',
-    tall_preview: 'col-span-1 row-span-2',
-    compact_badge: 'col-span-1 row-span-1',
-  };
 
   const cardTokenClasses = [
     'bg-[var(--surface)]',
@@ -394,27 +476,38 @@ export function composeBentoBoard(
     'shadow-[var(--shadow)]',
   ].join(' ');
 
-  const layout_blueprint = params.cards.map((c, idx) => ({
-    index: idx + 1,
-    title: c.title,
-    type: c.type,
-    tailwind_classes: `${cardTokenClasses} ${spanMap[c.type]}`,
-    inline_tokens: {
-      backgroundColor: palette.surface,
-      borderColor: palette.border,
-      borderWidth: `${geo.borderWidth}px`,
-      borderRadius: `${geo.radius}px`,
-      color: palette.text,
-      accentColor: palette.accent,
-      boxShadow: shadowValue,
-    },
-    description: c.description ?? '',
-  }));
+  const layout_blueprint = params.cards.slice(0, 24).map((c, idx) => {
+    const span = BENTO_SPAN_MAP.get(c.type) ?? 'col-span-1 row-span-1';
+    return {
+      index: idx + 1,
+      title: sanitizeSafeText(c.title, 120),
+      type: c.type,
+      tailwind_classes: `${cardTokenClasses} ${span}`,
+      inline_tokens: {
+        backgroundColor: palette.surface,
+        borderColor: palette.border,
+        borderWidth: `${geo.borderWidth}px`,
+        borderRadius: `${geo.radius}px`,
+        color: palette.text,
+        accentColor: palette.accent,
+        boxShadow: shadowValue,
+      },
+      description: sanitizeSafeText(c.description ?? '', 300),
+    };
+  });
 
   return {
-    title: params.title ?? 'Features Overview',
+    title: sanitizeSafeText(params.title ?? 'Features Overview', 120) || 'Features Overview',
     style: { id: resolvedStyle.id, name: resolvedStyle.name },
-    palette: { id: palette.id, name: palette.name, bg: palette.bg, surface: palette.surface, border: palette.border, accent: palette.accent, text: palette.text },
+    palette: {
+      id: palette.id,
+      name: palette.name,
+      bg: palette.bg,
+      surface: palette.surface,
+      border: palette.border,
+      accent: palette.accent,
+      text: palette.text,
+    },
     grid_container_class: `grid grid-cols-1 md:grid-cols-4 gap-[${geo.gap}px] max-w-6xl mx-auto p-4 auto-rows-[160px] bg-[var(--bg)]`,
     css_variables: {
       '--bg': palette.bg,
@@ -427,7 +520,7 @@ export function composeBentoBoard(
       '--accent': palette.accent,
       '--shadow': shadowValue,
     },
-    total_cells: params.cards.length,
+    total_cells: layout_blueprint.length,
     layout_blueprint,
   };
 }
