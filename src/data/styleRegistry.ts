@@ -3,6 +3,7 @@ import { STYLES as BUILTIN_STYLES } from './styles';
 import { CODE_CUSTOM_STYLES } from './customStyles';
 import { getBlueprintsAsStyles } from './blueprints';
 import { sanitizeCss } from '@/theme/sanitize';
+import { StyleDefSchema } from '../../core/schemas';
 
 export const CUSTOM_STYLES_STORAGE_KEY = 'stylelab_custom_designs_v1';
 
@@ -81,15 +82,16 @@ export function loadCustomStylesFromStorage(): StyleDef[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    
-    // Strict schema validation + sanitization to prevent XSS and malformed structures
-    return parsed
-      .filter(isValidStyleDef)
-      .map(s => ({
-        ...s,
-        isCustom: true,
-        customCss: typeof s.customCss === 'string' ? sanitizeCss(s.customCss) : undefined,
-      }));
+
+    // Strict Zod schema validation + allowlist CSS sanitization
+    const validated: StyleDef[] = [];
+    for (const item of parsed.slice(0, 50)) {
+      const style = parseValidStyleDef(item);
+      if (style) {
+        validated.push({ ...style, isCustom: true });
+      }
+    }
+    return validated;
   } catch (err) {
     console.warn('Failed to load custom styles from localStorage:', err);
     return [];
@@ -136,19 +138,48 @@ export function getCategoriesFromStyles(styles: StyleDef[]): string[] {
 }
 
 /**
- * Validate a style definition object (useful for imports)
+ * Validate and normalize a style definition object with Zod (for imports and storage).
  */
-export function isValidStyleDef(obj: any): obj is StyleDef {
-  if (!obj || typeof obj !== 'object') return false;
-  return (
-    typeof obj.id === 'string' &&
-    typeof obj.name === 'string' &&
-    typeof obj.tagline === 'string' &&
-    typeof obj.category === 'string' &&
-    obj.defaults &&
-    typeof obj.defaults.paletteId === 'string' &&
-    typeof obj.defaults.fontId === 'string' &&
-    obj.defaults.geometry &&
-    typeof obj.defaults.geometry.radius === 'number'
-  );
+export function parseValidStyleDef(obj: unknown): StyleDef | null {
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+  const candidate = obj as Record<string, unknown>;
+  const fallbackId =
+    typeof candidate.name === 'string'
+      ? candidate.name
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/(^-|-$)/g, '') || 'custom-style'
+      : undefined;
+
+  const normalized = {
+    ...candidate,
+    id: typeof candidate.id === 'string' && candidate.id.trim() ? candidate.id : fallbackId,
+    variant:
+      typeof candidate.variant === 'string' && candidate.variant.trim()
+        ? candidate.variant
+        : 'standard',
+    rules:
+      Array.isArray(candidate.rules) && candidate.rules.length > 0
+        ? candidate.rules
+        : ['Clean modern hierarchy'],
+    bestFor:
+      Array.isArray(candidate.bestFor) && candidate.bestFor.length > 0
+        ? candidate.bestFor
+        : ['Web applications'],
+  };
+
+  const result = StyleDefSchema.safeParse(normalized);
+  if (!result.success) return null;
+
+  return {
+    ...result.data,
+    customCss:
+      typeof result.data.customCss === 'string' && result.data.customCss.trim()
+        ? sanitizeCss(result.data.customCss)
+        : undefined,
+  };
+}
+
+export function isValidStyleDef(obj: unknown): obj is StyleDef {
+  return parseValidStyleDef(obj) !== null;
 }

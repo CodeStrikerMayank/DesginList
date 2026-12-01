@@ -4,7 +4,7 @@ import {
   getAllRegisteredStyles, 
   saveCustomStylesToStorage, 
   loadCustomStylesFromStorage,
-  isValidStyleDef 
+  parseValidStyleDef 
 } from '@/data/styleRegistry';
 import { STYLES as BUILTIN_STYLES } from '@/data/styles';
 import { PALETTES } from '@/data/palettes';
@@ -189,9 +189,10 @@ export const useStore = create<StyleLabState>((set, get) => ({
       const itemsToImport = Array.isArray(parsed) ? parsed : [parsed];
       const validStyles: StyleDef[] = [];
 
-      for (const item of itemsToImport) {
-        if (isValidStyleDef(item)) {
-          validStyles.push({ ...item, isCustom: true });
+      for (const item of itemsToImport.slice(0, 50)) {
+        const parsedStyle = parseValidStyleDef(item);
+        if (parsedStyle) {
+          validStyles.push({ ...parsedStyle, isCustom: true });
         }
       }
 
