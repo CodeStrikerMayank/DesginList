@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { Theme, Geometry, Stage, StyleDef } from '@/types';
+import { Theme, Geometry, Stage, StyleDef, Palette } from '@/types';
 import { 
   getAllRegisteredStyles, 
   saveCustomStylesToStorage, 
@@ -8,7 +8,7 @@ import {
   MAX_CUSTOM_STYLES,
   MAX_CUSTOM_IMPORT_BYTES
 } from '@/data/styleRegistry';
-import { ThemeSchema } from '../../core/schemas';
+import { ThemeSchema, PaletteOverridesSchema } from '../../core/schemas';
 import { STYLES as BUILTIN_STYLES } from '@/data/styles';
 import { PALETTES } from '@/data/palettes';
 import { FONT_PAIRS } from '@/data/fonts';
@@ -111,6 +111,7 @@ export interface StyleLabState {
   // Theme Actions
   setStyle: (styleId: string) => void;
   setPalette: (paletteId: string) => void;
+  setPaletteOverrides: (overrides: Partial<Palette> | null) => void;
   setFont: (fontId: string) => void;
   setGeometry: (geometry: Partial<Geometry>) => void;
   setMotion: (motion: Theme['motion']) => void;
@@ -316,8 +317,26 @@ export const useStore = create<StyleLabState>((set, get) => ({
       const nextTheme: Theme = {
         ...state.theme,
         paletteId,
+        paletteOverrides: undefined,
       };
       syncThemeToUrl(nextTheme, state.blueprintId);
+      return { theme: nextTheme };
+    });
+  },
+
+  setPaletteOverrides: (overrides: Partial<Palette> | null) => {
+    set(state => {
+      if (!overrides) {
+        const nextTheme: Theme = { ...state.theme, paletteOverrides: undefined };
+        return { theme: nextTheme };
+      }
+      const merged = { ...(state.theme.paletteOverrides ?? {}), ...overrides };
+      const parsed = PaletteOverridesSchema.safeParse(merged);
+      if (!parsed.success) return state;
+      const nextTheme: Theme = {
+        ...state.theme,
+        paletteOverrides: Object.keys(parsed.data).length > 0 ? parsed.data : undefined,
+      };
       return { theme: nextTheme };
     });
   },

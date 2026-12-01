@@ -88,8 +88,15 @@ describe('Website store flows & full React render smoke check', () => {
     store.setFont('space-grotesk');
     expect(useStore.getState().theme.fontId).toBe('space-grotesk');
 
-    store.setGeometry({ radius: 12 });
+    store.setGeometry({ radius: 12, shadow: 'glow', blur: 16 });
     expect(useStore.getState().theme.geometry.radius).toBe(12);
+    expect(useStore.getState().theme.geometry.shadow).toBe('glow');
+    expect(useStore.getState().theme.geometry.blur).toBe(16);
+
+    store.setPaletteOverrides({ accent: '#10b981' });
+    expect(useStore.getState().theme.paletteOverrides?.accent).toBe('#10b981');
+    store.setPaletteOverrides(null);
+    expect(useStore.getState().theme.paletteOverrides).toBeUndefined();
 
     store.setMotion('expressive');
     expect(useStore.getState().theme.motion).toBe('expressive');

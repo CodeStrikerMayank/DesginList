@@ -1,6 +1,23 @@
 # Changelog — DesignList (UI Design Studio & MCP Engine)
 
-All notable releases for [DesignList](https://github.com/CodeStrikerMayank/DesginList) ([Live Studio](https://desginlist.rexclave66.workers.dev/)), ordered from **latest (`v1.1.1`)** to **initial release (`v0.1.0`)**.
+All notable releases for [DesignList](https://github.com/CodeStrikerMayank/DesginList) ([Live Studio](https://desginlist.rexclave66.workers.dev/)), ordered from **latest (`v1.2.0`)** to **initial release (`v0.1.0`)**.
+
+---
+
+## [v1.2.0] — 2026-12-01 — Pure Modular Design System, Custom Token Overrides & Extensible Bento Upgrades
+
+Major usability and architecture upgrade shifting DesignList from preset templates into a **pure modular design workbench** where both AI agents and human designers can combine any layer freely, override any color/geometry token, and extend structures like Bento Grids without compulsory locks.
+
+### AI & MCP Modularity (`core/compose.ts`, `core/mcpServer.ts`, `scripts/generate-web-api.mjs`)
+- **Non-Prescriptive Modular AI Prompting:**
+  - Updated `generateStylePrompt`, `assembleBlueprintPrompt`, `AiAccessModal`, `/llms.txt`, and `/llms-full.txt` so AI chats and coding agents explicitly treat every style, palette, font, geometry, motion, and blueprint as decoupled starting modules—encouraging free remixing and purposeful structural upgrades.
+- **Modular Override Support in `compose_design_system` & `compose_bento`:**
+  - `compose_design_system` now accepts strict schema-validated `paletteOverrides`, `gap`, `borderWidth`, `shadow`, `blur`, and custom `upgrades` hints.
+  - `compose_bento` now accepts cross-style mixing, custom desktop `columns` (`2–6`), `gap`, `radius`, `shadow`, `fontPairId`, `motion`, `paletteOverrides`, per-card `colSpan`/`rowSpan`/`moduleKind`/`upgradeHint`, and returns `modular_philosophy` + `suggested_upgrades`.
+
+### Studio UI Token Lab (`src/components/mix/AdvancedDrawer.tsx`, `src/state/store.ts`, `src/theme/applyTheme.ts`)
+- **Modular Token Lab Drawer:**
+  - Added live **Color Override Pickers** (`Accent`, `Accent 2`, `Background`, `Surface`, `Text`, `Border` + `Reset Palette`), **Shadow Elevation Selector** (`none | soft | hard | glow`), and **Backdrop Glass Blur Slider** (`0–32px`) synchronized with `getResolvedTheme`, WCAG contrast readout, and all CSS/Tailwind/JSON/AI prompt exporters.
 
 ---
 

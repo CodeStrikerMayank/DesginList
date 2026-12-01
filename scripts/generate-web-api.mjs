@@ -193,9 +193,14 @@ writeJson('openapi.json', openApi);
 
 // 3. /llms.txt (concise LLM discovery file)
 const llmsTxt = [
-  '# DesignList (UI Design Engine)',
+  '# DesignList (Modular UI Design & Motion Engine)',
   '',
   `> Interactive Design Studio for humans + read-only MCP server (13 tools) and static JSON API for AI agents: ${styles.length} UI design styles, ${palettes.length} color palettes, ${fonts.length} font pairings, ${geometry.length} geometry presets, ${blueprints.length} real-world blueprints, ${motionEffects.length} interactive motion & transition effects, and ${rubricIds.length} senior UI audit rubrics.`,
+  '',
+  '## How AI Should Use This Library (Pure Modular Design — No Compulsory Locks)',
+  '- **Explore & combine freely:** Styles, palettes, fonts, geometry presets, 92 motion effects, and layout blueprints are independent modules. Mix any style with any palette, font, geometry, or motion combination.',
+  '- **Nothing is fixed or compulsory:** Use presets as starting coordinates, then customize hex colors (`paletteOverrides`), tweak radii/gaps/shadows/blur, change grid columns/spans, or extend blueprints with upgrades (e.g., turning a Bento Grid cell into interactive charts, tabs, filters, or expandable drawers).',
+  '- **Interactive power:** Pass custom `paletteOverrides`, `geometryOverrides`, `columns`, `colSpan`/`rowSpan`, and `upgrades` to `compose_design_system` or `compose_bento` via `/mcp`, or adapt exported CSS variables directly.',
   '',
   '## Endpoints',
   '- Remote MCP (Streamable HTTP, stateless, read-only, POST only, 13 tools): `/mcp`',
@@ -226,9 +231,13 @@ writeOut('llms.txt', llmsTxt);
 
 // 4. /llms-full.txt (complete reference for agents)
 const fullLines = [
-  '# DesignList — Complete AI Reference',
+  '# DesignList — Complete Modular AI Reference',
   '',
   'Remote MCP endpoint: `/mcp` (stateless Streamable HTTP, read-only, POST only).',
+  '',
+  '## Pure Modular Philosophy (Not Rigid Templates)',
+  '- All 7 layers (**Archetype, Palette, Typography, Geometry, Motion, Layout Blueprint, Audit Rubrics**) are decoupled modules—explore the catalog, combine the best pairings across families, and adapt freely.',
+  '- Every default value is a starting suggestion, never a strict constraint. Both humans and AI can customize hex colors, change Bento column counts/cell spans, add interactive features, or layer buffering/transition effects cleanly.',
   '',
   `## Design Styles (${styles.length})`,
   '',

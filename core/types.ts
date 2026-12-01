@@ -68,6 +68,7 @@ export type StyleDef = {
 export type Theme = {
   styleId: string;
   paletteId: string;
+  paletteOverrides?: Partial<Palette>;
   fontId: string;
   geometry: Geometry;
   motion: MotionLevel;

@@ -201,9 +201,25 @@ export const GeometrySchema = z.strictObject({
 
 export const MotionSchema = z.enum(['none', 'subtle', 'expressive']);
 
+export const PaletteOverridesSchema = z
+  .strictObject({
+    bg: HexColorSchema,
+    surface: HexColorSchema,
+    surface2: HexColorSchema,
+    text: HexColorSchema,
+    muted: HexColorSchema,
+    accent: HexColorSchema,
+    accent2: HexColorSchema,
+    success: HexColorSchema,
+    danger: HexColorSchema,
+    border: HexColorSchema,
+  })
+  .partial();
+
 export const ThemeSchema = z.strictObject({
   styleId: SafeIdSchema,
   paletteId: SafeIdSchema,
+  paletteOverrides: PaletteOverridesSchema.optional(),
   fontId: SafeIdSchema,
   geometry: z.strictObject({
     radius: z.number().finite().min(0).max(64),

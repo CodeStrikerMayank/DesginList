@@ -32,17 +32,21 @@ export const AiAccessModal: React.FC<AiAccessModalProps> = ({ isOpen, onClose })
       : DEFAULT_STUDIO_BASE_URL.replace(/\/$/, '');
 
   const aiChatPrompt = [
-    `Explore my DesignList UI Design & Motion Library before writing UI code:`,
+    `Explore my DesignList Modular UI Design & Motion Library before writing UI code:`,
     `- Full AI Context (Markdown): ${baseUrl}/llms-full.txt (or ${baseUrl}/?format=llms)`,
     `- Design Styles Index (JSON): ${baseUrl}/api/v1/catalog.json`,
-    `- Motion & Transition Playbook (JSON, 50 effects): ${baseUrl}/api/v1/motions.json`,
+    `- Motion & Buffering Playbook (JSON, ${MOTION_EFFECTS.length} effects): ${baseUrl}/api/v1/motions.json`,
     `- Remote MCP Endpoint (POST Streamable HTTP, 13 tools): ${baseUrl}/mcp`,
+    ``,
+    `Modular Freedom (Not Fixed Rules):`,
+    `- Explore and mix ANY style, palette, font, geometry, motion, or blueprint combination—defaults are only starting coordinates, never compulsory locks.`,
+    `- Customize colors, grid spans, and interactive modules freely (e.g. upgrading Bento cells with live widgets, charts, tabs, filters, or drawers).`,
     ``,
     `Current Active Studio Selection:`,
     `- Style: ${style.name} (${style.id})`,
     `- Palette: ${palette.name} (bg ${palette.bg}, surface ${palette.surface}, accent ${palette.accent}, text ${palette.text})`,
-    `- Fonts: ${font.heading} / ${font.body} | Radius: ${theme.geometry.radius}px`,
-    `- Motion Roles: Card=${motionProfile.cardHover}, Button=${motionProfile.buttonClick}, Entrance=${motionProfile.entrance}, BG=${motionProfile.background}`,
+    `- Fonts: ${font.heading} / ${font.body} | Radius: ${theme.geometry.radius}px | Shadow: ${theme.geometry.shadow} | Blur: ${theme.geometry.blur}px`,
+    `- Motion Roles: Card=${motionProfile.cardHover}, Button=${motionProfile.buttonClick}, Entrance=${motionProfile.entrance}, BG=${motionProfile.background}, Switch=${motionProfile.transition}`,
   ].join('\n');
 
   const claudeCliCmd = `claude mcp add --transport http designlist ${baseUrl}/mcp`;

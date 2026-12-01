@@ -305,4 +305,69 @@ describe('stdio MCP server tools, resources, prompts, and security guards', () =
     const floatRadiusResp = byId.get(104)!;
     expect(Boolean(floatRadiusResp.error) || Boolean(floatRadiusResp.result?.isError)).toBe(true);
   });
+
+  it('supports pure modular token overrides and extensible Bento upgrades via compose tools', async () => {
+    const customComposed = composeDesignSystem(index, {
+      styleId: 'bento-grid',
+      paletteOverrides: { accent: '#10b981', accent2: '#06b6d4' },
+      geometryOverrides: { gap: 28, shadow: 'glow', blur: 16 },
+      upgrades: ['Add interactive drawer filters on hero KPI tile'],
+    });
+    expect(customComposed.tokens.palette.accent).toBe('#10b981');
+    expect(customComposed.cssVariables).toContain('--accent: #10b981;');
+    expect(customComposed.tokens.geometry.gap).toBe(28);
+    expect(customComposed.tokens.geometry.blur).toBe(16);
+    expect(customComposed.prompt).toContain('Add interactive drawer filters on hero KPI tile');
+
+    const { responses } = await runStdioRpc([
+      {
+        jsonrpc: '2.0',
+        id: 201,
+        method: 'tools/call',
+        params: {
+          name: 'compose_bento',
+          arguments: {
+            styleId: 'glassmorphism',
+            columns: 6,
+            gap: 24,
+            radius: 18,
+            paletteOverrides: { accent: '#ec4899' },
+            cards: [
+              {
+                title: 'Revenue Telemetry',
+                type: 'hero',
+                colSpan: 4,
+                rowSpan: 2,
+                moduleKind: 'chart',
+                upgradeHint: 'Add hover tooltip scrubbing across 30d series',
+              },
+            ],
+          },
+        },
+      },
+      {
+        jsonrpc: '2.0',
+        id: 202,
+        method: 'tools/call',
+        params: {
+          name: 'compose_design_system',
+          arguments: {
+            styleId: 'minimalism',
+            paletteOverrides: { accent: 'javascript:alert(1)' },
+          },
+        },
+      },
+    ]);
+
+    const byId = new Map(responses.map((r) => [r.id, r]));
+    const bentoUpgraded = JSON.parse(byId.get(201)!.result.content[0].text);
+    expect(bentoUpgraded.columns).toBe(6);
+    expect(bentoUpgraded.palette.accent).toBe('#ec4899');
+    expect(bentoUpgraded.layout_blueprint[0].tailwind_classes).toContain('md:col-span-4');
+    expect(bentoUpgraded.layout_blueprint[0].module_kind).toBe('chart');
+    expect(bentoUpgraded.suggested_upgrades.length).toBeGreaterThanOrEqual(2);
+
+    const badHexResp = byId.get(202)!;
+    expect(Boolean(badHexResp.error) || Boolean(badHexResp.result?.isError)).toBe(true);
+  });
 });

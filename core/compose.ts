@@ -38,7 +38,37 @@ function safeCssToken(value: string, fallback: string): string {
   return value.trim() || fallback;
 }
 
-function normalizeGeometry(geo: Geometry): Geometry {
+const PALETTE_COLOR_KEYS: ReadonlyArray<keyof Omit<Palette, 'id' | 'name'>> = [
+  'bg',
+  'surface',
+  'surface2',
+  'text',
+  'muted',
+  'accent',
+  'accent2',
+  'success',
+  'danger',
+  'border',
+];
+
+export function mergePaletteOverrides(base: Palette, overrides?: Partial<Palette>): Palette {
+  if (!overrides) return base;
+  const next: Palette = { ...base };
+  let customized = false;
+  for (const key of PALETTE_COLOR_KEYS) {
+    const val = overrides[key];
+    if (typeof val === 'string' && SAFE_HEX_RE.test(val.trim())) {
+      next[key] = val.trim();
+      customized = true;
+    }
+  }
+  if (customized && !next.name.endsWith('(Custom)')) {
+    next.name = `${base.name} (Custom)`;
+  }
+  return next;
+}
+
+export function normalizeGeometry(geo: Geometry): Geometry {
   const shadow: ShadowStyle =
     geo.shadow === 'none' || geo.shadow === 'soft' || geo.shadow === 'hard' || geo.shadow === 'glow'
       ? geo.shadow
@@ -303,8 +333,8 @@ export function assembleBlueprintPrompt(
     section('Required content and structure', bp.unique.required),
     blockA,
     section(
-      'Design direction',
-      `Use ${brandRules} and the design system already selected in the project. ${direction} Keep type, spacing and color roles consistent. Prioritize the task over decoration.`
+      'Design direction (Modular Starting Point — Adapt & Upgrade Freely)',
+      `Use ${brandRules} and the tokens below as a modular starting foundation—not a rigid lock. ${direction} Keep contrast accessible (WCAG AA), while freely remixing colors, typography, spacing, layout grids (e.g., upgrading Bento cells with custom spans, charts, or interactive drawers), and motion to best fit the user's goal.`
     ),
     bp.unique.contentPrep ? section('Content preparation', bp.unique.contentPrep) : null,
     bp.unique.layout ? section('Layout and behavior', bp.unique.layout) : null,
@@ -336,21 +366,24 @@ export function generateStylePrompt(
       ? safeRules.join('; ')
       : 'Maintain visual hierarchy, crisp contrast, and cohesive geometry.';
 
-  return `Design a ${safePageType} using the "${safeName}" design style.
-Colors: background ${palette.bg}, surface ${palette.surface}, text ${palette.text}, accent ${palette.accent}, secondary ${palette.accent2}.
+  return `Design a ${safePageType} using "${safeName}" as a modular starting archetype (adapt, mix, and upgrade freely — nothing here is locked or compulsory).
+Starting Colors: background ${palette.bg}, surface ${palette.surface}, text ${palette.text}, accent ${palette.accent}, secondary ${palette.accent2}.
 Typography: headings in ${font.heading} (weight ${font.headingWeight}), body in ${font.body} (weight ${font.bodyWeight}); heading tracking ${font.tracking}.
 Shape: corner radius ${geo.radius}px, gap ${geo.gap}px, border ${geo.borderWidth}px, shadow style ${geo.shadow}, glass blur ${geo.blur}px.
-Signature rules: ${rulesFormatted}.
-Keep spacing on an 8px scale. Ensure WCAG AA contrast.`;
+Archetype cues: ${rulesFormatted}.
+Modular freedom: feel free to customize hex tokens, swap fonts, adjust grid columns/spans (e.g., expanding Bento tiles with live charts, tabs, filters, or drawers), and combine multiple motion effects while keeping WCAG AA contrast.`;
 }
 
 export type ComposeDesignSystemInput = {
   styleId: string;
   paletteId?: string;
+  paletteOverrides?: Partial<Palette>;
   fontPairId?: string;
   blueprintId?: string;
   radius?: number;
+  geometryOverrides?: Partial<Geometry>;
   motion?: MotionLevel;
+  upgrades?: string[];
   studioBaseUrl?: string;
 };
 
@@ -375,10 +408,11 @@ export function composeDesignSystem(index: DesignIndex, input: ComposeDesignSyst
   }
 
   const paletteId = input.paletteId ?? style.defaults.paletteId;
-  const palette = index.palettesById.get(paletteId);
-  if (!palette) {
+  const basePalette = index.palettesById.get(paletteId);
+  if (!basePalette) {
     throw new Error(`Unknown palette "${sanitizeSafeText(paletteId, 64)}"`);
   }
+  const palette = mergePaletteOverrides(basePalette, input.paletteOverrides);
 
   const fontId = input.fontPairId ?? style.defaults.fontId;
   const font = index.fontsById.get(fontId);
@@ -387,7 +421,7 @@ export function composeDesignSystem(index: DesignIndex, input: ComposeDesignSyst
   }
 
   const clampedRadius = clampFiniteInt(
-    input.radius,
+    input.geometryOverrides?.radius ?? input.radius,
     0,
     64,
     clampFiniteInt(style.defaults.geometry.radius, 0, 64, 16)
@@ -395,6 +429,7 @@ export function composeDesignSystem(index: DesignIndex, input: ComposeDesignSyst
 
   const geometry: Geometry = normalizeGeometry({
     ...style.defaults.geometry,
+    ...input.geometryOverrides,
     radius: clampedRadius,
   });
   const motion: MotionLevel = input.motion ?? blueprint?.defaults.motion ?? 'subtle';
@@ -404,9 +439,17 @@ export function composeDesignSystem(index: DesignIndex, input: ComposeDesignSyst
   const tokens = formatThemeJsonObj(resolved);
   const cssVariables = formatCssVariables(resolved);
   const tailwindConfig = formatTailwindConfig(resolved);
-  const prompt = blueprint
+  const customUpgrades = (input.upgrades ?? [])
+    .map((u) => sanitizeSafeText(u, 200))
+    .filter(Boolean)
+    .slice(0, 10);
+  const basePrompt = blueprint
     ? assembleBlueprintPrompt(blueprint, resolved)
     : generateStylePrompt(resolved);
+  const prompt =
+    customUpgrades.length > 0
+      ? `${basePrompt}\n\n## Custom Modular Upgrades Requested\n${bullets(customUpgrades)}`
+      : basePrompt;
   const studioUrl = buildStudioUrl(
     {
       styleId: style.id,
@@ -426,6 +469,9 @@ export function composeDesignSystem(index: DesignIndex, input: ComposeDesignSyst
     prompt,
     stylePromptTemplate: style.prompt_template,
     studioUrl,
+    modular_philosophy:
+      'All tokens and structure are composable starting blocks—customize colors, typography, grid spans, components, and motion freely.',
+    upgrades: customUpgrades,
   };
 }
 
@@ -433,6 +479,10 @@ export type BentoCardInput = {
   title: string;
   type: 'hero' | 'wide_metric' | 'tall_preview' | 'compact_badge';
   description?: string;
+  colSpan?: number;
+  rowSpan?: number;
+  moduleKind?: 'kpi' | 'chart' | 'interactive_tab' | 'media' | 'feed' | 'action' | 'custom';
+  upgradeHint?: string;
 };
 
 const BENTO_SPAN_MAP = new Map<BentoCardInput['type'], string>([
@@ -444,7 +494,19 @@ const BENTO_SPAN_MAP = new Map<BentoCardInput['type'], string>([
 
 export function composeBentoBoard(
   index: DesignIndex,
-  params: { title?: string; styleId?: string; paletteId?: string; cards: BentoCardInput[] }
+  params: {
+    title?: string;
+    styleId?: string;
+    paletteId?: string;
+    paletteOverrides?: Partial<Palette>;
+    fontPairId?: string;
+    columns?: number;
+    gap?: number;
+    radius?: number;
+    shadow?: ShadowStyle;
+    motion?: MotionLevel;
+    cards: BentoCardInput[];
+  }
 ) {
   const style = params.styleId
     ? resolveStyleEntry(index, params.styleId)
@@ -458,12 +520,23 @@ export function composeBentoBoard(
   }
 
   const paletteId = params.paletteId ?? resolvedStyle.defaults.paletteId;
-  const palette = index.palettesById.get(paletteId);
-  if (!palette) {
+  const basePalette = index.palettesById.get(paletteId);
+  if (!basePalette) {
     throw new Error(`Unknown palette "${sanitizeSafeText(paletteId, 64)}"`);
   }
+  const palette = mergePaletteOverrides(basePalette, params.paletteOverrides);
 
-  const geo = normalizeGeometry(resolvedStyle.defaults.geometry);
+  const fontId = params.fontPairId ?? resolvedStyle.defaults.fontId;
+  const font = index.fontsById.get(fontId) ?? index.dataset.fonts[0];
+
+  const geo = normalizeGeometry({
+    ...resolvedStyle.defaults.geometry,
+    gap: params.gap ?? resolvedStyle.defaults.geometry.gap,
+    radius: params.radius ?? resolvedStyle.defaults.geometry.radius,
+    shadow: params.shadow ?? resolvedStyle.defaults.geometry.shadow,
+  });
+  const cols = clampFiniteInt(params.columns, 2, 6, 4);
+  const motion: MotionLevel = params.motion ?? 'expressive';
   const shadowValue = computeShadow(geo.shadow, palette.accent, palette.border);
 
   const cardTokenClasses = [
@@ -477,11 +550,18 @@ export function composeBentoBoard(
   ].join(' ');
 
   const layout_blueprint = params.cards.slice(0, 24).map((c, idx) => {
-    const span = BENTO_SPAN_MAP.get(c.type) ?? 'col-span-1 row-span-1';
+    const defaultSpan = BENTO_SPAN_MAP.get(c.type) ?? 'col-span-1 row-span-1';
+    const customCol = c.colSpan !== undefined ? `md:col-span-${clampFiniteInt(c.colSpan, 1, cols, 1)}` : null;
+    const customRow = c.rowSpan !== undefined ? `row-span-${clampFiniteInt(c.rowSpan, 1, 4, 1)}` : null;
+    const span = customCol || customRow
+      ? `col-span-1 ${customCol ?? 'md:col-span-1'} ${customRow ?? 'row-span-1'}`
+      : defaultSpan;
     return {
       index: idx + 1,
       title: sanitizeSafeText(c.title, 120),
       type: c.type,
+      module_kind: c.moduleKind ?? 'custom',
+      upgrade_hint: sanitizeSafeText(c.upgradeHint ?? '', 240) || undefined,
       tailwind_classes: `${cardTokenClasses} ${span}`,
       inline_tokens: {
         backgroundColor: palette.surface,
@@ -506,9 +586,13 @@ export function composeBentoBoard(
       surface: palette.surface,
       border: palette.border,
       accent: palette.accent,
+      accent2: palette.accent2,
       text: palette.text,
     },
-    grid_container_class: `grid grid-cols-1 md:grid-cols-4 gap-[${geo.gap}px] max-w-6xl mx-auto p-4 auto-rows-[160px] bg-[var(--bg)]`,
+    font: font ? { id: font.id, name: font.name, heading: font.heading, body: font.body } : undefined,
+    motion,
+    columns: cols,
+    grid_container_class: `grid grid-cols-1 md:grid-cols-${cols} gap-[${geo.gap}px] max-w-6xl mx-auto p-4 auto-rows-[160px] bg-[var(--bg)]`,
     css_variables: {
       '--bg': palette.bg,
       '--surface': palette.surface,
@@ -518,9 +602,17 @@ export function composeBentoBoard(
       '--gap': `${geo.gap}px`,
       '--text': palette.text,
       '--accent': palette.accent,
+      '--accent2': palette.accent2,
       '--shadow': shadowValue,
     },
     total_cells: layout_blueprint.length,
     layout_blueprint,
+    modular_philosophy:
+      'This Bento grid is a starting scaffold—freely change column counts, card spans, inner interactive widgets (charts, tabs, drawers), accent colors, or motion effects.',
+    suggested_upgrades: [
+      'Upgrade hero or tall cells with interactive state (live filter tabs, expandable drawer, or chart hover tooltips).',
+      'Mix any Style Archetype or custom paletteOverrides with this Bento grid (e.g. Glassmorphism or Brutalist Bento).',
+      'Pair cells with DesignList Motion Playbook hooks (spotlight hover, stagger entrance, or view-transition morph).',
+    ],
   };
 }
