@@ -1,353 +1,4461 @@
 #!/usr/bin/env node
 
-import { Server } from "@modelcontextprotocol/sdk/server/index.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import {
-  CallToolRequestSchema,
-  ListToolsRequestSchema,
-} from "@modelcontextprotocol/sdk/types.js";
-import fs from "fs";
-import path from "path";
-import { exec } from "child_process";
-import { fileURLToPath } from "url";
+// server/src/index.ts
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DATA_DIR = path.resolve(__dirname, "../data");
-
-// Helper: load JSON file safely
-function loadJson(relPath) {
-  const fullPath = path.join(DATA_DIR, relPath);
-  if (!fs.existsSync(fullPath)) return null;
-  return JSON.parse(fs.readFileSync(fullPath, "utf-8"));
-}
-
-const catalog = loadJson("catalog.json") || [];
-
-const server = new Server(
+// data/generated/catalog.json
+var catalog_default = [
   {
-    name: "ui-design-engine",
-    version: "1.0.0",
+    best_for: "Premium products, portfolios, studios, single-product launches",
+    family: "Clean & Structured",
+    file: "styles/01-minimalism.json",
+    id: "01",
+    name: "Minimalism",
+    palette: [
+      "#FAFAF8",
+      "#111111",
+      "#8A8A85",
+      "#E6E4DF",
+      "#C9A27E"
+    ],
+    slug: "minimalism",
+    tagline: "Say more with less.",
+    typefaces: [
+      "Inter",
+      "Helvetica Now",
+      "Neue Montreal"
+    ]
   },
   {
-    capabilities: {
-      tools: {},
-    },
-  }
-);
-
-// Define tool schemas
-server.setRequestHandler(ListToolsRequestSchema, async () => {
-  return {
-    tools: [
-      {
-        name: "open_design_studio",
-        description:
-          "Open the interactive visual UI Design Studio & Theme Customizer in the user's browser to visually browse all 28 styles, bucket candidates, compare side-by-side, and customize theme tokens live.",
-        inputSchema: {
-          type: "object",
-          properties: {},
-        },
-      },
-      {
-        name: "list_styles",
-        description:
-          "List all 28 UI design styles with compact summaries (ID, name, family, tagline, best_for). Extremely low context consumption (~200 tokens).",
-        inputSchema: {
-          type: "object",
-          properties: {
-            family: {
-              type: "string",
-              description:
-                "Optional filter by family: 'Clean & Structured', 'Soft & Tactile', 'Bold & Expressive', 'Retro & Digital', or 'Artful & Heritage'",
-            },
-          },
-        },
-      },
-      {
-        name: "get_style",
-        description:
-          "Fetch complete details, color palette (hex), typography, signature moves, and AI prompt template for a specific design style.",
-        inputSchema: {
-          type: "object",
-          properties: {
-            style_id: {
-              type: "string",
-              description:
-                "Style number or slug (e.g. '01', '03', 'bento-grid', 'cyberpunk', 'bauhaus', 'wabi-sabi')",
-            },
-          },
-          required: ["style_id"],
-        },
-      },
-      {
-        name: "search_styles",
-        description:
-          "Search for the best design styles matching a keyword, domain, or product description (e.g., 'crypto', 'luxury watch', 'audio plugin', 'developer terminal').",
-        inputSchema: {
-          type: "object",
-          properties: {
-            query: {
-              type: "string",
-              description: "Search keyword or product description",
-            },
-            limit: {
-              type: "number",
-              description: "Max results to return (default: 3)",
-            },
-          },
-          required: ["query"],
-        },
-      },
-      {
-        name: "get_audit_rubric",
-        description:
-          "Retrieve senior-level Figma agent audit rubrics: 'better-interface' (Jakub Krehel polish), 'accessibility-review' (WCAG 2.1 AA), 'find-animation-opportunities' (Emil Kowalski motion gate), or 'bento-board-ui' (grid composition).",
-        inputSchema: {
-          type: "object",
-          properties: {
-            rubric_id: {
-              type: "string",
-              enum: [
-                "better-interface",
-                "accessibility-review",
-                "find-animation-opportunities",
-                "bento-board-ui",
-              ],
-              description: "ID of the audit rubric to load",
-            },
-          },
-          required: ["rubric_id"],
-        },
-      },
-      {
-        name: "compose_bento",
-        description:
-          "Generate an Apple/Linear-style modular Bento Board grid layout blueprint and Tailwind CSS classes for a list of features or cards.",
-        inputSchema: {
-          type: "object",
-          properties: {
-            title: {
-              type: "string",
-              description: "Section or dashboard title",
-            },
-            cards: {
-              type: "array",
-              items: {
-                type: "object",
-                properties: {
-                  title: { type: "string" },
-                  type: {
-                    type: "string",
-                    enum: ["hero", "wide_metric", "tall_preview", "compact_badge"],
-                    description:
-                      "Cell type: hero (2x2), wide_metric (2x1), tall_preview (1x2), compact_badge (1x1)",
-                  },
-                  description: { type: "string" },
-                },
-                required: ["title", "type"],
-              },
-              description: "List of items/features to compose into the bento grid",
-            },
-          },
-          required: ["cards"],
-        },
-      },
+    best_for: "Agencies, conferences, architecture, data-heavy sites",
+    family: "Clean & Structured",
+    file: "styles/02-swiss-design.json",
+    id: "02",
+    name: "Swiss Design",
+    palette: [
+      "#FFFFFF",
+      "#111111",
+      "#E30613",
+      "#F2F2F2",
+      "#9B9B9B"
     ],
+    slug: "swiss-design",
+    tagline: "The grid is the hero.",
+    typefaces: [
+      "Helvetica Neue",
+      "Inter",
+      "Neue Haas Grotesk"
+    ]
+  },
+  {
+    best_for: "SaaS feature sections, product launches, portfolios, dashboards",
+    family: "Clean & Structured",
+    file: "styles/03-bento-grid.json",
+    id: "03",
+    name: "Bento Grid",
+    palette: [
+      "#0B0B0F",
+      "#17171D",
+      "#7C5CFF",
+      "#3DDC97",
+      "#F5F5F7"
+    ],
+    slug: "bento-grid",
+    tagline: "Everything in its box.",
+    typefaces: [
+      "SF Pro",
+      "Inter",
+      "Geist"
+    ]
+  },
+  {
+    best_for: "Blogs, publications, long-form stories, brand journals",
+    family: "Clean & Structured",
+    file: "styles/04-editorial-design.json",
+    id: "04",
+    name: "Editorial Design",
+    palette: [
+      "#F4EFE6",
+      "#1A1A1A",
+      "#B23A2B",
+      "#D9D0C1",
+      "#6B6358"
+    ],
+    slug: "editorial-design",
+    tagline: "Read it like a magazine.",
+    typefaces: [
+      "Playfair Display",
+      "GT Super",
+      "Canela",
+      "Inter"
+    ]
+  },
+  {
+    best_for: "Fashion, jewellery, hotels, perfume, fine dining",
+    family: "Clean & Structured",
+    file: "styles/05-luxury-typography.json",
+    id: "05",
+    name: "Luxury Typography",
+    palette: [
+      "#0E0D0B",
+      "#F3EDE2",
+      "#C6A15B",
+      "#2A2723",
+      "#8C8475"
+    ],
+    slug: "luxury-typography",
+    tagline: "Type that whispers money.",
+    typefaces: [
+      "Cormorant Garamond",
+      "Didot",
+      "Bodoni Moda",
+      "a fine sans"
+    ]
+  },
+  {
+    best_for: "Creative studios, museums, education, posters & events",
+    family: "Clean & Structured",
+    file: "styles/06-bauhaus.json",
+    id: "06",
+    name: "Bauhaus",
+    palette: [
+      "#F2EBDD",
+      "#D7263D",
+      "#F4B400",
+      "#1E4CA1",
+      "#111111"
+    ],
+    slug: "bauhaus",
+    tagline: "Circle, square, triangle.",
+    typefaces: [
+      "Futura",
+      "Josefin Sans",
+      "Archivo Black"
+    ]
+  },
+  {
+    best_for: "Smart-home controls, music players, calculators, widgets",
+    family: "Soft & Tactile",
+    file: "styles/07-neumorphism.json",
+    id: "07",
+    name: "Neumorphism",
+    palette: [
+      "#E0E5EC",
+      "#A3B1C6",
+      "#FFFFFF",
+      "#4D5B7C",
+      "#6C63FF"
+    ],
+    slug: "neumorphism",
+    tagline: "Soft plastic, pressed into the page.",
+    typefaces: [
+      "Nunito",
+      "Poppins",
+      "Manrope"
+    ]
+  },
+  {
+    best_for: "Fintech cards, music & weather apps, dashboards, OS-style UIs",
+    family: "Soft & Tactile",
+    file: "styles/08-glassmorphism.json",
+    id: "08",
+    name: "Glassmorphism",
+    palette: [
+      "#1B1640",
+      "#FF5ACD",
+      "#5B8CFF",
+      "#FFFFFF",
+      "#FFFFFF"
+    ],
+    slug: "glassmorphism",
+    tagline: "Frosted glass over colour.",
+    typefaces: [
+      "SF Pro",
+      "Inter",
+      "Plus Jakarta Sans"
+    ]
+  },
+  {
+    best_for: "Kids & education, habit trackers, playful fintech, onboarding",
+    family: "Soft & Tactile",
+    file: "styles/09-claymorphism.json",
+    id: "09",
+    name: "Claymorphism",
+    palette: [
+      "#EFE7FF",
+      "#FF8FB1",
+      "#7CC6FE",
+      "#FFD36E",
+      "#3B2A63"
+    ],
+    slug: "claymorphism",
+    tagline: "Puffy, squishy, friendly 3D.",
+    typefaces: [
+      "Fredoka",
+      "Baloo 2",
+      "Nunito"
+    ]
+  },
+  {
+    best_for: "Audio/music tools, camera apps, retro-tech products, games",
+    family: "Soft & Tactile",
+    file: "styles/10-skeuomorphism.json",
+    id: "10",
+    name: "Skeuomorphism",
+    palette: [
+      "#2B2B2E",
+      "#C9CCD1",
+      "#6E4B2A",
+      "#F2D16B",
+      "#E04A3A"
+    ],
+    slug: "skeuomorphism",
+    tagline: "Make it look real.",
+    typefaces: [
+      "SF Pro",
+      "Helvetica Neue",
+      "Lucida Grande"
+    ]
+  },
+  {
+    best_for: "Wellness, meditation, skincare, spiritual & beauty brands",
+    family: "Soft & Tactile",
+    file: "styles/11-ethereal.json",
+    id: "11",
+    name: "Ethereal",
+    palette: [
+      "#F7F3FF",
+      "#D9C8FF",
+      "#FFD9E8",
+      "#CDEBFF",
+      "#5E5873"
+    ],
+    slug: "ethereal",
+    tagline: "Light, mist and quiet glow.",
+    typefaces: [
+      "Cormorant",
+      "Fraunces Light",
+      "Inter Light"
+    ]
+  },
+  {
+    best_for: "AI products, SaaS launches, crypto, developer tools",
+    family: "Soft & Tactile",
+    file: "styles/12-aurora-gradient.json",
+    id: "12",
+    name: "Aurora Gradient",
+    palette: [
+      "#07070C",
+      "#6A5BFF",
+      "#00D1B2",
+      "#FF4FD8",
+      "#F2F2F7"
+    ],
+    slug: "aurora-gradient",
+    tagline: "Living colour mesh.",
+    typefaces: [
+      "Geist",
+      "Inter",
+      "Satoshi"
+    ]
+  },
+  {
+    best_for: "Startups, indie tools, creator brands, Gen-Z products",
+    family: "Bold & Expressive",
+    file: "styles/13-neo-brutalism.json",
+    id: "13",
+    name: "Neo-Brutalism",
+    palette: [
+      "#FFE94A",
+      "#FF6B9E",
+      "#4D7CFE",
+      "#00C48C",
+      "#111111"
+    ],
+    slug: "neo-brutalism",
+    tagline: "Loud, raw, unapologetic.",
+    typefaces: [
+      "Archivo Black",
+      "Space Grotesk",
+      "Lexend Mega"
+    ]
+  },
+  {
+    best_for: "Fashion drops, festivals, music, creative agencies, youth brands",
+    family: "Bold & Expressive",
+    file: "styles/14-maximalism.json",
+    id: "14",
+    name: "Maximalism",
+    palette: [
+      "#FF3D7F",
+      "#FFD400",
+      "#2B59FF",
+      "#00B37E",
+      "#FF7A00"
+    ],
+    slug: "maximalism",
+    tagline: "More is more.",
+    typefaces: [
+      "Abril Fatface",
+      "Monoton",
+      "Space Grotesk (mix!)"
+    ]
+  },
+  {
+    best_for: "Kids brands, snacks & drinks, creative events, social apps",
+    family: "Bold & Expressive",
+    file: "styles/15-memphis.json",
+    id: "15",
+    name: "Memphis",
+    palette: [
+      "#FFF4E0",
+      "#FF6F91",
+      "#3EC1D3",
+      "#FFC93C",
+      "#7A5CFA"
+    ],
+    slug: "memphis",
+    tagline: "80s confetti geometry.",
+    typefaces: [
+      "Fredoka",
+      "Righteous",
+      "Poppins Black"
+    ]
+  },
+  {
+    best_for: "Travel blogs, personal portfolios, community & lifestyle brands",
+    family: "Bold & Expressive",
+    file: "styles/16-scrapbook.json",
+    id: "16",
+    name: "Scrapbook",
+    palette: [
+      "#E9DCC4",
+      "#FFFDF6",
+      "#F2A7A0",
+      "#9CC9B5",
+      "#2E2A26"
+    ],
+    slug: "scrapbook",
+    tagline: "Cut, tape, stick, scribble.",
+    typefaces: [
+      "Caveat",
+      "Permanent Marker",
+      "Special Elite"
+    ]
+  },
+  {
+    best_for: "Design tools, whiteboard apps, agencies, tutorials, pitch pages",
+    family: "Bold & Expressive",
+    file: "styles/17-conceptual-sketch.json",
+    id: "17",
+    name: "Conceptual Sketch",
+    palette: [
+      "#FBFAF5",
+      "#2B4C7E",
+      "#1F1F1F",
+      "#FFE45E",
+      "#E85D4A"
+    ],
+    slug: "conceptual-sketch",
+    tagline: "Ideas, still in pencil.",
+    typefaces: [
+      "Caveat",
+      "Kalam",
+      "Architects Daughter"
+    ]
+  },
+  {
+    best_for: "Gaming, creative agencies, indie products, playful portfolios",
+    family: "Retro & Digital",
+    file: "styles/18-pixel-art.json",
+    id: "18",
+    name: "Pixel Art",
+    palette: [
+      "#F1F1F4",
+      "#2A1FE0",
+      "#111111",
+      "#FF4FB8",
+      "#E23B3B"
+    ],
+    slug: "pixel-art",
+    tagline: "8-bit charm, modern layout.",
+    typefaces: [
+      "Press Start 2P",
+      "VT323",
+      "Silkscreen",
+      "PP NeueBit"
+    ]
+  },
+  {
+    best_for: "Fashion, beauty, music, Gen-Z apps, merch drops",
+    family: "Retro & Digital",
+    file: "styles/19-y2k-aesthetic.json",
+    id: "19",
+    name: "Y2K Aesthetic",
+    palette: [
+      "#E8E4FF",
+      "#FF9DE2",
+      "#8FD3FF",
+      "#C9B6FF",
+      "#B8C0CC"
+    ],
+    slug: "y2k-aesthetic",
+    tagline: "Chrome, bubbles and futuristic optimism.",
+    typefaces: [
+      "Monoton",
+      "Syne",
+      "Michroma",
+      "chrome effects"
+    ]
+  },
+  {
+    best_for: "Music & playlists, art projects, streetwear, meme savvy brands",
+    family: "Retro & Digital",
+    file: "styles/20-vaporwave.json",
+    id: "20",
+    name: "Vaporwave",
+    palette: [
+      "#FF71CE",
+      "#01CDFE",
+      "#05FFA1",
+      "#B967FF",
+      "#FFFB96"
+    ],
+    slug: "vaporwave",
+    tagline: "Statues, sunsets and old Windows.",
+    typefaces: [
+      "VT323",
+      "MS Sans Serif-style",
+      "wide-spaced serif"
+    ]
+  },
+  {
+    best_for: "Music, gaming, events, nightlife, retro-themed launches",
+    family: "Retro & Digital",
+    file: "styles/21-synthwave.json",
+    id: "21",
+    name: "Synthwave",
+    palette: [
+      "#0D0221",
+      "#FF2A6D",
+      "#05D9E8",
+      "#F9C80E",
+      "#7B2CBF"
+    ],
+    slug: "synthwave",
+    tagline: "Neon sunsets on an endless grid.",
+    typefaces: [
+      "Monoton",
+      "Orbitron",
+      "Audiowide"
+    ]
+  },
+  {
+    best_for: "Developer tools, hackathons, security, music & digital art",
+    family: "Retro & Digital",
+    file: "styles/22-cybercore.json",
+    id: "22",
+    name: "Cybercore",
+    palette: [
+      "#050505",
+      "#39FF14",
+      "#00F0FF",
+      "#FF00E5",
+      "#C0C0C0"
+    ],
+    slug: "cybercore",
+    tagline: "The early internet, overclocked.",
+    typefaces: [
+      "JetBrains Mono",
+      "VT323",
+      "Orbitron"
+    ]
+  },
+  {
+    best_for: "Games, esports, tech launches, streetwear, sci-fi content",
+    family: "Retro & Digital",
+    file: "styles/23-cyberpunk.json",
+    id: "23",
+    name: "Cyberpunk",
+    palette: [
+      "#0A0A12",
+      "#FCEE0A",
+      "#FF003C",
+      "#00F0FF",
+      "#1E1E2E"
+    ],
+    slug: "cyberpunk",
+    tagline: "High tech, low life, neon rain.",
+    typefaces: [
+      "Orbitron",
+      "Rajdhani",
+      "Chakra Petch"
+    ]
+  },
+  {
+    best_for: "Art & culture, creative agencies, fragrances, music, storytelling",
+    family: "Artful & Heritage",
+    file: "styles/24-surrealism.json",
+    id: "24",
+    name: "Surrealism",
+    palette: [
+      "#9EC9F0",
+      "#F4D9B8",
+      "#E86A4A",
+      "#2D3A6B",
+      "#FFF8EC"
+    ],
+    slug: "surrealism",
+    tagline: "Dream logic as interface.",
+    typefaces: [
+      "DM Serif Display",
+      "Syne",
+      "Fraunces"
+    ]
+  },
+  {
+    best_for: "Hotels & bars, weddings, events & galas, premium spirits",
+    family: "Artful & Heritage",
+    file: "styles/25-art-deco.json",
+    id: "25",
+    name: "Art Deco",
+    palette: [
+      "#0B1A17",
+      "#D4AF37",
+      "#0F4C3A",
+      "#F3E9D2",
+      "#1C1C1C"
+    ],
+    slug: "art-deco",
+    tagline: "Gatsby-era glamour.",
+    typefaces: [
+      "Poiret One",
+      "Limelight",
+      "Josefin Sans"
+    ]
+  },
+  {
+    best_for: "Tea, whisky, perfumers, bookshops, heritage & antique brands",
+    family: "Artful & Heritage",
+    file: "styles/26-victorian.json",
+    id: "26",
+    name: "Victorian",
+    palette: [
+      "#2B0F14",
+      "#5B1A24",
+      "#1F3B2D",
+      "#C9A54C",
+      "#F2E6CC"
+    ],
+    slug: "victorian",
+    tagline: "Ornate, gilded, storied.",
+    typefaces: [
+      "UnifrakturMaguntia",
+      "Playfair Display",
+      "IM Fell"
+    ]
+  },
+  {
+    best_for: "Home d\xE9cor, ceramics, yoga retreats, travel, handmade goods",
+    family: "Artful & Heritage",
+    file: "styles/27-bohemian.json",
+    id: "27",
+    name: "Bohemian",
+    palette: [
+      "#F3E5D0",
+      "#C8633F",
+      "#8A9A5B",
+      "#E0A84E",
+      "#5A3A2E"
+    ],
+    slug: "bohemian",
+    tagline: "Sun-baked, handmade, free.",
+    typefaces: [
+      "DM Serif Display",
+      "Fraunces",
+      "Caveat"
+    ]
+  },
+  {
+    best_for: "Ceramics, tea houses, architecture, skincare, mindful products",
+    family: "Artful & Heritage",
+    file: "styles/28-wabi-sabi.json",
+    id: "28",
+    name: "Wabi-Sabi",
+    palette: [
+      "#EEE9E0",
+      "#C8BFB0",
+      "#8B7E6A",
+      "#4A4238",
+      "#A65E3A"
+    ],
+    slug: "wabi-sabi",
+    tagline: "Beauty in imperfection.",
+    typefaces: [
+      "Shippori Mincho",
+      "Cormorant",
+      "Noto Serif JP"
+    ]
+  }
+];
+
+// data/generated/styles.json
+var styles_default = [
+  {
+    bestFor: [
+      "Premium products",
+      "portfolios",
+      "studios",
+      "single-product launches"
+    ],
+    best_for_text: "Premium products, portfolios, studios, single-product launches",
+    category: "Clean & Structured",
+    defaults: {
+      fontId: "inter-modern",
+      geometry: {
+        blur: 0,
+        borderWidth: 1,
+        gap: 16,
+        radius: 0,
+        shadow: "none"
+      },
+      paletteId: "clean-paper"
+    },
+    id: "minimalism",
+    name: "Minimalism",
+    numId: "01",
+    paletteHexes: [
+      "#FAFAF8",
+      "#111111",
+      "#8A8A85",
+      "#E6E4DF",
+      "#C9A27E"
+    ],
+    prompt_template: "Design a landing page for [PRODUCT] in a strict Minimalist style. Off-white background (#FAFAF8), near-black text (#111). One centered hero: a single product image on a soft shadow, a 2-line headline in a light 56px sans-serif with tight tracking, one quiet text link as the CTA. Navigation: 3 small links, 12px, letter spaced. At least 120px vertical padding between sections, max 3 elements per section, no cards, no gradients, no icons. Use one warm accent (#C9A27E) only for hover states. Hierarchy comes from size and spacing only.",
+    rules: [
+      "Huge whitespace, few elements per view",
+      "One accent colour (or none)",
+      "Thin type, small caps nav, quiet borders",
+      "A single hero object or line of copy",
+      "Motion is slow and subtle"
+    ],
+    signature_moves: [
+      "Huge whitespace, few elements per view",
+      "One accent colour (or none)",
+      "Thin type, small caps nav, quiet borders",
+      "A single hero object or line of copy",
+      "Motion is slow and subtle"
+    ],
+    tagline: "Say more with less.",
+    typefaces: [
+      "Inter",
+      "Helvetica Now",
+      "Neue Montreal"
+    ],
+    variant: "minimalism",
+    what_it_means: "Minimalism strips an interface down to what matters: one idea per screen, generous whitespace, a restrained palette and quiet typography. Every element must earn its place, so hierarchy comes from spacing and scale rather than decoration."
+  },
+  {
+    bestFor: [
+      "Agencies",
+      "conferences",
+      "architecture",
+      "data-heavy sites"
+    ],
+    best_for_text: "Agencies, conferences, architecture, data-heavy sites",
+    category: "Clean & Structured",
+    defaults: {
+      fontId: "inter-modern",
+      geometry: {
+        blur: 0,
+        borderWidth: 1,
+        gap: 16,
+        radius: 0,
+        shadow: "none"
+      },
+      paletteId: "clean-paper"
+    },
+    id: "swiss-design",
+    name: "Swiss Design",
+    numId: "02",
+    paletteHexes: [
+      "#FFFFFF",
+      "#111111",
+      "#E30613",
+      "#F2F2F2",
+      "#9B9B9B"
+    ],
+    prompt_template: "Design a homepage for [EVENT / STUDIO] in classic Swiss (International Typographic) style. Build on a visible 12-column grid with thin hairline rules. Use one grotesk typeface (Helvetica Neue or Inter) only, flush-left and ragged-right, with dramatic size contrast: a 140px bold headline next to 11px captions. Palette: white, black and signal red (#E30613) only. Add one large geometric shape (a red circle) placed asymmetrically. Use numbered sections (01, 02, 03) as graphic elements. No shadows, no rounded corners, no images except optional black-and-white photography.",
+    rules: [
+      "Visible modular grid and strong alignment",
+      "Flush-left, ragged-right Helvetica-style type",
+      "Asymmetric composition, huge type scale jumps",
+      "Red, black and white with geometric shapes",
+      "Numbers and labels used as graphic elements"
+    ],
+    signature_moves: [
+      "Visible modular grid and strong alignment",
+      "Flush-left, ragged-right Helvetica-style type",
+      "Asymmetric composition, huge type scale jumps",
+      "Red, black and white with geometric shapes",
+      "Numbers and labels used as graphic elements"
+    ],
+    tagline: "The grid is the hero.",
+    typefaces: [
+      "Helvetica Neue",
+      "Inter",
+      "Neue Haas Grotesk"
+    ],
+    variant: "swiss-design",
+    what_it_means: "Also called the International Typographic Style (1950s Switzerland). It is built on a rigid modular grid, flush-left sans-serif type, asymmetric layouts and objective clarity. Big numbers, bold rules and red/black/white palettes make information feel engineered."
+  },
+  {
+    bestFor: [
+      "SaaS feature sections",
+      "product launches",
+      "portfolios",
+      "dashboards"
+    ],
+    best_for_text: "SaaS feature sections, product launches, portfolios, dashboards",
+    category: "Clean & Structured",
+    defaults: {
+      fontId: "plus-jakarta",
+      geometry: {
+        blur: 8,
+        borderWidth: 1,
+        gap: 20,
+        radius: 24,
+        shadow: "soft"
+      },
+      paletteId: "bento-midnight"
+    },
+    id: "bento-grid",
+    name: "Bento Grid",
+    numId: "03",
+    paletteHexes: [
+      "#0B0B0F",
+      "#17171D",
+      "#7C5CFF",
+      "#3DDC97",
+      "#F5F5F7"
+    ],
+    prompt_template: "Create a features section for [PRODUCT] using a Bento Grid layout. Dark background (#0B0B0F), tiles in #17171D with 24px radius, 16px gaps, on a 4-column grid with mixed spans (one 2x2 hero tile, two 2x1 tiles, three 1x1 tiles). Each tile holds exactly one idea: a big stat, a feature with an icon, a mini chart, or a UI screenshot. Use Inter/Geist, white headings, grey (#9A9AA5) body. Give each tile a subtle accent glow (violet #7C5CFF or mint #3DDC97). Hover: tile lifts 4px and the border brightens. Make it responsive: tiles stack to 1 column on mobile.",
+    rules: [
+      "Rounded tiles of mixed sizes on one grid",
+      "One idea per tile: stat, icon, screenshot",
+      "Consistent gaps (12-20px) and corner radius",
+      "Often dark mode with one accent per tile",
+      "Great for feature overviews and dashboards"
+    ],
+    signature_moves: [
+      "Rounded tiles of mixed sizes on one grid",
+      "One idea per tile: stat, icon, screenshot",
+      "Consistent gaps (12-20px) and corner radius",
+      "Often dark mode with one accent per tile",
+      "Great for feature overviews and dashboards"
+    ],
+    tagline: "Everything in its box.",
+    typefaces: [
+      "SF Pro",
+      "Inter",
+      "Geist"
+    ],
+    variant: "bento-grid",
+    what_it_means: "Named after the Japanese lunch box, Bento layouts arrange features into a tidy grid of rounded tiles of different sizes. Each tile tells one small story (a stat, a feature, a visual), so a whole product can be scanned at a glance. Popularised by Apple keynotes and modern SaaS sites."
+  },
+  {
+    bestFor: [
+      "Blogs",
+      "publications",
+      "long-form stories",
+      "brand journals"
+    ],
+    best_for_text: "Blogs, publications, long-form stories, brand journals",
+    category: "Clean & Structured",
+    defaults: {
+      fontId: "playfair-editorial",
+      geometry: {
+        blur: 0,
+        borderWidth: 1,
+        gap: 16,
+        radius: 4,
+        shadow: "none"
+      },
+      paletteId: "editorial-sand"
+    },
+    id: "editorial-design",
+    name: "Editorial Design",
+    numId: "04",
+    paletteHexes: [
+      "#F4EFE6",
+      "#1A1A1A",
+      "#B23A2B",
+      "#D9D0C1",
+      "#6B6358"
+    ],
+    prompt_template: "Design a long-form article page for [PUBLICATION] in a print-magazine Editorial style. Warm paper background (#F4EFE6), ink text (#1A1A1A), one red accent (#B23A2B). Masthead with issue number and date separated by thin rules. Headline in a high-contrast serif (Playfair Display, 80px, tight leading) with an italic deck below. Body text in 3 columns with a large drop cap, a pull quote breaking across columns, and a full-bleed photo with a small caption. Bylines and section labels in a small letter-spaced sans-serif. No cards, no rounded corners, no shadows.",
+    rules: [
+      "Large contrasting serif headlines",
+      "Multi-column body, drop caps, pull quotes",
+      "Thin rules, issue numbers, bylines, captions",
+      "Full-bleed photography with art direction",
+      "Mix of serif display + clean sans for meta"
+    ],
+    signature_moves: [
+      "Large contrasting serif headlines",
+      "Multi-column body, drop caps, pull quotes",
+      "Thin rules, issue numbers, bylines, captions",
+      "Full-bleed photography with art direction",
+      "Mix of serif display + clean sans for meta"
+    ],
+    tagline: "Read it like a magazine.",
+    typefaces: [
+      "Playfair Display",
+      "GT Super",
+      "Canela",
+      "Inter"
+    ],
+    variant: "editorial-design",
+    what_it_means: "Editorial design borrows from print magazines and newspapers: expressive serif headlines, multi-column text, drop caps, pull quotes, captions and rules. It treats the web page as a crafted spread, prioritising reading rhythm and storytelling over app-like components."
+  },
+  {
+    bestFor: [
+      "Fashion",
+      "jewellery",
+      "hotels",
+      "perfume"
+    ],
+    best_for_text: "Fashion, jewellery, hotels, perfume, fine dining",
+    category: "Clean & Structured",
+    defaults: {
+      fontId: "cinzel-luxury",
+      geometry: {
+        blur: 0,
+        borderWidth: 1,
+        gap: 16,
+        radius: 0,
+        shadow: "none"
+      },
+      paletteId: "obsidian-gold"
+    },
+    id: "luxury-typography",
+    name: "Luxury Typography",
+    numId: "05",
+    paletteHexes: [
+      "#0E0D0B",
+      "#F3EDE2",
+      "#C6A15B",
+      "#2A2723",
+      "#8C8475"
+    ],
+    prompt_template: "Design a homepage for [LUXURY BRAND] using Luxury Typography as the main visual. Deep black background (#0E0D0B), ivory text (#F3EDE2) and a muted gold accent (#C6A15B) for thin 1px rules and small details. Hero: the brand name in an oversized high-contrast serif (Cormorant Garamond / Didot, 160px+), with one word in italic. Navigation and labels in tiny uppercase with 0.4em letter-spacing. Centered, symmetric composition with huge margins. A single thin-outline CTA button. Very slow fade-in animations. No icons, no bright colours, no rounded shapes.",
+    rules: [
+      "Oversized, high-contrast serif display type",
+      "Wide-tracked uppercase labels",
+      "Black / ivory palette with metallic accent",
+      "Lots of negative space, centered symmetry",
+      "Slow fades and refined micro-interactions"
+    ],
+    signature_moves: [
+      "Oversized, high-contrast serif display type",
+      "Wide-tracked uppercase labels",
+      "Black / ivory palette with metallic accent",
+      "Lots of negative space, centered symmetry",
+      "Slow fades and refined micro-interactions"
+    ],
+    tagline: "Type that whispers money.",
+    typefaces: [
+      "Cormorant Garamond",
+      "Didot",
+      "Bodoni Moda",
+      "a fine sans"
+    ],
+    variant: "luxury-typography",
+    what_it_means: "Luxury typographic design lets elegant letterforms carry the brand. Think oversized high-contrast serifs, refined italics, wide letter spaced capitals and a near-monochrome palette with a touch of gold. Restraint, slow pacing and impeccable spacing signal exclusivity."
+  },
+  {
+    bestFor: [
+      "Creative studios",
+      "museums",
+      "education",
+      "posters & events"
+    ],
+    best_for_text: "Creative studios, museums, education, posters & events",
+    category: "Clean & Structured",
+    defaults: {
+      fontId: "dm-sans",
+      geometry: {
+        blur: 0,
+        borderWidth: 2,
+        gap: 16,
+        radius: 0,
+        shadow: "hard"
+      },
+      paletteId: "bauhaus-primary"
+    },
+    id: "bauhaus",
+    name: "Bauhaus",
+    numId: "06",
+    paletteHexes: [
+      "#F2EBDD",
+      "#D7263D",
+      "#F4B400",
+      "#1E4CA1",
+      "#111111"
+    ],
+    prompt_template: "Design a hero section for [STUDIO / EVENT] in a Bauhaus style. Cream background (#F2EBDD). Compose the layout from large flat geometric shapes: a red (#D7263D) circle, a yellow (#F4B400) quarter-circle, a blue (#1E4CA1) square and a black triangle, overlapping on a hidden grid. Typography: a heavy geometric sans-serif (Futura / Archivo Black) in uppercase, with one word rotated 90\xB0. Use thick black bars as dividers. No gradients, no shadows, no rounded cards. Buttons are flat rectangles in primary colours. Hover states swap colours between shapes.",
+    rules: [
+      "Primary colours: red, yellow, blue + black",
+      "Circles, squares, triangles as layout blocks",
+      "Geometric sans-serif, often rotated type",
+      "Flat colour, no gradients or shadows",
+      "Function-first, asymmetric balance"
+    ],
+    signature_moves: [
+      "Primary colours: red, yellow, blue + black",
+      "Circles, squares, triangles as layout blocks",
+      "Geometric sans-serif, often rotated type",
+      "Flat colour, no gradients or shadows",
+      "Function-first, asymmetric balance"
+    ],
+    tagline: "Circle, square, triangle.",
+    typefaces: [
+      "Futura",
+      "Josefin Sans",
+      "Archivo Black"
+    ],
+    variant: "bauhaus",
+    what_it_means: "Rooted in the 1919 German art school, Bauhaus design reduces everything to primary colours and primary shapes. Bold geometric blocks, sans-serif type and functional composition create posters turned-interfaces that feel playful yet disciplined."
+  },
+  {
+    bestFor: [
+      "Smart-home controls",
+      "music players",
+      "calculators",
+      "widgets"
+    ],
+    best_for_text: "Smart-home controls, music players, calculators, widgets",
+    category: "Soft & Tactile",
+    defaults: {
+      fontId: "dm-sans",
+      geometry: {
+        blur: 0,
+        borderWidth: 0,
+        gap: 16,
+        radius: 16,
+        shadow: "soft"
+      },
+      paletteId: "neumorphic-ash"
+    },
+    id: "neumorphism",
+    name: "Neumorphism",
+    numId: "07",
+    paletteHexes: [
+      "#E0E5EC",
+      "#A3B1C6",
+      "#FFFFFF",
+      "#4D5B7C",
+      "#6C63FF"
+    ],
+    prompt_template: "Design a smart-home control app screen in Neumorphism style. Background and all elements use the same soft grey (#E0E5EC). Shape everything with dual shadows: -8px -8px 16px #FFFFFF and 8px 8px 16px #A3B1C6. Include: a large circular thermostat dial with an inset track, 4 room toggle cards, a pressed (inset-shadow) active state, a pill slider for lights. Rounded corners 24-32px. Text in dark slate (#4D5B7C), one accent (#6C63FF) for active values to keep contrast accessible. Font: Nunito or Manrope. No borders, no gradients except subtle ones on knobs.",
+    rules: [
+      "Element colour = background colour",
+      "Dual shadows: light top-left, dark bottom-right",
+      "Inset shadows for pressed/active states",
+      "Soft rounded controls: dials, toggles, sliders",
+      "Low contrast; add one accent for accessibility"
+    ],
+    signature_moves: [
+      "Element colour = background colour",
+      "Dual shadows: light top-left, dark bottom-right",
+      "Inset shadows for pressed/active states",
+      "Soft rounded controls: dials, toggles, sliders",
+      "Low contrast; add one accent for accessibility"
+    ],
+    tagline: "Soft plastic, pressed into the page.",
+    typefaces: [
+      "Nunito",
+      "Poppins",
+      "Manrope"
+    ],
+    variant: "neumorphism",
+    what_it_means: "Neumorphism (new skeuomorphism) makes elements look extruded from, or pressed into, the background itself. The element shares the background colour and is shaped only by a light shadow on one side and a dark shadow on the other. It feels calm and tactile, but needs care for contrast and accessibility."
+  },
+  {
+    bestFor: [
+      "Fintech cards",
+      "music & weather apps",
+      "dashboards",
+      "OS-style UIs"
+    ],
+    best_for_text: "Fintech cards, music & weather apps, dashboards, OS-style UIs",
+    category: "Soft & Tactile",
+    defaults: {
+      fontId: "outfit-contemporary",
+      geometry: {
+        blur: 16,
+        borderWidth: 1,
+        gap: 16,
+        radius: 20,
+        shadow: "soft"
+      },
+      paletteId: "glass-aurora"
+    },
+    id: "glassmorphism",
+    name: "Glassmorphism",
+    numId: "08",
+    paletteHexes: [
+      "#1B1640",
+      "#FF5ACD",
+      "#5B8CFF",
+      "#FFFFFF",
+      "#FFFFFF"
+    ],
+    prompt_template: "Design a finance dashboard for [APP] in Glassmorphism style. Background: deep indigo (#1B1640) with 3 large blurred gradient blobs (pink #FF5ACD, blue #5B8CFF, orange). Panels are frosted glass: background rgba(255,255,255,0.12), backdrop-filter: blur(20px), 1px border rgba(255,255,255,0.3), 24px radius, soft shadow. Include a glass credit card, a balance card with a line chart, and a recent transactions list. White text with 70% opacity for secondary text. Font: Inter / Plus Jakarta Sans. Make sure text contrast stays readable over the blur.",
+    rules: [
+      "Background blur (backdrop-filter) on panels",
+      "Semi-transparent white fills (10-25%)",
+      "1px light border to catch the 'edge'",
+      "Vivid gradient blobs behind the glass",
+      "Layered depth with soft shadows"
+    ],
+    signature_moves: [
+      "Background blur (backdrop-filter) on panels",
+      "Semi-transparent white fills (10-25%)",
+      "1px light border to catch the 'edge'",
+      "Vivid gradient blobs behind the glass",
+      "Layered depth with soft shadows"
+    ],
+    tagline: "Frosted glass over colour.",
+    typefaces: [
+      "SF Pro",
+      "Inter",
+      "Plus Jakarta Sans"
+    ],
+    variant: "glassmorphism",
+    what_it_means: "Glassmorphism layers translucent, frosted panels over vivid, blurred backgrounds. Background blur, a thin bright border and subtle transparency create depth and a sense of hierarchy, as if the interface were made of sheets of frosted glass floating above colour."
+  },
+  {
+    bestFor: [
+      "Kids & education",
+      "habit trackers",
+      "playful fintech",
+      "onboarding"
+    ],
+    best_for_text: "Kids & education, habit trackers, playful fintech, onboarding",
+    category: "Soft & Tactile",
+    defaults: {
+      fontId: "outfit-contemporary",
+      geometry: {
+        blur: 0,
+        borderWidth: 0,
+        gap: 20,
+        radius: 24,
+        shadow: "soft"
+      },
+      paletteId: "clay-soft"
+    },
+    id: "claymorphism",
+    name: "Claymorphism",
+    numId: "09",
+    paletteHexes: [
+      "#EFE7FF",
+      "#FF8FB1",
+      "#7CC6FE",
+      "#FFD36E",
+      "#3B2A63"
+    ],
+    prompt_template: "Design a mobile habit-tracker landing page in Claymorphism style. Pastel lavender background (#EFE7FF). All cards and buttons look like puffy clay: border-radius 32px+, an outer drop shadow (12px 12px 24px rgba(120,80,180,.3)) PLUS inner highlights (inset 6px 6px 12px rgba(255,255,255,.7)) and inner shade (inset -6px -6px 12px rgba(0,0,0,.12)). Candy colours: pink #FF8FB1, sky #7CC6FE, butter #FFD36E. Add 3D clay-style blobs and a smiling mascot. Rounded chunky font (Fredoka / Baloo 2), deep purple text (#3B2A63). Buttons squish (scale 0.95) on press.",
+    rules: [
+      "Very round corners (30px+) and pill buttons",
+      "Outer shadow + inner light + inner dark shadow",
+      "Pastel, candy-like colours",
+      "3D clay-style illustrations and blobs",
+      "Chunky rounded fonts"
+    ],
+    signature_moves: [
+      "Very round corners (30px+) and pill buttons",
+      "Outer shadow + inner light + inner dark shadow",
+      "Pastel, candy-like colours",
+      "3D clay-style illustrations and blobs",
+      "Chunky rounded fonts"
+    ],
+    tagline: "Puffy, squishy, friendly 3D.",
+    typefaces: [
+      "Fredoka",
+      "Baloo 2",
+      "Nunito"
+    ],
+    variant: "claymorphism",
+    what_it_means: "Claymorphism makes UI elements look like soft inflated clay: big rounded shapes, pastel colours, and a combination of outer drop shadows with inner highlights and inner shadows. It feels playful and approachable, often paired with 3D clay illustrations."
+  },
+  {
+    bestFor: [
+      "Audio/music tools",
+      "camera apps",
+      "retro-tech products",
+      "games"
+    ],
+    best_for_text: "Audio/music tools, camera apps, retro-tech products, games",
+    category: "Soft & Tactile",
+    defaults: {
+      fontId: "source-serif-literary",
+      geometry: {
+        blur: 0,
+        borderWidth: 1,
+        gap: 16,
+        radius: 8,
+        shadow: "soft"
+      },
+      paletteId: "obsidian-gold"
+    },
+    id: "skeuomorphism",
+    name: "Skeuomorphism",
+    numId: "10",
+    paletteHexes: [
+      "#2B2B2E",
+      "#C9CCD1",
+      "#6E4B2A",
+      "#F2D16B",
+      "#E04A3A"
+    ],
+    prompt_template: "Design a vintage synthesizer/audio plugin interface for [APP] in full Skeuomorphism. A brushed aluminium faceplate (layered linear gradients with fine noise) set inside walnut wood side panels. Include realistic rotary knobs with metallic radial highlights and tick marks, a glowing amber VU meter with a needle, chunky toggle switches, and embossed engraved labels (text-shadow 0 1px 0 rgba(255,255,255,.5)). Use realistic top down lighting, screws in the corners, and soft drop shadows so every control looks touchable. Font: Helvetica Neue, small caps labels.",
+    rules: [
+      "Realistic textures: metal, leather, wood, paper",
+      "Detailed lighting, gradients and highlights",
+      "Physical metaphors: knobs, switches, notebooks",
+      "Embossed/debossed text and stitching",
+      "Rich depth and drop shadows"
+    ],
+    signature_moves: [
+      "Realistic textures: metal, leather, wood, paper",
+      "Detailed lighting, gradients and highlights",
+      "Physical metaphors: knobs, switches, notebooks",
+      "Embossed/debossed text and stitching",
+      "Rich depth and drop shadows"
+    ],
+    tagline: "Make it look real.",
+    typefaces: [
+      "SF Pro",
+      "Helvetica Neue",
+      "Lucida Grande"
+    ],
+    variant: "skeuomorphism",
+    what_it_means: "Skeuomorphism imitates real-world materials and objects: leather, brushed metal, wood, paper, glossy buttons and realistic lighting. It was the signature of early iPhone apps and is making a comeback as 'tactile' design, giving users instantly familiar, satisfying controls."
+  },
+  {
+    bestFor: [
+      "Wellness",
+      "meditation",
+      "skincare",
+      "spiritual & beauty brands"
+    ],
+    best_for_text: "Wellness, meditation, skincare, spiritual & beauty brands",
+    category: "Soft & Tactile",
+    defaults: {
+      fontId: "fraunces-warm",
+      geometry: {
+        blur: 12,
+        borderWidth: 1,
+        gap: 16,
+        radius: 16,
+        shadow: "soft"
+      },
+      paletteId: "ethereal-cloud"
+    },
+    id: "ethereal",
+    name: "Ethereal",
+    numId: "11",
+    paletteHexes: [
+      "#F7F3FF",
+      "#D9C8FF",
+      "#FFD9E8",
+      "#CDEBFF",
+      "#5E5873"
+    ],
+    prompt_template: "Design a landing page for [WELLNESS / MEDITATION APP] in an Ethereal style. Background: a soft misty gradient of lavender (#D9C8FF), blush (#FFD9E8) and sky (#CDEBFF) dissolving into near-white (#F7F3FF), with a large glowing white orb and gentle light-leak halos. Add subtle film grain. Headline in a thin, airy serif (Cormorant / Fraunces Light, 72px) in muted plum (#5E5873); body in Inter Light. Translucent pill buttons with soft glow. Elements slowly float (6-10s ease-in-out loops). No hard edges, no strong contrast, plenty of breathing room.",
+    rules: [
+      "Soft pastel gradients that dissolve to white",
+      "Glowing orbs, halos and light leaks",
+      "Thin, airy serif or light sans type",
+      "Film grain / noise for softness",
+      "Slow floating motion"
+    ],
+    signature_moves: [
+      "Soft pastel gradients that dissolve to white",
+      "Glowing orbs, halos and light leaks",
+      "Thin, airy serif or light sans type",
+      "Film grain / noise for softness",
+      "Slow floating motion"
+    ],
+    tagline: "Light, mist and quiet glow.",
+    typefaces: [
+      "Cormorant",
+      "Fraunces Light",
+      "Inter Light"
+    ],
+    variant: "ethereal",
+    what_it_means: "Ethereal design feels weightless and dreamlike: soft pastel gradients that fade into mist, glowing orbs, grain, delicate thin serifs and lots of air. It evokes calm, spirituality and wellness, using light itself as the main visual element."
+  },
+  {
+    bestFor: [
+      "AI products",
+      "SaaS launches",
+      "crypto",
+      "developer tools"
+    ],
+    best_for_text: "AI products, SaaS launches, crypto, developer tools",
+    category: "Soft & Tactile",
+    defaults: {
+      fontId: "outfit-contemporary",
+      geometry: {
+        blur: 10,
+        borderWidth: 1,
+        gap: 16,
+        radius: 16,
+        shadow: "glow"
+      },
+      paletteId: "glass-aurora"
+    },
+    id: "aurora-gradient",
+    name: "Aurora Gradient",
+    numId: "12",
+    paletteHexes: [
+      "#07070C",
+      "#6A5BFF",
+      "#00D1B2",
+      "#FF4FD8",
+      "#F2F2F7"
+    ],
+    prompt_template: "Design a hero section for [AI PRODUCT] in an Aurora Gradient style. Near-black background (#07070C) with a large, softly blurred aurora mesh gradient (violet #6A5BFF, teal #00D1B2, magenta #FF4FD8) flowing behind the headline and slowly animating (20s loop). Add fine noise to prevent banding. Headline in Geist/Inter semibold 72px, white, tight tracking, with a small pill announcement badge above it. A glowing primary button with a gradient border, and a product screenshot below with a light-beam glow on its top edge. Keep UI minimal so the light is the hero.",
+    rules: [
+      "Large blurred mesh gradients, often animated",
+      "Dark base so colours glow",
+      "Clean sans type and minimal UI on top",
+      "Subtle grain to avoid banding",
+      "Glowing borders and light beams"
+    ],
+    signature_moves: [
+      "Large blurred mesh gradients, often animated",
+      "Dark base so colours glow",
+      "Clean sans type and minimal UI on top",
+      "Subtle grain to avoid banding",
+      "Glowing borders and light beams"
+    ],
+    tagline: "Living colour mesh.",
+    typefaces: [
+      "Geist",
+      "Inter",
+      "Satoshi"
+    ],
+    variant: "aurora-gradient",
+    what_it_means: "Aurora (or mesh-gradient) design uses large, blurred, flowing gradients that resemble the northern lights, usually on dark backgrounds. The gradient is the brand: it moves slowly, glows behind content and gives modern AI and tech products an energetic, premium feel."
+  },
+  {
+    bestFor: [
+      "Startups",
+      "indie tools",
+      "creator brands",
+      "Gen-Z products"
+    ],
+    best_for_text: "Startups, indie tools, creator brands, Gen-Z products",
+    category: "Bold & Expressive",
+    defaults: {
+      fontId: "syne-expressive",
+      geometry: {
+        blur: 0,
+        borderWidth: 2,
+        gap: 16,
+        radius: 0,
+        shadow: "hard"
+      },
+      paletteId: "neo-brutalist"
+    },
+    id: "neo-brutalism",
+    name: "Neo-Brutalism",
+    numId: "13",
+    paletteHexes: [
+      "#FFE94A",
+      "#FF6B9E",
+      "#4D7CFE",
+      "#00C48C",
+      "#111111"
+    ],
+    prompt_template: "Design a landing page for [STARTUP] in Neo-Brutalism style. Bright yellow background (#FFE94A). Every card, button and image gets a 3px solid black border and a hard offset shadow (6px 6px 0 #000, no blur). Use flat clashing colours: pink #FF6B9E, blue #4D7CFE, green #00C48C. Typography: Archivo Black for huge headlines, Space Grotesk for body. Add tilted sticker badges, a marquee ticker strip, and chunky buttons that move 3px down-right and lose their shadow on press. Squared or lightly rounded (8px) corners. No gradients, no blur, no subtle greys.",
+    rules: [
+      "Thick black borders (2-4px) on everything",
+      "Hard offset shadows: 6px 6px 0 \\#000",
+      "Flat, saturated, clashing colours",
+      "Chunky grotesk type, stickers, tilted badges",
+      "Visible structure, no gradients, no blur"
+    ],
+    signature_moves: [
+      "Thick black borders (2-4px) on everything",
+      "Hard offset shadows: 6px 6px 0 \\#000",
+      "Flat, saturated, clashing colours",
+      "Chunky grotesk type, stickers, tilted badges",
+      "Visible structure, no gradients, no blur"
+    ],
+    tagline: "Loud, raw, unapologetic.",
+    typefaces: [
+      "Archivo Black",
+      "Space Grotesk",
+      "Lexend Mega"
+    ],
+    variant: "neo-brutalism",
+    what_it_means: "Neo-Brutalism takes the raw honesty of brutalist web design and adds colour. Thick black outlines, hard offset shadows with zero blur, clashing flat colours and chunky type make interfaces look deliberately unpolished, confident and fun."
+  },
+  {
+    bestFor: [
+      "Fashion drops",
+      "festivals",
+      "music",
+      "creative agencies"
+    ],
+    best_for_text: "Fashion drops, festivals, music, creative agencies, youth brands",
+    category: "Bold & Expressive",
+    defaults: {
+      fontId: "bricolage-punchy",
+      geometry: {
+        blur: 0,
+        borderWidth: 2,
+        gap: 16,
+        radius: 12,
+        shadow: "hard"
+      },
+      paletteId: "electric-rose"
+    },
+    id: "maximalism",
+    name: "Maximalism",
+    numId: "14",
+    paletteHexes: [
+      "#FF3D7F",
+      "#FFD400",
+      "#2B59FF",
+      "#00B37E",
+      "#FF7A00"
+    ],
+    prompt_template: "Design a homepage for [FESTIVAL / FASHION DROP] in a Maximalist style. Layer multiple bold patterns (checkerboard, polka dots, stripes) in clashing colours: hot pink #FF3D7F, yellow #FFD400, cobalt #2B59FF, green #00B37E, orange #FF7A00. Mix 3 typefaces (a fat serif like Abril Fatface, a display font like Monoton, a grotesk for body). Overlap rotated photo cut-outs, stickers, starbursts and a scrolling marquee. Keep one huge headline as the focal point so it reads despite the chaos. Add playful hover wiggles. Embrace density, but keep the CTA obvious.",
+    rules: [
+      "Layered patterns: stripes, dots, checks",
+      "Many colours and several typefaces at once",
+      "Collage, stickers, overlapping elements",
+      "Oversized, rotated and outlined type",
+      "Dense composition with a clear focal point"
+    ],
+    signature_moves: [
+      "Layered patterns: stripes, dots, checks",
+      "Many colours and several typefaces at once",
+      "Collage, stickers, overlapping elements",
+      "Oversized, rotated and outlined type",
+      "Dense composition with a clear focal point"
+    ],
+    tagline: "More is more.",
+    typefaces: [
+      "Abril Fatface",
+      "Monoton",
+      "Space Grotesk (mix!)"
+    ],
+    variant: "maximalism",
+    what_it_means: "Maximalism rejects restraint. It layers bold patterns, clashing colours, multiple typefaces, stickers, collage and texture into rich, dense compositions. Done well, it feels curated chaos: joyful, energetic and impossible to ignore."
+  },
+  {
+    bestFor: [
+      "Kids brands",
+      "snacks & drinks",
+      "creative events",
+      "social apps"
+    ],
+    best_for_text: "Kids brands, snacks & drinks, creative events, social apps",
+    category: "Bold & Expressive",
+    defaults: {
+      fontId: "bricolage-punchy",
+      geometry: {
+        blur: 0,
+        borderWidth: 2,
+        gap: 16,
+        radius: 999,
+        shadow: "hard"
+      },
+      paletteId: "neo-brutalist"
+    },
+    id: "memphis",
+    name: "Memphis",
+    numId: "15",
+    paletteHexes: [
+      "#FFF4E0",
+      "#FF6F91",
+      "#3EC1D3",
+      "#FFC93C",
+      "#7A5CFA"
+    ],
+    prompt_template: "Design a landing page for [FUN BRAND] in a 1980s Memphis style. Cream background (#FFF4E0) scattered with confetti decorations: black squiggles, zig-zag lines, polka-dot triangles, half circles and terrazzo specks in pink #FF6F91, teal #3EC1D3, yellow #FFC93C and purple #7A5CFA. Shapes have thick black outlines. Headline in a chunky rounded geometric font (Fredoka / Righteous) with a coloured offset shadow. Product image sits on a geometric plinth. Buttons are pill-shaped with black borders. Decorations gently bob on hover.",
+    rules: [
+      "Squiggles, zig-zags, dots, triangles as decoration",
+      "Bright pastels + black outlines",
+      "Terrazzo and grid patterns",
+      "Playful, slightly off-kilter layouts",
+      "Rounded geometric type"
+    ],
+    signature_moves: [
+      "Squiggles, zig-zags, dots, triangles as decoration",
+      "Bright pastels + black outlines",
+      "Terrazzo and grid patterns",
+      "Playful, slightly off-kilter layouts",
+      "Rounded geometric type"
+    ],
+    tagline: "80s confetti geometry.",
+    typefaces: [
+      "Fredoka",
+      "Righteous",
+      "Poppins Black"
+    ],
+    variant: "memphis",
+    what_it_means: "Inspired by the Memphis Group (Milan, 1981), this style is a playful explosion of squiggles, zig-zags, confetti shapes, terrazzo, bright pastels and bold black outlines. It is cheeky, retro and anti-serious, great for brands that want personality."
+  },
+  {
+    bestFor: [
+      "Travel blogs",
+      "personal portfolios",
+      "community & lifestyle brands"
+    ],
+    best_for_text: "Travel blogs, personal portfolios, community & lifestyle brands",
+    category: "Bold & Expressive",
+    defaults: {
+      fontId: "fraunces-warm",
+      geometry: {
+        blur: 0,
+        borderWidth: 1,
+        gap: 16,
+        radius: 6,
+        shadow: "soft"
+      },
+      paletteId: "wabi-sabi-tea"
+    },
+    id: "scrapbook",
+    name: "Scrapbook",
+    numId: "16",
+    paletteHexes: [
+      "#E9DCC4",
+      "#FFFDF6",
+      "#F2A7A0",
+      "#9CC9B5",
+      "#2E2A26"
+    ],
+    prompt_template: "Design a travel-journal homepage for [BRAND / PERSON] in a Scrapbook style. Kraft-paper background (#E9DCC4) with subtle paper texture. Place 3 polaroid photos (white frames, 6px padding, slightly rotated -6\xB0 to 8\xB0) held by semi-transparent washi-tape strips in pink #F2A7A0 and mint #9CC9B5. Add a yellow sticky note, a torn-paper text block, a postage stamp and hand-drawn doodle arrows. Headline in Permanent Marker, notes in Caveat, body in a typewriter font. Nothing perfectly aligned; elements wiggle slightly on hover.",
+    rules: [
+      "Paper textures: kraft, notebook, torn edges",
+      "Polaroids and photos held with tape",
+      "Handwritten fonts, doodles, arrows",
+      "Stickers, stamps, tickets, sticky notes",
+      "Slight rotations; nothing perfectly aligned"
+    ],
+    signature_moves: [
+      "Paper textures: kraft, notebook, torn edges",
+      "Polaroids and photos held with tape",
+      "Handwritten fonts, doodles, arrows",
+      "Stickers, stamps, tickets, sticky notes",
+      "Slight rotations; nothing perfectly aligned"
+    ],
+    tagline: "Cut, tape, stick, scribble.",
+    typefaces: [
+      "Caveat",
+      "Permanent Marker",
+      "Special Elite"
+    ],
+    variant: "scrapbook",
+    what_it_means: "Scrapbook design recreates a handmade journal: polaroid photos, torn paper, washi tape, stamps, doodles and handwritten notes on textured paper. It feels personal, nostalgic and human, perfect for storytelling and community-driven brands."
+  },
+  {
+    bestFor: [
+      "Design tools",
+      "whiteboard apps",
+      "agencies",
+      "tutorials"
+    ],
+    best_for_text: "Design tools, whiteboard apps, agencies, tutorials, pitch pages",
+    category: "Bold & Expressive",
+    defaults: {
+      fontId: "space-grotesk",
+      geometry: {
+        blur: 0,
+        borderWidth: 1,
+        gap: 16,
+        radius: 0,
+        shadow: "none"
+      },
+      paletteId: "clean-paper"
+    },
+    id: "conceptual-sketch",
+    name: "Conceptual Sketch",
+    numId: "17",
+    paletteHexes: [
+      "#FBFAF5",
+      "#2B4C7E",
+      "#1F1F1F",
+      "#FFE45E",
+      "#E85D4A"
+    ],
+    prompt_template: "Design a landing page for [CREATIVE TOOL] in a Conceptual Sketch style, as if drawn in a designer's notebook. Off-white dot-grid paper background (#FBFAF5). All boxes, buttons and cards use hand-drawn wobbly borders (irregular border-radius like 255px 15px 225px 15px / 15px 225px 15px 255px) in ink black. Image placeholders are wireframe boxes with an X. Add handwritten annotations in blue pencil (#2B4C7E) with curved arrows pointing at features, yellow highlighter marks (#FFE45E) behind key words, and a red circled callout (#E85D4A). Fonts: Caveat / Architects Daughter.",
+    rules: [
+      "Hand-drawn wobbly borders and arrows",
+      "Graph or dot-grid paper backgrounds",
+      "Wireframe placeholders (crossed image boxes)",
+      "Handwritten annotations and highlights",
+      "Blue-pencil / marker colour palette"
+    ],
+    signature_moves: [
+      "Hand-drawn wobbly borders and arrows",
+      "Graph or dot-grid paper backgrounds",
+      "Wireframe placeholders (crossed image boxes)",
+      "Handwritten annotations and highlights",
+      "Blue-pencil / marker colour palette"
+    ],
+    tagline: "Ideas, still in pencil.",
+    typefaces: [
+      "Caveat",
+      "Kalam",
+      "Architects Daughter"
+    ],
+    variant: "conceptual-sketch",
+    what_it_means: "Conceptual Sketch design looks like a designer's notebook or whiteboard: hand-drawn wobbly boxes, wireframe placeholders, pencil annotations, arrows and grid paper. It signals thinking-in progress and creativity, and is popular for tools, agencies and educational content."
+  },
+  {
+    bestFor: [
+      "Gaming",
+      "creative agencies",
+      "indie products",
+      "playful portfolios"
+    ],
+    best_for_text: "Gaming, creative agencies, indie products, playful portfolios",
+    category: "Retro & Digital",
+    defaults: {
+      fontId: "pixel-arcade",
+      geometry: {
+        blur: 0,
+        borderWidth: 2,
+        gap: 12,
+        radius: 0,
+        shadow: "hard"
+      },
+      paletteId: "emerald-matrix"
+    },
+    id: "pixel-art",
+    name: "Pixel Art",
+    numId: "18",
+    paletteHexes: [
+      "#F1F1F4",
+      "#2A1FE0",
+      "#111111",
+      "#FF4FB8",
+      "#E23B3B"
+    ],
+    prompt_template: "Design an agency homepage for [STUDIO] in a Pixel Art style on a modern, clean layout. Light grey background (#F1F1F4). A giant headline in a blocky pixel font (Press Start 2P / PP NeueBit) in electric blue (#2A1FE0), with a black pixel subheading underneath. Navigation and labels in a monospaced bitmap font (VT323). Decorate with pixel-art icons drawn on a visible grid: a red 3D-ish pixel heart, pixel clouds, sparkles. Hot-pink (#FF4FB8) pixel button with a hard 1-step shadow. Stats row with big pixel numbers (20+, 85+, 42+). Use image-rendering: pixelated; no anti-aliased curves.",
+    rules: [
+      "Bitmap / pixel fonts for headlines and nav",
+      "Icons and illustrations built on a visible pixel grid",
+      "Stepped (non-anti-aliased) shapes, hard edges",
+      "Limited palette, often on a clean light background",
+      "Retro game UI: health bars, score counters"
+    ],
+    signature_moves: [
+      "Bitmap / pixel fonts for headlines and nav",
+      "Icons and illustrations built on a visible pixel grid",
+      "Stepped (non-anti-aliased) shapes, hard edges",
+      "Limited palette, often on a clean light background",
+      "Retro game UI: health bars, score counters"
+    ],
+    tagline: "8-bit charm, modern layout.",
+    typefaces: [
+      "Press Start 2P",
+      "VT323",
+      "Silkscreen",
+      "PP NeueBit"
+    ],
+    variant: "pixel-art",
+    what_it_means: "Pixel Art design brings back the blocky graphics of 8- and 16-bit games: bitmap fonts, chunky pixel icons, stepped edges and limited palettes. On modern clean layouts (like the reference post) it feels nostalgic, playful and handcrafted while staying readable."
+  },
+  {
+    bestFor: [
+      "Fashion",
+      "beauty",
+      "music",
+      "Gen-Z apps"
+    ],
+    best_for_text: "Fashion, beauty, music, Gen-Z apps, merch drops",
+    category: "Retro & Digital",
+    defaults: {
+      fontId: "space-grotesk",
+      geometry: {
+        blur: 0,
+        borderWidth: 1,
+        gap: 16,
+        radius: 999,
+        shadow: "glow"
+      },
+      paletteId: "y2k-chrome"
+    },
+    id: "y2k-aesthetic",
+    name: "Y2K Aesthetic",
+    numId: "19",
+    paletteHexes: [
+      "#E8E4FF",
+      "#FF9DE2",
+      "#8FD3FF",
+      "#C9B6FF",
+      "#B8C0CC"
+    ],
+    prompt_template: "Design a merch-drop landing page for [BRAND] in a Y2K aesthetic. Background: soft holographic iridescent gradient (pink #FF9DE2, baby blue #8FD3FF, lilac #C9B6FF). Headline in liquid chrome lettering (silver gradient fill, white highlights, dark outline, slight bevel). Glossy pill buttons with a white top highlight and inner glow. Decorate with 4-point sparkles \u2726 , chrome blob shapes, a butterfly and a translucent early 2000s window panel with a title bar. Fonts: a wide futuristic display face (Michroma / Syne) plus a clean sans. Add gentle shimmer animations.",
+    rules: [
+      "Liquid chrome / metallic text",
+      "Holographic iridescent gradients (pink, blue, lilac)",
+      "Glossy pill buttons with highlights",
+      "Sparkles \u2726, stars, butterflies, blobby 3D shapes",
+      "Translucent windows and early-web UI nods"
+    ],
+    signature_moves: [
+      "Liquid chrome / metallic text",
+      "Holographic iridescent gradients (pink, blue, lilac)",
+      "Glossy pill buttons with highlights",
+      "Sparkles \u2726, stars, butterflies, blobby 3D shapes",
+      "Translucent windows and early-web UI nods"
+    ],
+    tagline: "Chrome, bubbles and futuristic optimism.",
+    typefaces: [
+      "Monoton",
+      "Syne",
+      "Michroma",
+      "chrome effects"
+    ],
+    variant: "y2k-aesthetic",
+    what_it_means: "Y2K design channels the late-90s/early-2000s vision of the future: liquid chrome type, iridescent holographic gradients, glossy bubble buttons, sparkles, blobby shapes and translucent tech. It is shiny, optimistic and nostalgic for Gen-Z audiences."
+  },
+  {
+    bestFor: [
+      "Music & playlists",
+      "art projects",
+      "streetwear",
+      "meme savvy brands"
+    ],
+    best_for_text: "Music & playlists, art projects, streetwear, meme savvy brands",
+    category: "Retro & Digital",
+    defaults: {
+      fontId: "outfit-contemporary",
+      geometry: {
+        blur: 0,
+        borderWidth: 1,
+        gap: 16,
+        radius: 8,
+        shadow: "glow"
+      },
+      paletteId: "sunset-vaporwave"
+    },
+    id: "vaporwave",
+    name: "Vaporwave",
+    numId: "20",
+    paletteHexes: [
+      "#FF71CE",
+      "#01CDFE",
+      "#05FFA1",
+      "#B967FF",
+      "#FFFB96"
+    ],
+    prompt_template: "Design a music/playlist page for [ARTIST] in a Vaporwave aesthetic. Pastel sunset gradient sky (pink #FF71CE to purple #B967FF), a perspective checkerboard floor, palm-tree silhouettes and a classical marble bust. Overlay a Windows-95-style window (grey bevelled title bar in #01CDFE) containing the track list and a retro media player. Headline in full-width spaced letters (' \uFF36 \uFF21 \uFF30 \uFF2F \uFF32 ') with Japanese katakana underneath. Use VT323 for UI text, add VHS scanlines, slight chromatic aberration and a pixel cursor.",
+    rules: [
+      "Pink + teal + purple pastel gradients",
+      "Retro OS windows, cursors, low-res graphics",
+      "Classical statues, palms, checkerboard floors",
+      "Wide-spaced text ('\uFF21 \uFF25 \uFF33 \uFF34 \uFF28 \uFF25 \uFF34 \uFF29 \uFF23') & Japanese \u2192 VHS noise, scanlines, glitch"
+    ],
+    signature_moves: [
+      "Pink + teal + purple pastel gradients",
+      "Retro OS windows, cursors, low-res graphics",
+      "Classical statues, palms, checkerboard floors",
+      "Wide-spaced text ('\uFF21 \uFF25 \uFF33 \uFF34 \uFF28 \uFF25 \uFF34 \uFF29 \uFF23') & Japanese \u2192 VHS noise, scanlines, glitch"
+    ],
+    tagline: "Statues, sunsets and old Windows.",
+    typefaces: [
+      "VT323",
+      "MS Sans Serif-style",
+      "wide-spaced serif"
+    ],
+    variant: "vaporwave",
+    what_it_means: "Vaporwave is an ironic, dreamy internet aesthetic built from 80s-90s consumer tech: Greek statues, pastel pink and teal, checkerboard floors, palm trees, Windows 95 windows, Japanese text and glitchy VHS effects. It feels nostalgic, surreal and slightly melancholic."
+  },
+  {
+    bestFor: [
+      "Music",
+      "gaming",
+      "events",
+      "nightlife"
+    ],
+    best_for_text: "Music, gaming, events, nightlife, retro-themed launches",
+    category: "Retro & Digital",
+    defaults: {
+      fontId: "space-grotesk",
+      geometry: {
+        blur: 0,
+        borderWidth: 1,
+        gap: 16,
+        radius: 6,
+        shadow: "glow"
+      },
+      paletteId: "sunset-vaporwave"
+    },
+    id: "synthwave",
+    name: "Synthwave",
+    numId: "21",
+    paletteHexes: [
+      "#0D0221",
+      "#FF2A6D",
+      "#05D9E8",
+      "#F9C80E",
+      "#7B2CBF"
+    ],
+    prompt_template: "Design a hero for [GAME / MUSIC EVENT] in Synthwave (outrun) style. Night sky gradient from deep purple (#0D0221) to magenta at the horizon with tiny stars. A big sunset sun with a yellow-to-pink gradient (#F9C80E to #FF2A6D) cut by horizontal stripes on its lower half. Below the horizon, a glowing magenta perspective grid floor (CSS transform: perspective + rotateX) that scrolls toward the viewer. Headline in Monoton / Orbitron with neon cyan (#05D9E8) glow and a chrome italic subtitle. Neon-outline buttons. Add subtle scanlines.",
+    rules: [
+      "Striped gradient sun on the horizon",
+      "Glowing magenta perspective grid floor",
+      "Neon glow text (text-shadow blooms)",
+      "Chrome / gradient italic display type",
+      "Dark purple-to-black night sky, stars"
+    ],
+    signature_moves: [
+      "Striped gradient sun on the horizon",
+      "Glowing magenta perspective grid floor",
+      "Neon glow text (text-shadow blooms)",
+      "Chrome / gradient italic display type",
+      "Dark purple-to-black night sky, stars"
+    ],
+    tagline: "Neon sunsets on an endless grid.",
+    typefaces: [
+      "Monoton",
+      "Orbitron",
+      "Audiowide"
+    ],
+    variant: "synthwave",
+    what_it_means: "Synthwave (outrun / retrowave) is a love letter to 1980s sci-fi and arcade culture: a striped neon sunset over a glowing perspective grid, chrome type, magenta and cyan glows and dark purple skies. It feels cinematic, nostalgic and energetic."
+  },
+  {
+    bestFor: [
+      "Developer tools",
+      "hackathons",
+      "security",
+      "music & digital art"
+    ],
+    best_for_text: "Developer tools, hackathons, security, music & digital art",
+    category: "Retro & Digital",
+    defaults: {
+      fontId: "jetbrains-terminal",
+      geometry: {
+        blur: 0,
+        borderWidth: 1,
+        gap: 16,
+        radius: 0,
+        shadow: "glow"
+      },
+      paletteId: "cyberpunk-neon"
+    },
+    id: "cybercore",
+    name: "Cybercore",
+    numId: "22",
+    paletteHexes: [
+      "#050505",
+      "#39FF14",
+      "#00F0FF",
+      "#FF00E5",
+      "#C0C0C0"
+    ],
+    prompt_template: "Design a hackathon landing page for [EVENT] in Cybercore style. Pure black background (#050505) with faint scanlines and a dim green grid. Main content inside terminal windows with title bars ('root@cyber:~$'), monospaced text (JetBrains Mono / VT323) in acid green #39FF14, blinking cursor. Headline uses RGB-split glitch (text-shadow 3px 0 #FF00E5, -3px 0 #00F0FF). Add an ASCII-art logo, a rotating wireframe globe, a fake loading bar, binary rain columns and a warning pop-up. Hover = glitch jitter animation.",
+    rules: [
+      "Terminal / command-line windows and monospace \u2192 Acid green, cyan and magenta on black",
+      "Glitch, RGB split, scanlines, noise",
+      "ASCII art, wireframes, binary/hex data",
+      "OS pop-ups, loading bars, cursor blinks"
+    ],
+    signature_moves: [
+      "Terminal / command-line windows and monospace \u2192 Acid green, cyan and magenta on black",
+      "Glitch, RGB split, scanlines, noise",
+      "ASCII art, wireframes, binary/hex data",
+      "OS pop-ups, loading bars, cursor blinks"
+    ],
+    tagline: "The early internet, overclocked.",
+    typefaces: [
+      "JetBrains Mono",
+      "VT323",
+      "Orbitron"
+    ],
+    variant: "cybercore",
+    what_it_means: "Cybercore is a nostalgic, hacker-flavoured internet aesthetic: terminal windows, ASCII art, glitchy RGB-split text, wireframe globes, binary rain, pop-ups and acid-green on black. It celebrates raw digital culture and the feeling of being 'jacked in' to the web."
+  },
+  {
+    bestFor: [
+      "Games",
+      "esports",
+      "tech launches",
+      "streetwear"
+    ],
+    best_for_text: "Games, esports, tech launches, streetwear, sci-fi content",
+    category: "Retro & Digital",
+    defaults: {
+      fontId: "jetbrains-terminal",
+      geometry: {
+        blur: 0,
+        borderWidth: 2,
+        gap: 16,
+        radius: 0,
+        shadow: "glow"
+      },
+      paletteId: "cyberpunk-neon"
+    },
+    id: "cyberpunk",
+    name: "Cyberpunk",
+    numId: "23",
+    paletteHexes: [
+      "#0A0A12",
+      "#FCEE0A",
+      "#FF003C",
+      "#00F0FF",
+      "#1E1E2E"
+    ],
+    prompt_template: "Design a game landing page for [GAME] in a Cyberpunk style. Dark rainy neon city backdrop (#0A0A12) with silhouetted skyscrapers and glowing signs in katakana. UI panels have sharp clipped corners (clip-path polygons), thin cyan (#00F0FF) borders and HUD brackets, coordinates and small data readouts. Primary accent is acid yellow (#FCEE0A) with hot red-magenta (#FF003C) for warnings. Headline in Orbitron / Chakra Petch, uppercase, with a slight glitch offset. Angular yellow CTA button with a notched corner, yellow-black warning stripes, rain streaks and flicker animations.",
+    rules: [
+      "Dark city backdrops with neon glow",
+      "Angular panels with clipped corners (clip-path)",
+      "HUD details: brackets, coordinates, scanners",
+      "Acid yellow + hot magenta + cyan accents",
+      "Katakana / kanji, glitch and warning stripes"
+    ],
+    signature_moves: [
+      "Dark city backdrops with neon glow",
+      "Angular panels with clipped corners (clip-path)",
+      "HUD details: brackets, coordinates, scanners",
+      "Acid yellow + hot magenta + cyan accents",
+      "Katakana / kanji, glitch and warning stripes"
+    ],
+    tagline: "High tech, low life, neon rain.",
+    typefaces: [
+      "Orbitron",
+      "Rajdhani",
+      "Chakra Petch"
+    ],
+    variant: "cyberpunk",
+    what_it_means: "Cyberpunk design depicts a dystopian neon future: dark rainy cityscapes, aggressive yellow/magenta/cyan neon, angular clipped corner panels, HUD overlays, Japanese signage and glitch. It feels edgy, futuristic and immersive, like the UI of a sci-fi game."
+  },
+  {
+    bestFor: [
+      "Art & culture",
+      "creative agencies",
+      "fragrances",
+      "music"
+    ],
+    best_for_text: "Art & culture, creative agencies, fragrances, music, storytelling",
+    category: "Artful & Heritage",
+    defaults: {
+      fontId: "fraunces-warm",
+      geometry: {
+        blur: 8,
+        borderWidth: 1,
+        gap: 16,
+        radius: 16,
+        shadow: "soft"
+      },
+      paletteId: "ethereal-cloud"
+    },
+    id: "surrealism",
+    name: "Surrealism",
+    numId: "24",
+    paletteHexes: [
+      "#9EC9F0",
+      "#F4D9B8",
+      "#E86A4A",
+      "#2D3A6B",
+      "#FFF8EC"
+    ],
+    prompt_template: "Design a homepage for [CREATIVE BRAND] in a Surrealist style inspired by Magritte. A calm sky-blue gradient (#9EC9F0) above a sandy plane (#F4D9B8) with a perspective checkerboard floor fading into the distance. Place impossible objects: a free-standing doorway opening onto a night sky, a giant floating sphere with a long cast shadow, a staircase that ends in the air, and a cloud passing through an arch. Headline in an elegant serif (DM Serif Display, 64px) in deep navy (#2D3A6B). Keep UI minimal; objects drift slowly on scroll (parallax).",
+    rules: [
+      "Impossible compositions: floating, oversized objects \u2192 Arches, doors, stairs leading nowhere",
+      "Dreamy skies and long cast shadows",
+      "Clean serif/sans type placed calmly on top",
+      "Unexpected scale and scroll-driven reveals"
+    ],
+    signature_moves: [
+      "Impossible compositions: floating, oversized objects \u2192 Arches, doors, stairs leading nowhere",
+      "Dreamy skies and long cast shadows",
+      "Clean serif/sans type placed calmly on top",
+      "Unexpected scale and scroll-driven reveals"
+    ],
+    tagline: "Dream logic as interface.",
+    typefaces: [
+      "DM Serif Display",
+      "Syne",
+      "Fraunces"
+    ],
+    variant: "surrealism",
+    what_it_means: "Surrealist design borrows from Magritte and Dal\xED: impossible scenes, floating objects, doors in the sky, giant eyes, melting forms and dramatic shadows. It makes a brand feel imaginative and memorable by bending reality while keeping the UI itself simple."
+  },
+  {
+    bestFor: [
+      "Hotels & bars",
+      "weddings",
+      "events & galas",
+      "premium spirits"
+    ],
+    best_for_text: "Hotels & bars, weddings, events & galas, premium spirits",
+    category: "Artful & Heritage",
+    defaults: {
+      fontId: "cinzel-luxury",
+      geometry: {
+        blur: 0,
+        borderWidth: 2,
+        gap: 16,
+        radius: 0,
+        shadow: "hard"
+      },
+      paletteId: "obsidian-gold"
+    },
+    id: "art-deco",
+    name: "Art Deco",
+    numId: "25",
+    paletteHexes: [
+      "#0B1A17",
+      "#D4AF37",
+      "#0F4C3A",
+      "#F3E9D2",
+      "#1C1C1C"
+    ],
+    prompt_template: "Design an invitation-style landing page for [BAR / HOTEL / GALA] in Art Deco style. Deep emerald-black background (#0B1A17) with gold (#D4AF37) geometric line ornaments: a central sunburst fan, stepped ziggurat corners, chevrons and double-line frames. Strict symmetry. Headline in a tall, condensed geometric display font (Poiret One / Limelight) with wide letter-spacing; ivory body text (#F3E9D2). Gold outline buttons with stepped corners. Subtle shimmer on gold elements. No rounded UI, no drop shadows.",
+    rules: [
+      "Strict symmetry and stepped geometry",
+      "Gold line ornaments, sunbursts, fans, chevrons",
+      "Tall, condensed, high-waisted display type",
+      "Deep jewel tones (black, emerald, navy) + gold",
+      "Framed panels with double gold borders"
+    ],
+    signature_moves: [
+      "Strict symmetry and stepped geometry",
+      "Gold line ornaments, sunbursts, fans, chevrons",
+      "Tall, condensed, high-waisted display type",
+      "Deep jewel tones (black, emerald, navy) + gold",
+      "Framed panels with double gold borders"
+    ],
+    tagline: "Gatsby-era glamour.",
+    typefaces: [
+      "Poiret One",
+      "Limelight",
+      "Josefin Sans"
+    ],
+    variant: "art-deco",
+    what_it_means: "Art Deco (1920s-30s) is symmetrical, geometric and glamorous: gold line work, sunbursts, fan shapes, stepped forms and tall condensed type on deep black, emerald or navy. It signals luxury, celebration and timeless craftsmanship."
+  },
+  {
+    bestFor: [
+      "Tea",
+      "whisky",
+      "perfumers",
+      "bookshops"
+    ],
+    best_for_text: "Tea, whisky, perfumers, bookshops, heritage & antique brands",
+    category: "Artful & Heritage",
+    defaults: {
+      fontId: "cinzel-luxury",
+      geometry: {
+        blur: 0,
+        borderWidth: 1,
+        gap: 16,
+        radius: 6,
+        shadow: "soft"
+      },
+      paletteId: "obsidian-gold"
+    },
+    id: "victorian",
+    name: "Victorian",
+    numId: "26",
+    paletteHexes: [
+      "#2B0F14",
+      "#5B1A24",
+      "#1F3B2D",
+      "#C9A54C",
+      "#F2E6CC"
+    ],
+    prompt_template: "Design a homepage for [HERITAGE BRAND, e.g. tea merchant] in a Victorian style. Dark burgundy background (#2B0F14) with a subtle damask wallpaper pattern. Centre a cream (#F2E6CC) label panel inside an ornate gold (#C9A54C) double frame with corner flourishes. Headline in blackletter (UnifrakturMaguntia), subheads in a decorative serif (Playfair / IM Fell) with small caps, 'Est. 1887' seal, engraved-style illustration and ornamental dividers ( \u2766 ). Buttons look like printed tickets with scalloped edges. Muted forest green (#1F3B2D) for secondary blocks.",
+    rules: [
+      "Ornate frames, flourishes and dividers",
+      "Blackletter + decorative serif type mixes",
+      "Damask / wallpaper patterns",
+      "Rich dark palette: burgundy, green, gold, cream",
+      "Engraved illustrations, labels and seals"
+    ],
+    signature_moves: [
+      "Ornate frames, flourishes and dividers",
+      "Blackletter + decorative serif type mixes",
+      "Damask / wallpaper patterns",
+      "Rich dark palette: burgundy, green, gold, cream",
+      "Engraved illustrations, labels and seals"
+    ],
+    tagline: "Ornate, gilded, storied.",
+    typefaces: [
+      "UnifrakturMaguntia",
+      "Playfair Display",
+      "IM Fell"
+    ],
+    variant: "victorian",
+    what_it_means: "Victorian design draws on 19th-century print and interiors: ornate frames, flourishes, damask patterns, engraved illustrations, blackletter and decorative serifs, rich burgundy, forest green and gold. It conveys heritage, craftsmanship and old-world romance."
+  },
+  {
+    bestFor: [
+      "Home d\xE9cor",
+      "ceramics",
+      "yoga retreats",
+      "travel"
+    ],
+    best_for_text: "Home d\xE9cor, ceramics, yoga retreats, travel, handmade goods",
+    category: "Artful & Heritage",
+    defaults: {
+      fontId: "fraunces-warm",
+      geometry: {
+        blur: 0,
+        borderWidth: 1,
+        gap: 16,
+        radius: 16,
+        shadow: "soft"
+      },
+      paletteId: "wabi-sabi-tea"
+    },
+    id: "bohemian",
+    name: "Bohemian",
+    numId: "27",
+    paletteHexes: [
+      "#F3E5D0",
+      "#C8633F",
+      "#8A9A5B",
+      "#E0A84E",
+      "#5A3A2E"
+    ],
+    prompt_template: "Design an online store homepage for [HANDMADE / DECOR BRAND] in a Bohemian (boho) style. Warm sand background (#F3E5D0). Use arch-shaped image frames, a half-sun with rays, a crescent moon and wavy organic shapes in terracotta (#C8633F), olive (#8A9A5B) and mustard (#E0A84E). Add a woven rug-style pattern strip and a few botanical line drawings (pampas grass, leaves). Headline in a soft, warm serif (Fraunces / DM Serif Display) in brown (#5A3A2E) with a handwritten accent word. Rounded, earthy buttons. Relaxed, slightly asymmetric layout.",
+    rules: [
+      "Earthy palette: terracotta, sand, olive, mustard",
+      "Arches, suns, moons, wavy organic shapes",
+      "Woven / rug / macram\xE9 patterns",
+      "Botanical line drawings and dried flowers",
+      "Soft serif + handwritten accents"
+    ],
+    signature_moves: [
+      "Earthy palette: terracotta, sand, olive, mustard",
+      "Arches, suns, moons, wavy organic shapes",
+      "Woven / rug / macram\xE9 patterns",
+      "Botanical line drawings and dried flowers",
+      "Soft serif + handwritten accents"
+    ],
+    tagline: "Sun-baked, handmade, free.",
+    typefaces: [
+      "DM Serif Display",
+      "Fraunces",
+      "Caveat"
+    ],
+    variant: "bohemian",
+    what_it_means: "Bohemian (boho) design feels warm, earthy and handcrafted: terracotta, sand, olive and mustard tones, arches, sun and moon motifs, woven and rug-like patterns, botanical illustrations and relaxed serif type. It evokes travel, freedom and slow artisanal living."
+  },
+  {
+    bestFor: [
+      "Ceramics",
+      "tea houses",
+      "architecture",
+      "skincare"
+    ],
+    best_for_text: "Ceramics, tea houses, architecture, skincare, mindful products",
+    category: "Artful & Heritage",
+    defaults: {
+      fontId: "source-serif-literary",
+      geometry: {
+        blur: 0,
+        borderWidth: 1,
+        gap: 16,
+        radius: 8,
+        shadow: "none"
+      },
+      paletteId: "wabi-sabi-tea"
+    },
+    id: "wabi-sabi",
+    name: "Wabi-Sabi",
+    numId: "28",
+    paletteHexes: [
+      "#EEE9E0",
+      "#C8BFB0",
+      "#8B7E6A",
+      "#4A4238",
+      "#A65E3A"
+    ],
+    prompt_template: "Design a homepage for [CERAMICS / TEA / MINDFUL BRAND] in a Wabi-Sabi style. Warm rice-paper background (#EEE9E0) with subtle paper fibre texture. Asymmetric layout with lots of empty space. A single photo of a hand-made, imperfect ceramic bowl inside an irregular organic shape (uneven border-radius). Earthy neutrals (#C8BFB0, #8B7E6A, #4A4238) and one muted rust accent (#A65E3A) like a hanko seal stamp. Typography: a quiet serif / mincho (Shippori Mincho), small sizes, a short vertical Japanese line. Thin hand-drawn brush stroke divider. Slow fade transitions only.",
+    rules: [
+      "Muted earthy neutrals, paper and clay textures",
+      "Asymmetry and irregular organic shapes",
+      "Lots of empty space (ma)",
+      "Quiet serif or mincho type, vertical text",
+      "Slow, gentle transitions; nothing flashy"
+    ],
+    signature_moves: [
+      "Muted earthy neutrals, paper and clay textures",
+      "Asymmetry and irregular organic shapes",
+      "Lots of empty space (ma)",
+      "Quiet serif or mincho type, vertical text",
+      "Slow, gentle transitions; nothing flashy"
+    ],
+    tagline: "Beauty in imperfection.",
+    typefaces: [
+      "Shippori Mincho",
+      "Cormorant",
+      "Noto Serif JP"
+    ],
+    variant: "wabi-sabi",
+    what_it_means: "Wabi-Sabi is a Japanese philosophy that finds beauty in the imperfect, impermanent and incomplete. In UI it means earthy neutrals, natural textures (paper, clay, stone), asymmetric layouts, irregular organic shapes, generous emptiness and a calm, contemplative pace."
+  }
+];
+
+// data/generated/palettes.json
+var palettes_default = [
+  {
+    accent: "#6366f1",
+    accent2: "#a855f7",
+    bg: "#0c0d14",
+    border: "#2a2f47",
+    danger: "#f43f5e",
+    id: "violet-night",
+    muted: "#9ba3b8",
+    name: "Violet Night",
+    success: "#10b981",
+    surface: "#151724",
+    surface2: "#1f2235",
+    text: "#f1f3f9"
+  },
+  {
+    accent: "#d4af37",
+    accent2: "#e5c158",
+    bg: "#0a0a0a",
+    border: "#2c2921",
+    danger: "#fb7185",
+    id: "obsidian-gold",
+    muted: "#a3a3a3",
+    name: "Obsidian Gold",
+    success: "#34d399",
+    surface: "#141414",
+    surface2: "#1f1f1f",
+    text: "#f5f5f5"
+  },
+  {
+    accent: "#ff3b30",
+    accent2: "#0071e3",
+    bg: "#fbfbfb",
+    border: "#e0e0e0",
+    danger: "#ff3b30",
+    id: "clean-paper",
+    muted: "#666666",
+    name: "Clean Paper",
+    success: "#34c759",
+    surface: "#ffffff",
+    surface2: "#f0f0f0",
+    text: "#111111"
+  },
+  {
+    accent: "#38bdf8",
+    accent2: "#818cf8",
+    bg: "#0b0f19",
+    border: "#374151",
+    danger: "#f87171",
+    id: "bento-midnight",
+    muted: "#9ca3af",
+    name: "Bento Slate",
+    success: "#34d399",
+    surface: "#111827",
+    surface2: "#1f2937",
+    text: "#f9fafb"
+  },
+  {
+    accent: "#00f0ff",
+    accent2: "#ff0055",
+    bg: "#07070b",
+    border: "#2d2545",
+    danger: "#ff0033",
+    id: "cyberpunk-neon",
+    muted: "#a5a0be",
+    name: "Cyber Neon",
+    success: "#00ff88",
+    surface: "#13111c",
+    surface2: "#1f1c2e",
+    text: "#fdfdfd"
+  },
+  {
+    accent: "#ff4d4f",
+    accent2: "#1890ff",
+    bg: "#fff9e6",
+    border: "#000000",
+    danger: "#f5222d",
+    id: "neo-brutalist",
+    muted: "#4a4a4a",
+    name: "Neo Brutalist",
+    success: "#52c41a",
+    surface: "#ffffff",
+    surface2: "#ffe58f",
+    text: "#000000"
+  },
+  {
+    accent: "#00ff66",
+    accent2: "#10b981",
+    bg: "#08100b",
+    border: "#1f432f",
+    danger: "#ff4444",
+    id: "emerald-matrix",
+    muted: "#85a892",
+    name: "Emerald Matrix",
+    success: "#00ff66",
+    surface: "#0e1d14",
+    surface2: "#162e20",
+    text: "#e6f7ec"
+  },
+  {
+    accent: "#b45309",
+    accent2: "#854d0e",
+    bg: "#f7f4ee",
+    border: "#ddd6c6",
+    danger: "#b91c1c",
+    id: "editorial-sand",
+    muted: "#6b665c",
+    name: "Editorial Sand",
+    success: "#15803d",
+    surface: "#fffdf9",
+    surface2: "#ede8dd",
+    text: "#1f1d1a"
+  },
+  {
+    accent: "#7928ca",
+    accent2: "#ff0080",
+    bg: "#090a16",
+    border: "#2a2f64",
+    danger: "#ff49db",
+    id: "glass-aurora",
+    muted: "#9ca1d1",
+    name: "Glass Aurora",
+    success: "#00dfd8",
+    surface: "#12142d",
+    surface2: "#1c1f44",
+    text: "#f5f6ff"
+  },
+  {
+    accent: "#ffd866",
+    accent2: "#ff6188",
+    bg: "#19181a",
+    border: "#403e41",
+    danger: "#fc5d7c",
+    id: "monokai-pro",
+    muted: "#939293",
+    name: "Monokai Pro",
+    success: "#a9dc76",
+    surface: "#221f22",
+    surface2: "#2d2a2e",
+    text: "#fcfcfa"
+  },
+  {
+    accent: "#2563eb",
+    accent2: "#0284c7",
+    bg: "#f8fafc",
+    border: "#cbd5e1",
+    danger: "#dc2626",
+    id: "porcelain-blue",
+    muted: "#64748b",
+    name: "Porcelain Blue",
+    success: "#16a34a",
+    surface: "#ffffff",
+    surface2: "#f1f5f9",
+    text: "#0f172a"
+  },
+  {
+    accent: "#ff71ce",
+    accent2: "#01cdfe",
+    bg: "#140c1e",
+    border: "#4c2e71",
+    danger: "#ff4071",
+    id: "sunset-vaporwave",
+    muted: "#b69cc9",
+    name: "Retro Vapor",
+    success: "#05ffa1",
+    surface: "#201330",
+    surface2: "#2e1c45",
+    text: "#faedfe"
+  },
+  {
+    accent: "#34d399",
+    accent2: "#a7f3d0",
+    bg: "#0a1410",
+    border: "#244739",
+    danger: "#fb7185",
+    id: "deep-forest",
+    muted: "#8ea89a",
+    name: "Deep Forest",
+    success: "#34d399",
+    surface: "#11221b",
+    surface2: "#193328",
+    text: "#edf7f2"
+  },
+  {
+    accent: "#0284c7",
+    accent2: "#06b6d4",
+    bg: "#f1f7fc",
+    border: "#cbdfe9",
+    danger: "#e11d48",
+    id: "arctic-ice",
+    muted: "#52697e",
+    name: "Arctic Ice",
+    success: "#0d9488",
+    surface: "#ffffff",
+    surface2: "#e2eff8",
+    text: "#0b1d2e"
+  },
+  {
+    accent: "#f43f5e",
+    accent2: "#8b5cf6",
+    bg: "#0d0d11",
+    border: "#2e2e3d",
+    danger: "#f43f5e",
+    id: "tokyo-noir",
+    muted: "#9494a3",
+    name: "Tokyo Noir",
+    success: "#10b981",
+    surface: "#16161c",
+    surface2: "#21212b",
+    text: "#f4f4f7"
+  },
+  {
+    accent: "#e63946",
+    accent2: "#1d3557",
+    bg: "#f5f3ec",
+    border: "#2b2d42",
+    danger: "#d62828",
+    id: "bauhaus-primary",
+    muted: "#595959",
+    name: "Bauhaus Canvas",
+    success: "#2a9d8f",
+    surface: "#ffffff",
+    surface2: "#ebe6d8",
+    text: "#141414"
+  },
+  {
+    accent: "#f43f5e",
+    accent2: "#ec4899",
+    bg: "#0f0a0d",
+    border: "#402736",
+    danger: "#ef4444",
+    id: "electric-rose",
+    muted: "#ba94a9",
+    name: "Electric Rose",
+    success: "#2dd4bf",
+    surface: "#1b1217",
+    surface2: "#2a1b24",
+    text: "#fdf2f8"
+  },
+  {
+    accent: "#6366f1",
+    accent2: "#ec4899",
+    bg: "#e8edf5",
+    border: "#d0daea",
+    danger: "#f43f5e",
+    id: "clay-soft",
+    muted: "#64748b",
+    name: "Clay Pastel",
+    success: "#10b981",
+    surface: "#f3f6fc",
+    surface2: "#dde4f0",
+    text: "#1e293b"
+  },
+  {
+    accent: "#3182ce",
+    accent2: "#805ad5",
+    bg: "#e0e5ec",
+    border: "#c4cfde",
+    danger: "#e53e3e",
+    id: "neumorphic-ash",
+    muted: "#718096",
+    name: "Neumorphic Ash",
+    success: "#38a169",
+    surface: "#e0e5ec",
+    surface2: "#d1d9e6",
+    text: "#2d3748"
+  },
+  {
+    accent: "#a855f7",
+    accent2: "#ec4899",
+    bg: "#faf5ff",
+    border: "#e9d5ff",
+    danger: "#dc2626",
+    id: "ethereal-cloud",
+    muted: "#7e22ce",
+    name: "Ethereal Cloud",
+    success: "#059669",
+    surface: "#ffffff",
+    surface2: "#f3e8ff",
+    text: "#2e1065"
+  },
+  {
+    accent: "#38ef7d",
+    accent2: "#11998e",
+    bg: "#0e1014",
+    border: "#2e3846",
+    danger: "#ff3860",
+    id: "y2k-chrome",
+    muted: "#9ba5b5",
+    name: "Y2K Chrome",
+    success: "#38ef7d",
+    surface: "#171b21",
+    surface2: "#222832",
+    text: "#f0f6fc"
+  },
+  {
+    accent: "#8c6d53",
+    accent2: "#5c6b54",
+    bg: "#f4f1ea",
+    border: "#d9d2c5",
+    danger: "#b91c1c",
+    id: "wabi-sabi-tea",
+    muted: "#736d65",
+    name: "Wabi-Sabi Clay",
+    success: "#4d7c0f",
+    surface: "#fbf9f5",
+    surface2: "#e8e3d8",
+    text: "#2c2825"
+  },
+  {
+    accent: "#268bd2",
+    accent2: "#2aa198",
+    bg: "#002b36",
+    border: "#115263",
+    danger: "#dc322f",
+    id: "solarized-dark",
+    muted: "#657b83",
+    name: "Solarized Dark",
+    success: "#859900",
+    surface: "#073642",
+    surface2: "#0b4756",
+    text: "#93a1a1"
+  },
+  {
+    accent: "#ffffff",
+    accent2: "#d4d4d4",
+    bg: "#000000",
+    border: "#333333",
+    danger: "#f87171",
+    id: "pure-monolith",
+    muted: "#a3a3a3",
+    name: "Pure Monolith",
+    success: "#4ade80",
+    surface: "#121212",
+    surface2: "#1e1e1e",
+    text: "#ffffff"
+  }
+];
+
+// data/generated/fonts.json
+var fonts_default = [
+  {
+    body: "'Inter Variable', -apple-system, BlinkMacSystemFont, sans-serif",
+    bodyWeight: 400,
+    heading: "'Inter Variable', -apple-system, BlinkMacSystemFont, sans-serif",
+    headingWeight: 700,
+    id: "inter-modern",
+    mono: "'JetBrains Mono', monospace",
+    name: "Inter Pure",
+    tracking: "-0.03em"
+  },
+  {
+    body: "'Plus Jakarta Sans Variable', -apple-system, sans-serif",
+    bodyWeight: 400,
+    heading: "'Plus Jakarta Sans Variable', -apple-system, sans-serif",
+    headingWeight: 700,
+    id: "plus-jakarta",
+    name: "Plus Jakarta",
+    tracking: "-0.025em"
+  },
+  {
+    body: "'Inter Variable', -apple-system, sans-serif",
+    bodyWeight: 400,
+    heading: "'Space Grotesk', -apple-system, sans-serif",
+    headingWeight: 700,
+    id: "space-grotesk",
+    mono: "'Fira Code', monospace",
+    name: "Space Grotesk",
+    tracking: "-0.035em"
+  },
+  {
+    body: "'DM Sans', sans-serif",
+    bodyWeight: 400,
+    heading: "'DM Sans', sans-serif",
+    headingWeight: 700,
+    id: "dm-sans",
+    name: "DM Sans Geometric",
+    tracking: "-0.02em"
+  },
+  {
+    body: "'Inter Variable', -apple-system, sans-serif",
+    bodyWeight: 400,
+    heading: "'Playfair Display', Georgia, serif",
+    headingWeight: 600,
+    id: "playfair-editorial",
+    name: "Playfair Editorial",
+    tracking: "-0.015em"
+  },
+  {
+    body: "'Inter Variable', sans-serif",
+    bodyWeight: 400,
+    heading: "'Syne Variable', -apple-system, sans-serif",
+    headingWeight: 800,
+    id: "syne-expressive",
+    name: "Syne Brutal",
+    tracking: "-0.04em"
+  },
+  {
+    body: "'DM Sans', sans-serif",
+    bodyWeight: 400,
+    heading: "'Fraunces', Georgia, serif",
+    headingWeight: 600,
+    id: "fraunces-warm",
+    name: "Fraunces Warmth",
+    tracking: "-0.02em"
+  },
+  {
+    body: "'Inter Variable', sans-serif",
+    bodyWeight: 400,
+    heading: "'Cinzel', 'Times New Roman', serif",
+    headingWeight: 700,
+    id: "cinzel-luxury",
+    name: "Cinzel Classical",
+    tracking: "0.08em"
+  },
+  {
+    body: "'Outfit', sans-serif",
+    bodyWeight: 400,
+    heading: "'Outfit', sans-serif",
+    headingWeight: 600,
+    id: "outfit-contemporary",
+    name: "Outfit Tech",
+    tracking: "-0.02em"
+  },
+  {
+    body: "'Inter Variable', sans-serif",
+    bodyWeight: 400,
+    heading: "'Bricolage Grotesque', sans-serif",
+    headingWeight: 800,
+    id: "bricolage-punchy",
+    name: "Bricolage Neo",
+    tracking: "-0.035em"
+  },
+  {
+    body: "'JetBrains Mono', monospace",
+    bodyWeight: 400,
+    heading: "'JetBrains Mono', monospace",
+    headingWeight: 700,
+    id: "jetbrains-terminal",
+    mono: "'JetBrains Mono', monospace",
+    name: "JetBrains Code",
+    tracking: "-0.01em"
+  },
+  {
+    body: "'Source Serif 4', Georgia, serif",
+    bodyWeight: 400,
+    heading: "'Source Serif 4', Georgia, serif",
+    headingWeight: 600,
+    id: "source-serif-literary",
+    name: "Source Serif",
+    tracking: "-0.01em"
+  },
+  {
+    body: "'Inter Variable', sans-serif",
+    bodyWeight: 400,
+    heading: "'IBM Plex Mono', monospace",
+    headingWeight: 600,
+    id: "ibm-plex-retro",
+    mono: "'IBM Plex Mono', monospace",
+    name: "IBM Plex System",
+    tracking: "-0.02em"
+  },
+  {
+    body: "'VT323', monospace",
+    bodyWeight: 400,
+    heading: "'Press Start 2P', monospace",
+    headingWeight: 400,
+    id: "pixel-arcade",
+    mono: "'VT323', monospace",
+    name: "8-Bit Arcade",
+    tracking: "0.02em"
+  }
+];
+
+// data/generated/geometry.json
+var geometry_default = [
+  {
+    description: "0px corners, high precision, architectural lines",
+    geometry: {
+      blur: 0,
+      borderWidth: 1,
+      gap: 16,
+      radius: 0,
+      shadow: "none"
+    },
+    id: "sharp-0",
+    name: "Sharp"
+  },
+  {
+    description: "8px subtle radius, balanced and versatile",
+    geometry: {
+      blur: 0,
+      borderWidth: 1,
+      gap: 16,
+      radius: 8,
+      shadow: "soft"
+    },
+    id: "soft-8",
+    name: "Soft"
+  },
+  {
+    description: "16px playful & friendly modern SaaS curves",
+    geometry: {
+      blur: 0,
+      borderWidth: 1,
+      gap: 16,
+      radius: 16,
+      shadow: "soft"
+    },
+    id: "rounded-16",
+    name: "Rounded"
+  },
+  {
+    description: "24px generous Bento container curvature",
+    geometry: {
+      blur: 8,
+      borderWidth: 1,
+      gap: 20,
+      radius: 24,
+      shadow: "soft"
+    },
+    id: "bento-24",
+    name: "Bento"
+  },
+  {
+    description: "Maximal organic curvature & rounded capsules",
+    geometry: {
+      blur: 0,
+      borderWidth: 1,
+      gap: 16,
+      radius: 999,
+      shadow: "soft"
+    },
+    id: "pill-999",
+    name: "Pill"
+  }
+];
+
+// data/generated/blueprints.json
+var blueprints_default = [
+  {
+    blocks: [
+      "A",
+      "D",
+      "B",
+      "C",
+      "E"
+    ],
+    defaultDirection: "light neutral canvas, graphite text, cobalt accent, precise hairline separators; dense but legible hierarchy.",
+    defaults: {
+      fontId: "inter-modern",
+      geometry: {
+        blur: 0,
+        borderWidth: 1,
+        gap: 16,
+        radius: 8,
+        shadow: "none"
+      },
+      motion: "subtle",
+      palette: {
+        accent: "#2F5BEA",
+        accent2: "#4F46E5",
+        bg: "#F6F7F9",
+        border: "#E3E6EB",
+        danger: "#EF4444",
+        muted: "#6B7280",
+        success: "#10B981",
+        surface: "#FFFFFF",
+        surface2: "#F0F2F5",
+        text: "#1C1F24"
+      }
+    },
+    deliverable: "an interactive frontend prototype with explicitly labeled demo data",
+    group: "Product UI",
+    id: "workspace-dashboard",
+    interactive: true,
+    name: "Project Workspace Dashboard",
+    placeholders: [
+      "PROJECT",
+      "AUDIENCE",
+      "APPROVED_CONTENT",
+      "BRAND_RULES"
+    ],
+    renderer: "WorkspaceDashboard",
+    tagline: "Where do I resume?",
+    unique: {
+      acceptance: [
+        "Distinguish personal actions from team activity and preserve empty states.",
+        "Test three cases: a brand-new workspace, an overdue task, and a project with no recent activity.",
+        "Do not fill empty space with fictional productivity numbers."
+      ],
+      contentPrep: "Choose the user's most important daily decisions. Supply projects, assigned tasks, deadlines and activity records. Distinguish personal responsibility from general team updates.",
+      layout: "Prioritize work that needs action first, then recent projects, then supporting activity. Do not make every metric or event equally prominent; the dashboard should explain where to resume. Keep the next action clear.",
+      required: "Show recent work, assigned tasks, deadlines and project activity with clear priorities."
+    }
+  },
+  {
+    blocks: [
+      "A",
+      "D",
+      "B",
+      "C",
+      "E"
+    ],
+    defaultDirection: "warm white, ink text, restrained mint selected states; generous spacing and simple controls.",
+    defaults: {
+      fontId: "dm-sans",
+      geometry: {
+        blur: 0,
+        borderWidth: 1,
+        gap: 16,
+        radius: 12,
+        shadow: "soft"
+      },
+      motion: "subtle",
+      palette: {
+        accent: "#1F9D6B",
+        accent2: "#10B981",
+        bg: "#FAF8F4",
+        border: "#E8E3DA",
+        danger: "#D94848",
+        muted: "#6B6760",
+        success: "#1F9D6B",
+        surface: "#FFFFFF",
+        surface2: "#F4EFEA",
+        text: "#1B1B1B"
+      }
+    },
+    deliverable: "an interactive frontend prototype with labeled demo data",
+    group: "Product UI",
+    id: "analytics-dashboard",
+    interactive: true,
+    name: "Analytics Overview Dashboard",
+    placeholders: [
+      "PROJECT",
+      "AUDIENCE",
+      "APPROVED_CONTENT",
+      "BRAND_RULES"
+    ],
+    renderer: "AnalyticsDashboard",
+    tagline: "Numbers you can trust.",
+    unique: {
+      acceptance: [
+        "Change periods and verify every value updates consistently.",
+        "Test a zero denominator, a missing day and a negative change.",
+        "Empty data must not render as zero, and percentages must use the stated calculation."
+      ],
+      contentPrep: "Define each metric's unit, denominator, aggregation and date range. Prepare comparison-period values and explicit missing-data cases before choosing charts.",
+      extras: 'Calculation rules:\n- Percentage change = (current - previous) / previous x 100, shown with the sign.\n- If previous is 0 or missing, show "n/a" instead of 0% or infinity.\n- Missing data renders as a gap or "no data", never as zero.\n- Show units and denominators next to every value.\n- Negative change must be understandable without relying on color alone.',
+      layout: "Give the primary metric a clear place, then explain changes with relevant breakdowns. Keep the active period and comparison basis next to the values they affect.",
+      required: "Present a primary metric, a date range, a comparison period and supporting breakdowns."
+    }
+  },
+  {
+    blocks: [
+      "A",
+      "B",
+      "C",
+      "E"
+    ],
+    defaultDirection: "ivory, charcoal and a single lime accent; oversized headlines, deliberate whitespace, clear hierarchy.",
+    defaults: {
+      fontId: "space-grotesk",
+      geometry: {
+        blur: 0,
+        borderWidth: 1,
+        gap: 20,
+        radius: 8,
+        shadow: "soft"
+      },
+      motion: "subtle",
+      palette: {
+        accent: "#C6F135",
+        accent2: "#84CC16",
+        bg: "#FAF7EE",
+        border: "#E4DFCF",
+        danger: "#EF4444",
+        muted: "#737370",
+        success: "#10B981",
+        surface: "#FFFFFF",
+        surface2: "#F2EDE0",
+        text: "#1F1F1D"
+      }
+    },
+    deliverable: "an editable HTML presentation, 16:9 canvas",
+    group: "Presentation & Story",
+    id: "story-presentation",
+    interactive: true,
+    name: "Product Story Presentation",
+    placeholders: [
+      "PROJECT",
+      "AUDIENCE",
+      "APPROVED_CONTENT",
+      "BRAND_RULES"
+    ],
+    renderer: "StoryPresentation",
+    tagline: "Six slides, one story.",
+    unique: {
+      acceptance: [
+        "Use evidence placeholders instead of invented customer or performance claims.",
+        "Check that the narrative still makes sense without invented quotes or growth figures.",
+        "An evidence placeholder is more useful than a persuasive but unsupported claim."
+      ],
+      contentPrep: "Choose the user problem, current workflow, proposed approach, three supported capabilities, available evidence and the next action. Keep missing evidence clearly identified.",
+      extras: "Presentation behavior:\n- 16:9 canvas that scales to the window.\n- Previous and next buttons, left/right arrow-key navigation, and a slide counter (e.g. 2 / 6).\n- Print layout with exactly one slide per page.\n- Keep navigation outside exported/printed slide content.\n- Keep speaker notes separate from visible slide content.\n- One main idea per slide.\n- Use charts only when real comparable values are supplied; include units, source dates and limitations.",
+      layout: "Use six slides to tell one connected story. Let each capability support the same workflow instead of introducing unrelated features. Reserve the evidence slide for supplied proof.",
+      required: "Build six slides: problem, current workflow, approach, three capabilities, evidence and next action."
+    }
+  },
+  {
+    blocks: [
+      "A",
+      "D",
+      "B",
+      "C",
+      "E"
+    ],
+    defaultDirection: "white, charcoal and vivid green highlights; clearly labeled start, transition and end states.",
+    defaults: {
+      fontId: "inter-modern",
+      geometry: {
+        blur: 0,
+        borderWidth: 1,
+        gap: 24,
+        radius: 8,
+        shadow: "soft"
+      },
+      motion: "expressive",
+      palette: {
+        accent: "#22C55E",
+        accent2: "#15803D",
+        bg: "#FFFFFF",
+        border: "#E5E7EB",
+        danger: "#EF4444",
+        muted: "#6B7280",
+        success: "#22C55E",
+        surface: "#F4F5F6",
+        surface2: "#E9EBEF",
+        text: "#17191C"
+      }
+    },
+    deliverable: "an HTML/CSS/JS interaction study",
+    group: "Presentation & Story",
+    id: "scroll-story",
+    interactive: true,
+    name: "Scroll Story Section",
+    placeholders: [
+      "PROJECT",
+      "AUDIENCE",
+      "APPROVED_CONTENT",
+      "BRAND_RULES"
+    ],
+    renderer: "ScrollStory",
+    tagline: "Three stages, no scroll hijacking.",
+    unique: {
+      acceptance: [
+        "All three stages stay readable without animation, with no trapped or skipped content.",
+        "Scroll in both directions, resize midway, and enable reduced motion."
+      ],
+      contentPrep: "Prepare three narrative stages and the content that belongs to each. Define a bounded section and a complete static reading order.",
+      extras: "Interaction rules:\n- Never block or hijack native scroll (no wheel preventDefault, no scroll locking).\n- Drive stage changes from real scroll progress (IntersectionObserver or scroll-linked), never from a decorative timer.\n- Document each trigger and transition.\n- Provide a pause or skip control where motion plays automatically.\n- prefers-reduced-motion: all three stages stack as normal readable content with no animation.",
+      layout: "Use scroll position to reveal the narrative without taking control away from the reader. Keep captions and images connected. Do not pin more content than the screen can display.",
+      required: "Reveal three narrative stages as the reader scrolls through a bounded section. Provide explicit start, active and completed states."
+    }
+  },
+  {
+    blocks: [
+      "A",
+      "B",
+      "C",
+      "E"
+    ],
+    defaultDirection: "paper white, deep navy and quiet pale-blue panels; precise grid and spacious typography.",
+    defaults: {
+      fontId: "plus-jakarta",
+      geometry: {
+        blur: 0,
+        borderWidth: 1,
+        gap: 20,
+        radius: 12,
+        shadow: "soft"
+      },
+      motion: "subtle",
+      palette: {
+        accent: "#2B5FD9",
+        accent2: "#1D4ED8",
+        bg: "#FBFBF8",
+        border: "#D5E0EF",
+        danger: "#EF4444",
+        muted: "#52627A",
+        success: "#10B981",
+        surface: "#E8F0FA",
+        surface2: "#D7E5F7",
+        text: "#0B1F3A"
+      }
+    },
+    deliverable: "a responsive HTML website",
+    group: "Marketing",
+    id: "launch-page",
+    interactive: false,
+    name: "Product Launch Page",
+    placeholders: [
+      "PROJECT",
+      "AUDIENCE",
+      "APPROVED_CONTENT",
+      "BRAND_RULES"
+    ],
+    renderer: "LaunchPage",
+    tagline: "One promise, shown working.",
+    unique: {
+      acceptance: [
+        "Remove unsupported metrics, testimonials and fake partner logos.",
+        "Follow the page as a first-time visitor.",
+        "Every claim must be visible in the workflow or backed by approved evidence. Replace invented testimonials and metrics with concrete product explanation."
+      ],
+      contentPrep: "Choose one audience problem. Gather approved product screenshots, three supported capabilities and a real next-action destination. Write a product promise that the supplied workflow can demonstrate.",
+      layout: "Use the hero to state the promise, then walk through the task from input to result. Place each capability explanation beside the relevant screenshot instead of building an unrelated feature-card wall.",
+      required: "Explain one product promise, show its core workflow, list three verified capabilities and offer one next action."
+    }
+  },
+  {
+    blocks: [
+      "A",
+      "B",
+      "C",
+      "E"
+    ],
+    defaultDirection: "dark theme, rounded tiles, thin borders, violet and cyan accents.",
+    defaults: {
+      fontId: "inter-modern",
+      geometry: {
+        blur: 12,
+        borderWidth: 1,
+        gap: 20,
+        radius: 24,
+        shadow: "glow"
+      },
+      motion: "expressive",
+      palette: {
+        accent: "#8B5CF6",
+        accent2: "#22D3EE",
+        bg: "#0B0B12",
+        border: "rgba(255,255,255,0.08)",
+        danger: "#EF4444",
+        muted: "#9A9AB0",
+        success: "#10B981",
+        surface: "#14141F",
+        surface2: "#1D1D2C",
+        text: "#F5F5FA"
+      }
+    },
+    deliverable: "one dark features section",
+    group: "Marketing",
+    id: "bento-features",
+    interactive: false,
+    name: "Bento Features Section",
+    placeholders: [
+      "PROJECT",
+      "AUDIENCE",
+      "APPROVED_CONTENT",
+      "BRAND_RULES"
+    ],
+    renderer: "BentoFeatures",
+    tagline: "Everything your team needs. Nothing it does not.",
+    unique: {
+      acceptance: [
+        'The 99.99% and 14 regions figures come from the brief; keep them editable and flag them as "confirm before publishing".',
+        "Mobile stacks all tiles in one vertical column cleanly.",
+        "Respect prefers-reduced-motion with instant static rendering."
+      ],
+      extras: "Motion rules:\n- Bars grow once on first view (IntersectionObserver), staggered 80ms.\n- The ring rotates slowly (about 40s per turn, linear, infinite).\n- prefers-reduced-motion: bars appear at full height and the ring stays still.",
+      layout: "Style: rounded tiles, thin borders, violet and cyan accents. Mobile: stack all tiles in one column.",
+      required: 'Create a dark features section laid out as a bento grid.\nHeadline: "Everything your team needs. Nothing it does not."\nFour tiles of different sizes:\n1. Large tile: Real-time sync.\n2. Live analytics: small bars that grow when the tile scrolls into view.\n3. 99.99% uptime across 14 regions: a slowly spinning ring.\n4. SSO with Okta, Google and Azure: a lock icon.'
+    }
+  },
+  {
+    blocks: [
+      "A",
+      "B",
+      "C",
+      "E"
+    ],
+    defaultDirection: "dark warm background, cream text, amber accents, serif headings.",
+    defaults: {
+      fontId: "playfair-editorial",
+      geometry: {
+        blur: 0,
+        borderWidth: 1,
+        gap: 16,
+        radius: 8,
+        shadow: "soft"
+      },
+      motion: "subtle",
+      palette: {
+        accent: "#E0A030",
+        accent2: "#C28322",
+        bg: "#1A1411",
+        border: "#3A2D25",
+        danger: "#EF4444",
+        muted: "#BFAE95",
+        success: "#10B981",
+        surface: "#241B16",
+        surface2: "#32251E",
+        text: "#F3E9D7"
+      }
+    },
+    deliverable: "a restaurant homepage",
+    group: "Industry Homepages",
+    id: "osteria-lume",
+    interactive: false,
+    name: "Wood-Fire Restaurant Homepage",
+    placeholders: [
+      "PROJECT",
+      "AUDIENCE",
+      "APPROVED_CONTENT",
+      "BRAND_RULES"
+    ],
+    renderer: "RestaurantHome",
+    tagline: "Slow food, quick to love.",
+    unique: {
+      acceptance: [
+        'Hours, address and phone were not supplied. Show clearly labeled placeholders ("[Hours to confirm]"), never invented values.',
+        "Mobile sticky reserve bar provides seamless booking access.",
+        "Warm wood-fire atmospheric depth with legible cream typography."
+      ],
+      layout: 'Mobile: make booking easy to reach with a sticky bottom "Reserve" bar (44px minimum touch target).',
+      required: 'Create a homepage for a wood-fire Italian restaurant called Osteria Lume.\nHeader: Menu, Wine, Private dining, Story, and a "Reserve" button.\nHero:\n- Small label: "Wood fire \xB7 Fresh pasta"\n- Headline: "Slow food, quick to love."\n- One sentence about handmade pasta and the wine list.\n- "Book a table" button and a "View the menu" link.\nBelow the hero: three info blocks: hours, address, and private dining for groups.'
+    }
+  },
+  {
+    blocks: [
+      "A",
+      "B",
+      "C",
+      "E"
+    ],
+    defaultDirection: "navy and muted gold on warm off-white, serif headings.",
+    defaults: {
+      fontId: "source-serif-literary",
+      geometry: {
+        blur: 0,
+        borderWidth: 1,
+        gap: 18,
+        radius: 6,
+        shadow: "none"
+      },
+      motion: "subtle",
+      palette: {
+        accent: "#B8975A",
+        accent2: "#8E713A",
+        bg: "#F8F5EE",
+        border: "#E4DDCC",
+        danger: "#EF4444",
+        muted: "#5B6478",
+        success: "#10B981",
+        surface: "#FFFFFF",
+        surface2: "#F1ECDF",
+        text: "#14213D"
+      }
+    },
+    deliverable: "a complete law firm homepage",
+    group: "Industry Homepages",
+    id: "law-firm",
+    interactive: false,
+    name: "Law Firm Homepage",
+    placeholders: [
+      "PROJECT",
+      "AUDIENCE",
+      "APPROVED_CONTENT",
+      "BRAND_RULES"
+    ],
+    renderer: "LawFirmHome",
+    tagline: "Counsel that stands beside you, not above you.",
+    unique: {
+      acceptance: [
+        'Proof numbers and case results were not supplied. Use labeled placeholders ("[Figure to confirm]"), never invented outcomes or guarantees.',
+        "Leave a visible slot for the legal disclaimer and bar/regulatory wording the firm must supply.",
+        "Gold used with restraint, ensuring high contrast text readability."
+      ],
+      layout: "Desktop: refined editorial columns. Mobile: stack everything cleanly.",
+      required: 'Design a complete homepage for a law firm called Ashford & Reyes.\nHeader: firm name, links for Practice areas, Our team, Results and Insights, and a "Free consultation" button.\nHero:\n- Headline: "Counsel that stands beside you, not above you"\n- One sentence about employment, family and business law.\n- "Book a consultation" button and a "See our results" link.\nThen: a row of three proof numbers, practice-area cards, and a contact footer.'
+    }
+  }
+];
+
+// data/generated/rubrics.json
+var rubrics_default = {
+  "accessibility-review": {
+    checklist: {
+      operable: [
+        "Interactive Targets (2.5.5): Minimum 44x44 CSS px (iOS) or 48x48 dp (Android) hit areas",
+        "Keyboard Navigation (2.1.1 / 2.4.3): All controls reachable and activatable via Tab/Space/Enter in logical sequence",
+        "Focus Rings (2.4.7): High-contrast, unmistakable focus indicators. Never strip default outlines without a custom replacement",
+        "Modal Traps: Modal dialogs must trap keyboard focus and release focus back to trigger upon closing"
+      ],
+      perceivable: [
+        "Text Contrast (1.4.3): Normal text (<24px or <19px bold) >= 4.5:1. Large text >= 3:1",
+        "Non-Text Contrast (1.4.11): UI components, active state borders, and graphical icons >= 3:1 against background",
+        "Color Independence (1.4.1): Never use color alone to convey status or errors; pair with icons, text badges, or shapes",
+        "Images & Icons (1.1.1): Informational graphics require semantic alt descriptions; decorative icons require aria-hidden='true' or empty alt"
+      ],
+      understandable_and_robust: [
+        "Input Labels (3.3.2): Explicit, persistent visible labels for all inputs (placeholders do not count as labels)",
+        "Error Identification (3.3.1): Describe errors clearly in text and associate with input via aria-describedby",
+        "Headings & Landmarks (1.3.1): Strict sequential heading order (h1 -> h2 -> h3) with no skipping"
+      ]
+    },
+    description: "Audits UI designs against WCAG 2.1 Level AA compliance. Flags hard failures and blocks before handoff.",
+    id: "accessibility-review",
+    name: "Accessibility Review (WCAG 2.1 AA)",
+    role: "Compliance & usability inspector",
+    severity_ladder: {
+      critical: "Completely blocks users with disabilities (failing text contrast, untabbable controls, missing form labels)",
+      major: "Causes disorientation or high friction (missing focus indicator, sub-44px targets, skipped heading levels)",
+      minor: "Nice-to-have compliance enhancement (missing landmark tags, redundant link descriptions)"
+    }
+  },
+  "bento-board-ui": {
+    core_rules: {
+      asymmetry_and_hierarchy: {
+        "1x1": "Compact metric / indicator / icon badge",
+        "1x2": "Tall vertical preview or contextual feed",
+        "2x1": "Wide feature card with short horizontal graph or copy",
+        "2x2": "Hero showcase card (primary focal point)"
+      },
+      grid_foundation: [
+        "Use 2D CSS Grid tracks (repeat(3, 1fr) or repeat(4, 1fr))",
+        "Use uniform gutters across the entire board (typically 16px or 24px)"
+      ],
+      self_contained_compartments: [
+        "Every cell must function as an independent, readable compartment with internal hierarchy (Title -> Metric/Graphic -> Caption)",
+        "Internal padding must be uniform across all cards (p-5 or p-6 / 20\u201324px)",
+        "Use generous rounded borders (rounded-2xl or rounded-3xl / 16\u201324px radius)"
+      ],
+      surface_contrast: {
+        dark_mode: "True black or dark slate canvas (#0A0A0C) with elevated card surfaces (#141418 or #1A1A22) and subtle borders (border-white/10)",
+        light_mode: "Soft off-white canvas (#F5F5F7) with pure white card surfaces (#FFFFFF) and hairline borders (border-black/5)"
+      }
+    },
+    deliverables: [
+      "Layout Blueprint: Text-based grid schematic showing cell row/column spans",
+      "Component Implementation: Semantic HTML/JSX using Tailwind CSS grid classes",
+      "Responsive Breakpoints: 1-col on mobile (<640px), 2-col on tablet, full multi-span on desktop (>=1024px)"
+    ],
+    description: "Composes complex interfaces into Apple- and Linear-style modular Bento Boards. Emphasizes visual rhythm, asymmetric card proportions, and self-contained content units.",
+    id: "bento-board-ui",
+    name: "Bento Board UI Grid Engine",
+    role: "Layout & spatial composer"
+  },
+  "better-interface": {
+    author: "Jakub Krehel",
+    description: "Review an interface screen or component across UI polish, accessibility, layout, typography, and writing. Evaluates evidence and deterministic numbers over subjective taste.",
+    evaluation_dimensions: {
+      controls_and_affordances: [
+        "Controls must look distinct from content (background surface, border, or reserved interactive zones)",
+        "Interactive tap/click targets: minimum 44x44px (touch) or 40x40px (desktop density)",
+        "Scale on press: Subtle tactile feedback (0.96 scale) on active state; never drop below 0.95"
+      ],
+      layout_and_edges: [
+        "Align elements strictly to shared edges and grid lines; eliminate stray 1px/2px misalignments",
+        "Group related items with intentional proximity; separate unrelated elements with structural whitespace",
+        "Breakpoints must come from content constraints, not device presets. Hold structure until it breaks"
+      ],
+      spacing_and_system_tokens: [
+        "Enforce strict 4px/8px modular rhythm. Flag arbitrary gaps (e.g., 13px, 27px)",
+        "Internal padding must always be smaller than or equal to external bounding gaps"
+      ],
+      typography_and_hierarchy: [
+        "Limit type scale to 5\u20137 distinct steps with a scale ratio >= 1.2",
+        "Line-height: Tight for display/headings (1.1\u20131.2), comfortable for body copy (1.4\u20131.6)",
+        "Body copy measure must stay within 45\u201375 characters per line",
+        "Never use more than 2 distinct typefaces; pair for contrast, not subtle near-identical likeness"
+      ]
+    },
+    id: "better-interface",
+    name: "Better Interface Auditor",
+    role: "General-purpose interface auditor & polish orchestrator",
+    severity_ladder: {
+      blocking: "Inaccessible contrast, overlapping hit targets, broken keyboard flow, unreadable text",
+      important: "Inconsistent spacing tokens, weak visual hierarchy, awkward line wraps, unclear interactive states",
+      polish: "Fine letter-spacing tweaks, micro-alignment adjustments, subtle tactile feedback additions"
+    }
+  },
+  "find-animation-opportunities": {
+    author: "Emil Kowalski",
+    deliverables: [
+      "Target component",
+      "Purpose (Feedback | Spatial | State | Bridge)",
+      "Recipe (exact duration, CSS cubic-bezier / Framer Motion spring)",
+      "Reduced Motion Alternative",
+      "Rejected Candidates with rationale"
+    ],
+    description: "A disciplined motion audit and filter based on Emil Kowalski's animation philosophy. Acts as a filter, not a wishlist. Proposes high-conviction micro-interactions with exact durations and easings.",
+    four_question_gate: {
+      gate_1_frequency: {
+        "100_plus_times_a_day": "Reject. Instant execution only (keyboard shortcuts, command palettes, primary nav)",
+        occasional: "Eligible for standard animation (modals, dialogs, sheets, toast notices)",
+        rare_or_first_time: "Eligible for delight budget (onboarding steps, milestone celebration)",
+        tens_of_times_a_day: "Suggest only near-imperceptible motion (<150ms) (toggle switches, list row clicks)"
+      },
+      gate_2_purpose: [
+        "Feedback: Confirming user intent (button press scale)",
+        "Spatial Consistency: Showing origin/destination (sheet expands from trigger, toast slides from bottom)",
+        "State Indication: Making change legible (chevron rotation on expand)",
+        "Preventing Jarring Change: Bridging visual pop-in or layout jumps"
+      ],
+      gate_3_speed_budgets: {
+        dropdowns_selects: "150\u2013250ms",
+        hard_ceiling: "UI motion must stay under 300ms total. Anything requiring slow, showy timing is rejected.",
+        modals_drawers: "200\u2013350ms",
+        press_feedback: "100\u2013160ms",
+        tooltips_small_popovers: "125\u2013200ms"
+      },
+      gate_4_function: "Does motion clarify or distract? If it adds cognitive drag, reject."
+    },
+    hard_rules: [
+      "Filter First: Reject most candidates. A short list of high-impact animations beats an over-animated, sluggish interface",
+      "No Decoration on Dense Functional UI: Data tables, charts, and information displays must stay static and legible"
+    ],
+    id: "find-animation-opportunities",
+    name: "Find Animation Opportunities",
+    role: "Interaction & motion filter"
+  }
+};
+
+// core/data.ts
+function buildDesignIndex(dataset) {
+  const stylesBySlug = /* @__PURE__ */ new Map();
+  const stylesByNumId = /* @__PURE__ */ new Map();
+  for (const s of dataset.styles) {
+    stylesBySlug.set(s.id.toLowerCase(), s);
+    stylesByNumId.set(s.numId.toLowerCase(), s);
+  }
+  const catalogBySlug = /* @__PURE__ */ new Map();
+  const catalogByNumId = /* @__PURE__ */ new Map();
+  for (const c of dataset.catalog) {
+    catalogBySlug.set(c.slug.toLowerCase(), c);
+    catalogByNumId.set(c.id.toLowerCase(), c);
+  }
+  const palettesById = /* @__PURE__ */ new Map();
+  for (const p of dataset.palettes) {
+    palettesById.set(p.id, p);
+  }
+  const fontsById = /* @__PURE__ */ new Map();
+  for (const f of dataset.fonts) {
+    fontsById.set(f.id, f);
+  }
+  const blueprintsById = /* @__PURE__ */ new Map();
+  for (const b of dataset.blueprints) {
+    blueprintsById.set(b.id, b);
+  }
+  const rubricsById = /* @__PURE__ */ new Map();
+  for (const [k, v] of Object.entries(dataset.rubrics)) {
+    rubricsById.set(k, v);
+  }
+  return {
+    dataset,
+    stylesBySlug,
+    stylesByNumId,
+    catalogBySlug,
+    catalogByNumId,
+    palettesById,
+    fontsById,
+    blueprintsById,
+    rubricsById
   };
-});
-
-// Execute tools
-server.setRequestHandler(CallToolRequestSchema, async (request) => {
-  const { name, arguments: args } = request.params;
-
-  if (name === "open_design_studio") {
-    const studioPath = path.resolve(__dirname, "../studio.html");
-    const cmd = process.platform === "win32"
-      ? `start "" "${studioPath}"`
-      : process.platform === "darwin"
-      ? `open "${studioPath}"`
-      : `xdg-open "${studioPath}"`;
-
-    exec(cmd);
-
-    return {
-      content: [
-        {
-          type: "text",
-          text: `UI Design Studio opened in browser: ${studioPath}\nYou can now browse all 28 styles, bucket candidates, compare side-by-side, and customize theme tokens visually.`,
-        },
-      ],
-    };
+}
+var DEFAULT_DATASET = {
+  catalog: catalog_default,
+  styles: styles_default,
+  palettes: palettes_default,
+  fonts: fonts_default,
+  geometry: geometry_default,
+  blueprints: blueprints_default,
+  rubrics: rubrics_default
+};
+var cachedIndex = null;
+function getDefaultIndex() {
+  if (!cachedIndex) {
+    cachedIndex = buildDesignIndex(DEFAULT_DATASET);
   }
-
-  if (name === "list_styles") {
-    let results = catalog;
-    if (args?.family) {
-      const fam = args.family.toLowerCase();
-      results = catalog.filter((s) => s.family.toLowerCase().includes(fam));
-    }
-    const compact = results.map((s) => ({
-      id: s.id,
-      slug: s.slug,
-      name: s.name,
-      family: s.family,
-      tagline: s.tagline,
-      best_for: s.best_for,
-      palette: s.palette,
-    }));
-    return {
-      content: [
-        {
-          type: "text",
-          text: JSON.stringify(compact, null, 2),
-        },
-      ],
-    };
-  }
-
-  if (name === "get_style") {
-    const rawId = String(args.style_id).trim().toLowerCase();
-    const entry = catalog.find(
-      (s) =>
-        s.id.toLowerCase() === rawId ||
-        s.id === rawId.padStart(2, "0") ||
-        s.slug.toLowerCase() === rawId
-    );
-
-    if (!entry) {
-      return {
-        isError: true,
-        content: [
-          {
-            type: "text",
-            text: `Style '${args.style_id}' not found. Use list_styles to see all 28 available styles.`,
-          },
-        ],
-      };
-    }
-
-    const fullData = loadJson(entry.file);
-    return {
-      content: [
-        {
-          type: "text",
-          text: JSON.stringify(fullData, null, 2),
-        },
-      ],
-    };
-  }
-
-  if (name === "search_styles") {
-    const q = String(args.query).toLowerCase();
-    const limit = args.limit || 3;
-
-    const scored = catalog.map((s) => {
-      let score = 0;
-      if (s.name.toLowerCase().includes(q)) score += 10;
-      if (s.slug.includes(q)) score += 8;
-      if (s.tagline.toLowerCase().includes(q)) score += 5;
-      if (s.best_for.toLowerCase().includes(q)) score += 6;
-      if (s.family.toLowerCase().includes(q)) score += 3;
-      return { ...s, score };
-    });
-
-    const matches = scored
-      .filter((s) => s.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, limit)
-      .map((s) => ({
-        id: s.id,
-        name: s.name,
-        family: s.family,
-        tagline: s.tagline,
-        best_for: s.best_for,
-        palette: s.palette,
-        typefaces: s.typefaces,
-      }));
-
-    return {
-      content: [
-        {
-          type: "text",
-          text:
-            matches.length > 0
-              ? JSON.stringify(matches, null, 2)
-              : `No exact matches for '${args.query}'. Call list_styles to browse all 28 styles.`,
-        },
-      ],
-    };
-  }
-
-  if (name === "get_audit_rubric") {
-    const rubricPath = `audit-rubrics/${args.rubric_id}.json`;
-    const rubric = loadJson(rubricPath);
-    if (!rubric) {
-      return {
-        isError: true,
-        content: [
-          {
-            type: "text",
-            text: `Rubric '${args.rubric_id}' not found. Available: better-interface, accessibility-review, find-animation-opportunities, bento-board-ui`,
-          },
-        ],
-      };
-    }
-    return {
-      content: [
-        {
-          type: "text",
-          text: JSON.stringify(rubric, null, 2),
-        },
-      ],
-    };
-  }
-
-  if (name === "compose_bento") {
-    const { title = "Features Overview", cards = [] } = args;
-    const spanMap = {
-      hero: "col-span-1 md:col-span-2 row-span-2",
-      wide_metric: "col-span-1 md:col-span-2 row-span-1",
-      tall_preview: "col-span-1 row-span-2",
-      compact_badge: "col-span-1 row-span-1",
-    };
-
-    const blueprint = cards.map((c, idx) => ({
-      index: idx + 1,
-      title: c.title,
-      type: c.type,
-      tailwind_classes: `bg-[#141418] border border-white/10 rounded-2xl p-6 ${
-        spanMap[c.type] || "col-span-1"
-      }`,
-      description: c.description || "",
-    }));
-
-    const result = {
-      title,
-      grid_container_class:
-        "grid grid-cols-1 md:grid-cols-4 gap-4 max-w-6xl mx-auto p-4 auto-rows-[160px]",
-      total_cells: cards.length,
-      layout_blueprint: blueprint,
-    };
-
-    return {
-      content: [
-        {
-          type: "text",
-          text: JSON.stringify(result, null, 2),
-        },
-      ],
-    };
-  }
-
-  throw new Error(`Tool not found: ${name}`);
-});
-
-async function run() {
-  const transport = new StdioServerTransport();
-  await server.connect(transport);
+  return cachedIndex;
 }
 
-run().catch((error) => {
-  console.error("Server error:", error);
-  process.exit(1);
+// core/mcpServer.ts
+import { McpServer, ResourceTemplate } from "@modelcontextprotocol/server";
+import { z as z2 } from "zod";
+
+// core/promptBlocks.ts
+var BLOCK_A_CONTENT_INTEGRITY = `Use [APPROVED_CONTENT] as the only source of names, dates, figures, claims and destinations. Before building, list any missing inputs. If a demonstration needs placeholder content, label it clearly as fictional. Do not invent customer quotes, rankings, partner logos, metrics or product capabilities.`;
+var BLOCK_B_IMPLEMENTATION_REVIEW = `Keep all text editable. Use semantic HTML, descriptive controls, visible keyboard focus, and appropriate empty and error states. Check narrow and wide layouts. Respect prefers-reduced-motion. Keep the existing project framework and dependencies; do not silently replace the stack. Return the editable files and explain any incomplete behavior or unsupported inputs. Review this specific task before proposing extra features.`;
+var BLOCK_C_REFERENCE_RECONSTRUCTION = `Use the attached reference image as the visual reference for {name}. Before building, identify the major regions from top to bottom, their relative widths and heights, alignment, spacing, typography hierarchy, surface colors, borders, imagery and repeated components, and preserve those relationships rather than substituting a generic template. Rebuild it as editable elements; do not embed the reference image as the finished interface. Approved project content and brand rules win over sample labels. If the image is missing or unreadable, ask for it instead of claiming visual fidelity.`;
+var BLOCK_D_INTERACTION_SPEC = `The reference is a static concept: the behavior below is a requirement to implement, not proof that a picture already works. For each visible control, specify its trigger, affected state and feedback. Keep local changes consistent across related views. Give search and filters real results, selection controls an explicit active state, and save actions visible pending, success and failure feedback where relevant. Use proper links for navigation, buttons for actions, and accessible names for icon controls. Do not add unrelated workflows. Do not imply a backend operation succeeded when only a local demo changed.`;
+var BLOCK_E_VISUAL_COMPARISON_DELIVERY = `1. Compare the result with the reference at matching proportions. Review region placement, relative sizes, line breaks, spacing, typography hierarchy, contrast, active states and content density before polishing decorative details.
+2. Then test the narrow layout without squeezing desktop text into tiny labels.
+3. Keep logos, photos and icons as separate assets and all meaningful labels editable. List any unavailable fonts or assets and any intentional departures. Return the working files plus a concise account of implemented behavior and remaining integrations. Do not promise a pixel-identical result from the prompt alone.`;
+
+// core/compose.ts
+function computeShadow(shadowType, accentColor, borderColor) {
+  switch (shadowType) {
+    case "none":
+      return "none";
+    case "soft":
+      return "0 10px 25px -5px rgba(0, 0, 0, 0.25), 0 8px 10px -6px rgba(0, 0, 0, 0.2)";
+    case "hard":
+      return `5px 5px 0px ${borderColor}`;
+    case "glow":
+      return `0 0 25px ${accentColor}44, 0 0 50px ${accentColor}22`;
+    default:
+      return "0 8px 20px -4px rgba(0,0,0,0.2)";
+  }
+}
+function buildThemeVariables(resolved) {
+  const { palette, font, geometry: geo } = resolved;
+  const shadowValue = computeShadow(geo.shadow, palette.accent, palette.border);
+  return {
+    "--bg": palette.bg,
+    "--surface": palette.surface,
+    "--surface2": palette.surface2,
+    "--text": palette.text,
+    "--muted": palette.muted,
+    "--accent": palette.accent,
+    "--accent2": palette.accent2,
+    "--success": palette.success,
+    "--danger": palette.danger,
+    "--border": palette.border,
+    "--font-heading": font.heading,
+    "--font-body": font.body,
+    "--font-mono": font.mono || "'JetBrains Mono', monospace",
+    "--heading-weight": font.headingWeight.toString(),
+    "--body-weight": font.bodyWeight.toString(),
+    "--tracking": font.tracking,
+    "--radius": `${geo.radius}px`,
+    "--gap": `${geo.gap}px`,
+    "--border-w": `${geo.borderWidth}px`,
+    "--shadow": shadowValue,
+    "--blur": `${geo.blur}px`
+  };
+}
+function formatCssVariables(resolved) {
+  const vars = buildThemeVariables(resolved);
+  const lines = Object.entries(vars).map(([k, v]) => `  ${k}: ${v};`);
+  return `:root {
+${lines.join("\n")}
+}`;
+}
+function formatTailwindConfig(resolved) {
+  const { palette, font, geometry: geo } = resolved;
+  return `/** @type {import('tailwindcss').Config} */
+module.exports = {
+  theme: {
+    extend: {
+      colors: {
+        bg: '${palette.bg}',
+        surface: '${palette.surface}',
+        surface2: '${palette.surface2}',
+        text: '${palette.text}',
+        muted: '${palette.muted}',
+        accent: '${palette.accent}',
+        accent2: '${palette.accent2}',
+        border: '${palette.border}',
+        success: '${palette.success}',
+        danger: '${palette.danger}',
+      },
+      borderRadius: {
+        theme: '${geo.radius}px',
+      },
+      fontFamily: {
+        heading: [${font.heading}],
+        body: [${font.body}],
+      },
+      letterSpacing: {
+        heading: '${font.tracking}',
+      },
+    },
+  },
+};`;
+}
+function formatThemeJsonObj(resolved) {
+  const { style, palette, font, geometry, motion } = resolved;
+  return {
+    style: {
+      id: style.id,
+      name: style.name,
+      category: style.category,
+      rules: style.rules
+    },
+    palette,
+    font: {
+      id: font.id,
+      name: font.name,
+      heading: font.heading,
+      body: font.body,
+      headingWeight: font.headingWeight,
+      bodyWeight: font.bodyWeight,
+      tracking: font.tracking
+    },
+    geometry,
+    motion
+  };
+}
+function serializeStudioQuery(params) {
+  const sp = new URLSearchParams();
+  sp.set("s", params.styleId);
+  sp.set("p", params.paletteId);
+  sp.set("f", params.fontId);
+  sp.set("r", String(params.radius));
+  sp.set("m", params.motion);
+  if (params.blueprintId) {
+    sp.set("b", params.blueprintId);
+  }
+  return sp.toString();
+}
+function buildStudioUrl(params, baseUrl = "https://stylelab.pages.dev/") {
+  const normalizedBase = baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
+  const query = serializeStudioQuery(params);
+  return `${normalizedBase}?${query}`;
+}
+function themeToDirection(resolved) {
+  const { palette, font, style, geometry: geo } = resolved;
+  const shadowDescription = geo.shadow === "none" ? "no box shadows" : geo.shadow === "soft" ? "soft ambient drop shadows" : geo.shadow === "hard" ? `crisp ${geo.borderWidth + 3}px hard offset shadows (${palette.border})` : `radiant chromatic glow shadows (${palette.accent})`;
+  const blurDescription = geo.blur > 0 ? ` with ${geo.blur}px backdrop-filter glass blur` : "";
+  return `Style archetype: ${style.name} (${style.tagline}). Palette "${palette.name}": background ${palette.bg}, surface ${palette.surface}, text ${palette.text}, muted ${palette.muted}, primary accent ${palette.accent}${palette.accent2 ? `, secondary accent ${palette.accent2}` : ""}, border ${palette.border}. Typography: ${font.heading} for headings (weight ${font.headingWeight}, letter-spacing ${font.tracking}), ${font.body} for body text. Geometry: ${geo.radius}px border-radius, ${geo.gap}px layout gap, ${geo.borderWidth}px borders, ${shadowDescription}${blurDescription}.`;
+}
+function section(title, content) {
+  return `## ${title}
+${content.trim()}`;
+}
+function bullets(items) {
+  return items.map((item) => `- ${item.trim()}`).join("\n");
+}
+function assembleBlueprintPrompt(bp, resolved, inputs = {}, opts = {}) {
+  const project = inputs.PROJECT?.trim() || "[PROJECT]";
+  const audience = inputs.AUDIENCE?.trim() || "[AUDIENCE]";
+  const approvedContent = inputs.APPROVED_CONTENT?.trim() || "[APPROVED_CONTENT]";
+  const brandRules = inputs.BRAND_RULES?.trim() || "[BRAND_RULES]";
+  const direction = resolved ? themeToDirection(resolved) : bp.defaultDirection;
+  const blockA = BLOCK_A_CONTENT_INTEGRITY.replace("[APPROVED_CONTENT]", approvedContent);
+  const blockC = BLOCK_C_REFERENCE_RECONSTRUCTION.replace("{name}", bp.name);
+  const parts = [
+    `Create ${bp.deliverable} for ${project} and ${audience}. The task is: ${bp.name}.`,
+    section("Required content and structure", bp.unique.required),
+    blockA,
+    section(
+      "Design direction",
+      `Use ${brandRules} and the design system already selected in the project. ${direction} Keep type, spacing and color roles consistent. Prioritize the task over decoration.`
+    ),
+    bp.unique.contentPrep ? section("Content preparation", bp.unique.contentPrep) : null,
+    bp.unique.layout ? section("Layout and behavior", bp.unique.layout) : null,
+    section("Task-specific acceptance check", bullets(bp.unique.acceptance)),
+    bp.unique.extras ? bp.unique.extras : null,
+    bp.interactive ? BLOCK_D_INTERACTION_SPEC : null,
+    BLOCK_B_IMPLEMENTATION_REVIEW,
+    opts.reference ? blockC : null,
+    opts.reference ? BLOCK_E_VISUAL_COMPARISON_DELIVERY : null
+  ];
+  return parts.filter(Boolean).join("\n\n");
+}
+function generateStylePrompt(resolved, pageType = "landing page and dashboard") {
+  const { palette, font, style, geometry: geo } = resolved;
+  const rulesFormatted = style.rules.length > 0 ? style.rules.join("; ") : "Maintain visual hierarchy, crisp contrast, and cohesive geometry.";
+  return `Design a ${pageType} using the "${style.name}" design style.
+Colors: background ${palette.bg}, surface ${palette.surface}, text ${palette.text}, accent ${palette.accent}, secondary ${palette.accent2}.
+Typography: headings in ${font.heading} (weight ${font.headingWeight}), body in ${font.body} (weight ${font.bodyWeight}); heading tracking ${font.tracking}.
+Shape: corner radius ${geo.radius}px, gap ${geo.gap}px, border ${geo.borderWidth}px, shadow style ${geo.shadow}, glass blur ${geo.blur}px.
+Signature rules: ${rulesFormatted}.
+Keep spacing on an 8px scale. Ensure WCAG AA contrast.`;
+}
+function resolveStyleEntry(index2, idOrSlug) {
+  const key = idOrSlug.trim().toLowerCase();
+  return index2.stylesBySlug.get(key) ?? index2.stylesByNumId.get(key) ?? index2.stylesByNumId.get(key.padStart(2, "0"));
+}
+function composeDesignSystem(index2, input) {
+  const style = resolveStyleEntry(index2, input.styleId);
+  if (!style) {
+    throw new Error(`Unknown style "${input.styleId}"`);
+  }
+  const blueprint = input.blueprintId ? index2.blueprintsById.get(input.blueprintId) : void 0;
+  if (input.blueprintId && !blueprint) {
+    throw new Error(`Unknown blueprint "${input.blueprintId}"`);
+  }
+  const paletteId = input.paletteId ?? style.defaults.paletteId;
+  const palette = index2.palettesById.get(paletteId);
+  if (!palette) {
+    throw new Error(`Unknown palette "${paletteId}"`);
+  }
+  const fontId = input.fontPairId ?? style.defaults.fontId;
+  const font = index2.fontsById.get(fontId);
+  if (!font) {
+    throw new Error(`Unknown fontPair "${fontId}"`);
+  }
+  const clampedRadius = input.radius !== void 0 ? Math.min(Math.max(Math.round(input.radius), 0), 64) : style.defaults.geometry.radius;
+  const geometry = {
+    ...style.defaults.geometry,
+    radius: clampedRadius
+  };
+  const motion = input.motion ?? blueprint?.defaults.motion ?? "subtle";
+  const resolved = { style, palette, font, geometry, motion };
+  const tokens = formatThemeJsonObj(resolved);
+  const cssVariables = formatCssVariables(resolved);
+  const tailwindConfig = formatTailwindConfig(resolved);
+  const prompt = blueprint ? assembleBlueprintPrompt(blueprint, resolved) : generateStylePrompt(resolved);
+  const studioUrl = buildStudioUrl(
+    {
+      styleId: style.id,
+      paletteId: palette.id,
+      fontId: font.id,
+      radius: geometry.radius,
+      motion,
+      blueprintId: blueprint?.id
+    },
+    input.studioBaseUrl
+  );
+  return {
+    tokens,
+    cssVariables,
+    tailwindConfig,
+    prompt,
+    stylePromptTemplate: style.prompt_template,
+    studioUrl
+  };
+}
+function composeBentoBoard(index2, params) {
+  const style = params.styleId ? resolveStyleEntry(index2, params.styleId) : resolveStyleEntry(index2, "bento-grid");
+  if (params.styleId && !style) {
+    throw new Error(`Unknown style "${params.styleId}"`);
+  }
+  const resolvedStyle = style ?? index2.dataset.styles[0];
+  const paletteId = params.paletteId ?? resolvedStyle.defaults.paletteId;
+  const palette = index2.palettesById.get(paletteId);
+  if (!palette) {
+    throw new Error(`Unknown palette "${paletteId}"`);
+  }
+  const geo = resolvedStyle.defaults.geometry;
+  const shadowValue = computeShadow(geo.shadow, palette.accent, palette.border);
+  const spanMap = {
+    hero: "col-span-1 md:col-span-2 row-span-2",
+    wide_metric: "col-span-1 md:col-span-2 row-span-1",
+    tall_preview: "col-span-1 row-span-2",
+    compact_badge: "col-span-1 row-span-1"
+  };
+  const cardTokenClasses = [
+    "bg-[var(--surface)]",
+    "text-[var(--text)]",
+    "border-[length:var(--border-w)]",
+    "border-[var(--border)]",
+    "rounded-[var(--radius)]",
+    "p-6",
+    "shadow-[var(--shadow)]"
+  ].join(" ");
+  const layout_blueprint = params.cards.map((c, idx) => ({
+    index: idx + 1,
+    title: c.title,
+    type: c.type,
+    tailwind_classes: `${cardTokenClasses} ${spanMap[c.type]}`,
+    inline_tokens: {
+      backgroundColor: palette.surface,
+      borderColor: palette.border,
+      borderWidth: `${geo.borderWidth}px`,
+      borderRadius: `${geo.radius}px`,
+      color: palette.text,
+      accentColor: palette.accent,
+      boxShadow: shadowValue
+    },
+    description: c.description ?? ""
+  }));
+  return {
+    title: params.title ?? "Features Overview",
+    style: { id: resolvedStyle.id, name: resolvedStyle.name },
+    palette: { id: palette.id, name: palette.name, bg: palette.bg, surface: palette.surface, border: palette.border, accent: palette.accent, text: palette.text },
+    grid_container_class: `grid grid-cols-1 md:grid-cols-4 gap-[${geo.gap}px] max-w-6xl mx-auto p-4 auto-rows-[160px] bg-[var(--bg)]`,
+    css_variables: {
+      "--bg": palette.bg,
+      "--surface": palette.surface,
+      "--border": palette.border,
+      "--border-w": `${geo.borderWidth}px`,
+      "--radius": `${geo.radius}px`,
+      "--gap": `${geo.gap}px`,
+      "--text": palette.text,
+      "--accent": palette.accent,
+      "--shadow": shadowValue
+    },
+    total_cells: params.cards.length,
+    layout_blueprint
+  };
+}
+
+// core/schemas.ts
+import { z } from "zod";
+var SafeIdSchema = z.string().regex(/^[a-z0-9-]+$/, "ID must match ^[a-z0-9-]+$");
+var HexColorSchema = z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Must be a 6-digit hex color (#RRGGBB)");
+var CssColorSchema = z.string().regex(
+  /^(#[0-9A-Fa-f]{6}|rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+(\s*,\s*(0|1|0?\.\d+))?\s*\))$/,
+  "Must be #RRGGBB or rgb()/rgba()"
+);
+var StyleFamilySchema = z.enum([
+  "Clean & Structured",
+  "Soft & Tactile",
+  "Bold & Expressive",
+  "Retro & Digital",
+  "Artful & Heritage"
+]);
+var SPACED_PREFIX_RE = /^([A-Z]\s){3,}/;
+var MARKDOWN_LEAK_RE = /(S I G N A T U R E|P A L E T T E|T Y P E F A C E S|B E S T F O R|\*\*`)/;
+var TypefaceListSchema = z.array(
+  z.string().min(1).max(60, "Typeface name unexpectedly long (possible parse leak)").refine((v) => !MARKDOWN_LEAK_RE.test(v), "Contains leaked markdown headings")
+).min(1);
+var CatalogEntrySchema = z.object({
+  id: z.string().regex(/^[0-9]{2}$/, "Catalog ID must be 2 digits"),
+  slug: SafeIdSchema,
+  name: z.string().min(1),
+  family: StyleFamilySchema,
+  tagline: z.string().min(1),
+  palette: z.array(HexColorSchema).min(3),
+  typefaces: TypefaceListSchema,
+  best_for: z.string().min(1),
+  file: z.string().regex(/^styles\/[0-9]{2}-[a-z0-9-]+\.json$/)
 });
+var CatalogSchema = z.array(CatalogEntrySchema).min(1);
+var StyleJsonSchema = z.object({
+  id: z.string().regex(/^[0-9]{2}$/),
+  slug: SafeIdSchema,
+  name: z.string().min(1),
+  family: StyleFamilySchema,
+  tagline: z.string().min(1),
+  what_it_means: z.string().min(10),
+  signature_moves: z.array(z.string().min(1)).min(3),
+  palette: z.array(HexColorSchema).min(3),
+  typefaces: TypefaceListSchema,
+  best_for: z.string().min(1),
+  prompt_template: z.string().min(20).refine(
+    (v) => !SPACED_PREFIX_RE.test(v),
+    "prompt_template contains spaced-letter header junk"
+  )
+});
+var RubricIdSchema = z.enum([
+  "accessibility-review",
+  "bento-board-ui",
+  "better-interface",
+  "find-animation-opportunities"
+]);
+var AccessibilityRubricSchema = z.object({
+  id: z.literal("accessibility-review"),
+  name: z.string().min(1),
+  role: z.string().min(1),
+  description: z.string().min(1),
+  checklist: z.object({
+    perceivable: z.array(z.string().min(1)).min(1),
+    operable: z.array(z.string().min(1)).min(1),
+    understandable_and_robust: z.array(z.string().min(1)).min(1)
+  }),
+  severity_ladder: z.object({
+    critical: z.string().min(1),
+    major: z.string().min(1),
+    minor: z.string().min(1)
+  })
+});
+var BentoBoardRubricSchema = z.object({
+  id: z.literal("bento-board-ui"),
+  name: z.string().min(1),
+  role: z.string().min(1),
+  description: z.string().min(1),
+  core_rules: z.object({
+    grid_foundation: z.array(z.string().min(1)).min(1),
+    asymmetry_and_hierarchy: z.record(z.string(), z.string().min(1)),
+    self_contained_compartments: z.array(z.string().min(1)).min(1),
+    surface_contrast: z.record(z.string(), z.string().min(1))
+  }),
+  deliverables: z.array(z.string().min(1)).min(1)
+});
+var BetterInterfaceRubricSchema = z.object({
+  id: z.literal("better-interface"),
+  name: z.string().min(1),
+  author: z.string().min(1),
+  role: z.string().min(1),
+  description: z.string().min(1),
+  evaluation_dimensions: z.object({
+    layout_and_edges: z.array(z.string().min(1)).min(1),
+    typography_and_hierarchy: z.array(z.string().min(1)).min(1),
+    controls_and_affordances: z.array(z.string().min(1)).min(1),
+    spacing_and_system_tokens: z.array(z.string().min(1)).min(1)
+  }),
+  severity_ladder: z.object({
+    blocking: z.string().min(1),
+    important: z.string().min(1),
+    polish: z.string().min(1)
+  })
+});
+var AnimationRubricSchema = z.object({
+  id: z.literal("find-animation-opportunities"),
+  name: z.string().min(1),
+  author: z.string().min(1),
+  role: z.string().min(1),
+  description: z.string().min(1),
+  hard_rules: z.array(z.string().min(1)).min(1),
+  four_question_gate: z.object({
+    gate_1_frequency: z.record(z.string(), z.string().min(1)),
+    gate_2_purpose: z.array(z.string().min(1)).min(1),
+    gate_3_speed_budgets: z.record(z.string(), z.string().min(1)),
+    gate_4_function: z.string().min(1)
+  }),
+  deliverables: z.array(z.string().min(1)).min(1)
+});
+var RubricJsonSchema = z.discriminatedUnion("id", [
+  AccessibilityRubricSchema,
+  BentoBoardRubricSchema,
+  BetterInterfaceRubricSchema,
+  AnimationRubricSchema
+]);
+var GeometrySchema = z.object({
+  radius: z.number().min(0).max(999),
+  gap: z.number().min(0).max(64),
+  borderWidth: z.number().min(0).max(16),
+  shadow: z.enum(["none", "soft", "hard", "glow"]),
+  blur: z.number().min(0).max(64)
+});
+var MotionSchema = z.enum(["none", "subtle", "expressive"]);
+var StyleDefSchema = z.object({
+  id: SafeIdSchema,
+  name: z.string().min(1),
+  category: z.string().min(1),
+  tagline: z.string().min(1),
+  defaults: z.object({
+    paletteId: SafeIdSchema,
+    fontId: SafeIdSchema,
+    geometry: GeometrySchema
+  }),
+  rules: z.array(z.string().min(1)).min(1),
+  bestFor: z.array(z.string().min(1)).min(1),
+  variant: SafeIdSchema,
+  isCustom: z.boolean().optional(),
+  customCss: z.string().optional()
+});
+var PaletteSchema = z.object({
+  id: SafeIdSchema,
+  name: z.string().min(1),
+  bg: HexColorSchema,
+  surface: HexColorSchema,
+  surface2: HexColorSchema,
+  text: HexColorSchema,
+  muted: HexColorSchema,
+  accent: HexColorSchema,
+  accent2: HexColorSchema,
+  success: HexColorSchema,
+  danger: HexColorSchema,
+  border: HexColorSchema
+});
+var FontPairMetaSchema = z.object({
+  id: SafeIdSchema,
+  name: z.string().min(1),
+  heading: z.string().min(1),
+  body: z.string().min(1),
+  mono: z.string().min(1).optional(),
+  headingWeight: z.number().int().min(100).max(900),
+  bodyWeight: z.number().int().min(100).max(900),
+  tracking: z.string().min(1)
+});
+var BlueprintSchema = z.object({
+  id: SafeIdSchema,
+  name: z.string().min(1),
+  group: z.enum([
+    "Product UI",
+    "Presentation & Story",
+    "Marketing",
+    "Industry Homepages"
+  ]),
+  tagline: z.string().min(1),
+  deliverable: z.string().min(1),
+  interactive: z.boolean(),
+  defaults: z.object({
+    palette: z.object({
+      bg: CssColorSchema,
+      surface: CssColorSchema,
+      surface2: CssColorSchema,
+      text: CssColorSchema,
+      muted: CssColorSchema,
+      accent: CssColorSchema,
+      accent2: CssColorSchema,
+      success: CssColorSchema,
+      danger: CssColorSchema,
+      border: CssColorSchema
+    }).partial(),
+    fontId: SafeIdSchema,
+    geometry: GeometrySchema,
+    motion: MotionSchema
+  }),
+  defaultDirection: z.string().min(1),
+  unique: z.object({
+    required: z.string().min(1),
+    contentPrep: z.string().optional(),
+    layout: z.string().optional(),
+    extras: z.string().optional(),
+    acceptance: z.array(z.string().min(1)).min(1)
+  }),
+  blocks: z.array(z.enum(["A", "B", "C", "D", "E"])).min(1),
+  placeholders: z.array(z.enum(["PROJECT", "AUDIENCE", "APPROVED_CONTENT", "BRAND_RULES"])).min(1),
+  renderer: z.string().min(1)
+});
+
+// core/search.ts
+function tokenizeQuery(raw) {
+  return raw.toLowerCase().split(/[^a-z0-9]+/).map((t) => t.trim()).filter((t) => t.length >= 2);
+}
+function searchStyles(index2, query, opts = {}) {
+  const limit = Math.min(Math.max(Math.floor(opts.limit ?? 5), 1), 10);
+  const tokens = tokenizeQuery(query);
+  const normalizedQuery = query.trim().toLowerCase();
+  let pool = index2.dataset.styles;
+  if (opts.family) {
+    const fam = opts.family.trim().toLowerCase();
+    pool = pool.filter((s) => s.category.toLowerCase().includes(fam));
+  }
+  if (tokens.length === 0 && !normalizedQuery) {
+    return {
+      results: [],
+      hint: 'Provide a descriptive keyword (e.g. "fintech dashboard", "luxury serif", "retro terminal") or call list_styles.'
+    };
+  }
+  const scored = [];
+  for (const s of pool) {
+    const nameL = s.name.toLowerCase();
+    const slugL = s.id.toLowerCase();
+    const familyL = s.category.toLowerCase();
+    const taglineL = s.tagline.toLowerCase();
+    const bestForL = s.best_for_text.toLowerCase();
+    const whatL = s.what_it_means.toLowerCase();
+    const movesL = s.signature_moves.join(" ").toLowerCase();
+    const rulesL = s.rules.join(" ").toLowerCase();
+    const typefacesL = s.typefaces.join(" ").toLowerCase();
+    let score = 0;
+    let matchedTokens = 0;
+    if (normalizedQuery.length >= 2) {
+      if (slugL === normalizedQuery || nameL === normalizedQuery) score += 30;
+      else if (nameL.includes(normalizedQuery)) score += 14;
+      if (bestForL.includes(normalizedQuery)) score += 10;
+      if (taglineL.includes(normalizedQuery)) score += 8;
+    }
+    for (const tok of tokens) {
+      let tokScore = 0;
+      if (slugL === tok || nameL === tok) tokScore += 16;
+      else if (nameL.includes(tok) || slugL.includes(tok)) tokScore += 10;
+      if (bestForL.includes(tok)) tokScore += 7;
+      if (taglineL.includes(tok)) tokScore += 6;
+      if (whatL.includes(tok)) tokScore += 4;
+      if (movesL.includes(tok) || rulesL.includes(tok)) tokScore += 3;
+      if (typefacesL.includes(tok)) tokScore += 3;
+      if (familyL.includes(tok)) tokScore += 2;
+      if (tokScore > 0) {
+        matchedTokens += 1;
+        score += tokScore;
+      }
+    }
+    if (score > 0 && (matchedTokens > 0 || tokens.length === 0)) {
+      if (tokens.length > 1 && matchedTokens === tokens.length) {
+        score += 8;
+      }
+      scored.push({ style: s, score });
+    }
+  }
+  scored.sort((a, b) => b.score - a.score || a.style.numId.localeCompare(b.style.numId));
+  const results = scored.slice(0, limit).map(({ style: s, score }) => ({
+    numId: s.numId,
+    id: s.id,
+    name: s.name,
+    family: s.category,
+    tagline: s.tagline,
+    best_for: s.best_for_text,
+    palette: s.paletteHexes,
+    typefaces: s.typefaces,
+    score
+  }));
+  if (results.length === 0) {
+    return {
+      results: [],
+      hint: `No styles matched "${query.trim()}". Try broader keywords (e.g. "minimal", "dashboard", "retro", "editorial") or call list_styles to browse all 28 styles.`
+    };
+  }
+  return { results };
+}
+var MOOD_FONT_MAP = [
+  { keywords: ["luxury", "editorial", "magazine", "serif", "heritage", "elegant", "fashion"], fontIds: ["playfair-editorial", "cinzel-luxury", "source-serif-literary", "fraunces-warm"] },
+  { keywords: ["minimal", "clean", "swiss", "saas", "modern", "bento", "product"], fontIds: ["inter-modern", "plus-jakarta", "dm-sans", "outfit-contemporary"] },
+  { keywords: ["bold", "brutal", "brutalist", "loud", "punchy", "expressive", "maximal", "y2k"], fontIds: ["syne-expressive", "bricolage-punchy", "space-grotesk"] },
+  { keywords: ["retro", "terminal", "code", "developer", "cyber", "arcade", "pixel", "mono"], fontIds: ["jetbrains-terminal", "ibm-plex-retro", "pixel-arcade", "space-grotesk"] },
+  { keywords: ["warm", "organic", "boho", "wabi", "craft", "friendly", "playful"], fontIds: ["fraunces-warm", "dm-sans", "bricolage-punchy"] }
+];
+function suggestFontPairings(index2, styleIdOrMood) {
+  const byStyle = resolveStyleEntry(index2, styleIdOrMood);
+  if (byStyle) {
+    const defaultFont = index2.fontsById.get(byStyle.defaults.fontId);
+    const tokens2 = tokenizeQuery(`${byStyle.category} ${byStyle.name} ${byStyle.typefaces.join(" ")}`);
+    const relatedIds = /* @__PURE__ */ new Set();
+    for (const rule of MOOD_FONT_MAP) {
+      if (rule.keywords.some((k) => tokens2.some((t) => t.includes(k) || k.includes(t)))) {
+        rule.fontIds.forEach((id) => relatedIds.add(id));
+      }
+    }
+    const alternatives = Array.from(relatedIds).filter((id) => id !== byStyle.defaults.fontId).map((id) => index2.fontsById.get(id)).filter((f) => Boolean(f)).slice(0, 4);
+    return {
+      matchedBy: "style",
+      style: { id: byStyle.id, name: byStyle.name, defaultFontId: byStyle.defaults.fontId },
+      primary: defaultFont ? [defaultFont] : [],
+      alternatives
+    };
+  }
+  const tokens = tokenizeQuery(styleIdOrMood);
+  const scoredFonts = /* @__PURE__ */ new Map();
+  for (const rule of MOOD_FONT_MAP) {
+    const hits = rule.keywords.filter((k) => tokens.some((t) => t.includes(k) || k.includes(t))).length;
+    if (hits > 0) {
+      rule.fontIds.forEach((id, idx) => {
+        scoredFonts.set(id, (scoredFonts.get(id) ?? 0) + hits * 10 - idx);
+      });
+    }
+  }
+  for (const font of index2.dataset.fonts) {
+    const hay = `${font.id} ${font.name} ${font.heading} ${font.body}`.toLowerCase();
+    for (const t of tokens) {
+      if (hay.includes(t)) {
+        scoredFonts.set(font.id, (scoredFonts.get(font.id) ?? 0) + 8);
+      }
+    }
+  }
+  const ranked = Array.from(scoredFonts.entries()).sort((a, b) => b[1] - a[1]).map(([id]) => index2.fontsById.get(id)).filter((f) => Boolean(f));
+  if (ranked.length === 0) {
+    return {
+      matchedBy: "mood",
+      primary: [],
+      alternatives: [],
+      hint: `No font pairings matched "${styleIdOrMood.trim()}". Try a style slug (e.g. "editorial-design") or mood ("minimal", "luxury", "retro", "bold", "warm"), or call list_font_pairs.`
+    };
+  }
+  return {
+    matchedBy: "mood",
+    primary: ranked.slice(0, 2),
+    alternatives: ranked.slice(2, 5)
+  };
+}
+
+// core/mcpServer.ts
+var MAX_RESPONSE_BYTES = 48 * 1024;
+var READ_ONLY_ANNOTATIONS = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false
+};
+var SafeTextQuerySchema = z2.string().trim().min(1).max(200);
+var SafeOptionalFamilySchema = z2.string().trim().min(1).max(60).optional();
+var SafeMoodOrIdSchema = z2.string().trim().min(1).max(80).regex(/^[a-zA-Z0-9\s-]+$/, "Only letters, numbers, spaces, and hyphens are allowed");
+function formatResponse(payload) {
+  const raw = typeof payload === "string" ? payload : JSON.stringify(payload, null, 2);
+  const encoder = new TextEncoder();
+  if (encoder.encode(raw).length <= MAX_RESPONSE_BYTES) {
+    return { content: [{ type: "text", text: raw }] };
+  }
+  const notice = "\n\n[Truncated: response exceeded ~50 KB limit. Narrow your query or inspect individual items.]";
+  const maxChars = Math.max(1e3, MAX_RESPONSE_BYTES - notice.length - 128);
+  return {
+    content: [{ type: "text", text: raw.slice(0, maxChars) + notice }]
+  };
+}
+function errorResult(message) {
+  const safe = message.replace(/[A-Za-z]:\\[^\s]+|\/[^\s]+\/[^\s]+/g, "[path]").slice(0, 300);
+  return {
+    isError: true,
+    content: [{ type: "text", text: safe }]
+  };
+}
+function createDesignListMcpServer(index2, options = {}) {
+  const studioBaseUrl2 = options.studioBaseUrl ?? "https://stylelab.pages.dev/";
+  const server = new McpServer(
+    {
+      name: "ui-design-engine",
+      version: options.version ?? "2.0.0"
+    },
+    {
+      capabilities: {
+        tools: {},
+        resources: {},
+        prompts: {}
+      }
+    }
+  );
+  server.registerTool(
+    "open_in_studio",
+    {
+      title: "Open in DesignList Studio",
+      description: "Build a validated deep-link URL to open the interactive DesignList Studio pre-loaded with a style, palette, font pair, radius, motion, and optional blueprint.",
+      inputSchema: z2.object({
+        s: SafeIdSchema.max(64).optional().describe('Style ID or slug (e.g. "bento-grid")'),
+        p: SafeIdSchema.max(64).optional().describe('Palette ID (e.g. "bento-midnight")'),
+        f: SafeIdSchema.max(64).optional().describe('Font pair ID (e.g. "plus-jakarta")'),
+        r: z2.number().min(0).max(64).optional().describe("Corner radius in px (0-64)"),
+        m: z2.enum(["none", "subtle", "expressive"]).optional().describe("Motion preset"),
+        b: SafeIdSchema.max(64).optional().describe('Blueprint ID (e.g. "workspace-dashboard")')
+      }),
+      annotations: READ_ONLY_ANNOTATIONS
+    },
+    async ({ s, p, f, r, m, b }) => {
+      try {
+        const style = s ? resolveStyleEntry(index2, s) : index2.dataset.styles[0];
+        if (s && !style) {
+          return errorResult(`Unknown style "${s}". Call list_styles to see valid style IDs.`);
+        }
+        const resolvedStyle = style ?? index2.dataset.styles[0];
+        const paletteId = p ?? resolvedStyle.defaults.paletteId;
+        if (!index2.palettesById.has(paletteId)) {
+          return errorResult(`Unknown palette "${paletteId}". Call list_palettes to see valid IDs.`);
+        }
+        const fontId = f ?? resolvedStyle.defaults.fontId;
+        if (!index2.fontsById.has(fontId)) {
+          return errorResult(`Unknown font pair "${fontId}". Call list_font_pairs to see valid IDs.`);
+        }
+        if (b && !index2.blueprintsById.has(b)) {
+          return errorResult(`Unknown blueprint "${b}". Call list_blueprints to see valid IDs.`);
+        }
+        const radius = r !== void 0 ? Math.min(Math.max(Math.round(r), 0), 64) : resolvedStyle.defaults.geometry.radius;
+        const motion = m ?? "subtle";
+        const url = buildStudioUrl(
+          {
+            styleId: resolvedStyle.id,
+            paletteId,
+            fontId,
+            radius,
+            motion,
+            blueprintId: b
+          },
+          studioBaseUrl2
+        );
+        return formatResponse({
+          url,
+          params: { s: resolvedStyle.id, p: paletteId, f: fontId, r: radius, m: motion, b: b ?? null },
+          note: "Open this URL in a browser to inspect and customize the theme live."
+        });
+      } catch (err) {
+        return errorResult(err.message);
+      }
+    }
+  );
+  server.registerTool(
+    "list_styles",
+    {
+      title: "List Design Styles",
+      description: "List the 28 UI design styles with compact summaries (numId, id/slug, family, tagline, best_for, palette).",
+      inputSchema: z2.object({
+        family: SafeOptionalFamilySchema.describe(
+          "Optional family filter: Clean & Structured, Soft & Tactile, Bold & Expressive, Retro & Digital, or Artful & Heritage"
+        )
+      }),
+      annotations: READ_ONLY_ANNOTATIONS
+    },
+    async ({ family }) => {
+      let items = index2.dataset.catalog;
+      if (family) {
+        const needle = family.toLowerCase();
+        items = items.filter((c) => c.family.toLowerCase().includes(needle));
+      }
+      const compact = items.map((c) => ({
+        numId: c.id,
+        id: c.slug,
+        name: c.name,
+        family: c.family,
+        tagline: c.tagline,
+        best_for: c.best_for,
+        palette: c.palette
+      }));
+      return formatResponse({ count: compact.length, styles: compact });
+    }
+  );
+  server.registerTool(
+    "get_style",
+    {
+      title: "Get Design Style",
+      description: "Get complete design details, default tokens, palette, typefaces, signature moves, and prompt template for a style by numeric ID or slug.",
+      inputSchema: z2.object({
+        id: SafeIdSchema.max(64).describe('Style 2-digit ID or slug (e.g. "01", "bento-grid")')
+      }),
+      annotations: READ_ONLY_ANNOTATIONS
+    },
+    async ({ id }) => {
+      const style = resolveStyleEntry(index2, id);
+      if (!style) {
+        return errorResult(`Style "${id}" not found. Call list_styles to browse all 28 styles.`);
+      }
+      return formatResponse(style);
+    }
+  );
+  server.registerTool(
+    "search_styles",
+    {
+      title: "Search Design Styles",
+      description: "Tokenized scored search across style names, taglines, descriptions, signature moves, typefaces, and best-for domains. Returns empty list + hint when nothing matches.",
+      inputSchema: z2.object({
+        query: SafeTextQuerySchema.describe("Search keywords or product description"),
+        family: SafeOptionalFamilySchema.describe("Optional family filter"),
+        limit: z2.number().int().min(1).max(10).optional().describe("Max results (1-10, default 5)")
+      }),
+      annotations: READ_ONLY_ANNOTATIONS
+    },
+    async ({ query, family, limit }) => {
+      const clampedLimit = Math.min(Math.max(Math.floor(limit ?? 5), 1), 10);
+      const outcome = searchStyles(index2, query, { family, limit: clampedLimit });
+      return formatResponse(outcome);
+    }
+  );
+  server.registerTool(
+    "list_palettes",
+    {
+      title: "List Color Palettes",
+      description: "List all curated DesignList color palettes and their semantic hex tokens.",
+      inputSchema: z2.object({}),
+      annotations: READ_ONLY_ANNOTATIONS
+    },
+    async () => {
+      return formatResponse({ count: index2.dataset.palettes.length, palettes: index2.dataset.palettes });
+    }
+  );
+  server.registerTool(
+    "list_font_pairs",
+    {
+      title: "List Font Pairings",
+      description: "List all available typography pairings (heading, body, mono, weights, tracking).",
+      inputSchema: z2.object({}),
+      annotations: READ_ONLY_ANNOTATIONS
+    },
+    async () => {
+      return formatResponse({ count: index2.dataset.fonts.length, fontPairs: index2.dataset.fonts });
+    }
+  );
+  server.registerTool(
+    "suggest_font_pairings",
+    {
+      title: "Suggest Font Pairings",
+      description: 'Suggest typography pairings for a given style ID/slug or aesthetic mood (e.g. "editorial-design", "luxury", "minimal", "retro terminal").',
+      inputSchema: z2.object({
+        styleIdOrMood: SafeMoodOrIdSchema.describe("Style ID/slug or mood keywords")
+      }),
+      annotations: READ_ONLY_ANNOTATIONS
+    },
+    async ({ styleIdOrMood }) => {
+      const suggestion = suggestFontPairings(index2, styleIdOrMood);
+      return formatResponse(suggestion);
+    }
+  );
+  server.registerTool(
+    "list_blueprints",
+    {
+      title: "List Real-World Blueprints",
+      description: "List all real-world UI blueprints (Product UI, Presentation & Story, Marketing, Industry Homepages) with defaults and deliverables.",
+      inputSchema: z2.object({}),
+      annotations: READ_ONLY_ANNOTATIONS
+    },
+    async () => {
+      const compact = index2.dataset.blueprints.map((bp) => ({
+        id: bp.id,
+        name: bp.name,
+        group: bp.group,
+        tagline: bp.tagline,
+        deliverable: bp.deliverable,
+        interactive: bp.interactive,
+        defaults: {
+          fontId: bp.defaults.fontId,
+          geometry: bp.defaults.geometry,
+          motion: bp.defaults.motion
+        },
+        placeholders: bp.placeholders
+      }));
+      return formatResponse({ count: compact.length, blueprints: compact });
+    }
+  );
+  server.registerTool(
+    "compose_design_system",
+    {
+      title: "Compose Design System",
+      description: "Merge a style, optional palette, font pair, blueprint, radius, and motion into tokens JSON, CSS variables, Tailwind config, a ready-to-paste AI prompt, and a Studio deep link.",
+      inputSchema: z2.object({
+        styleId: SafeIdSchema.max(64).describe("Style 2-digit ID or slug"),
+        paletteId: SafeIdSchema.max(64).optional().describe("Optional palette ID override"),
+        fontPairId: SafeIdSchema.max(64).optional().describe("Optional font pair ID override"),
+        blueprintId: SafeIdSchema.max(64).optional().describe("Optional blueprint ID"),
+        radius: z2.number().min(0).max(64).optional().describe("Optional border radius (0-64px)"),
+        motion: z2.enum(["none", "subtle", "expressive"]).optional().describe("Optional motion preset")
+      }),
+      annotations: READ_ONLY_ANNOTATIONS
+    },
+    async ({ styleId, paletteId, fontPairId, blueprintId, radius, motion }) => {
+      try {
+        const composed = composeDesignSystem(index2, {
+          styleId,
+          paletteId,
+          fontPairId,
+          blueprintId,
+          radius,
+          motion,
+          studioBaseUrl: studioBaseUrl2
+        });
+        return formatResponse(composed);
+      } catch (err) {
+        return errorResult(err.message);
+      }
+    }
+  );
+  server.registerTool(
+    "compose_bento",
+    {
+      title: "Compose Bento Grid",
+      description: "Generate a modular Bento Grid layout blueprint and Tailwind CSS classes using the chosen style and palette tokens (never hardcoded colors).",
+      inputSchema: z2.object({
+        title: z2.string().trim().min(1).max(120).optional().describe("Section or dashboard title"),
+        styleId: SafeIdSchema.max(64).optional().describe("Style ID or slug (defaults to bento-grid)"),
+        paletteId: SafeIdSchema.max(64).optional().describe("Optional palette ID override"),
+        cards: z2.array(
+          z2.object({
+            title: z2.string().trim().min(1).max(120),
+            type: z2.enum(["hero", "wide_metric", "tall_preview", "compact_badge"]),
+            description: z2.string().trim().max(300).optional()
+          })
+        ).min(1).max(24).describe("Cards to place into the Bento grid (1-24)")
+      }),
+      annotations: READ_ONLY_ANNOTATIONS
+    },
+    async ({ title, styleId, paletteId, cards }) => {
+      try {
+        const result = composeBentoBoard(index2, { title, styleId, paletteId, cards });
+        return formatResponse(result);
+      } catch (err) {
+        return errorResult(err.message);
+      }
+    }
+  );
+  server.registerTool(
+    "get_audit_rubric",
+    {
+      title: "Get Senior UI Audit Rubric",
+      description: "Retrieve one of the 4 senior-level UI/UX audit rubrics: better-interface, accessibility-review, find-animation-opportunities, or bento-board-ui.",
+      inputSchema: z2.object({
+        rubric_id: RubricIdSchema.describe("Audit rubric ID")
+      }),
+      annotations: READ_ONLY_ANNOTATIONS
+    },
+    async ({ rubric_id }) => {
+      const rubric = index2.rubricsById.get(rubric_id);
+      if (!rubric) {
+        return errorResult(`Rubric "${rubric_id}" not found.`);
+      }
+      return formatResponse(rubric);
+    }
+  );
+  server.registerResource(
+    "catalog",
+    "designlist://catalog",
+    {
+      title: "DesignList Style Catalog",
+      description: "Compact index of all 28 UI design styles",
+      mimeType: "application/json"
+    },
+    async (uri) => ({
+      contents: [
+        {
+          uri: uri.href,
+          mimeType: "application/json",
+          text: JSON.stringify(index2.dataset.catalog, null, 2)
+        }
+      ]
+    })
+  );
+  const styleTemplate = new ResourceTemplate("designlist://styles/{id}", {
+    list: async () => ({
+      resources: index2.dataset.styles.map((s) => ({
+        uri: `designlist://styles/${s.id}`,
+        name: s.name,
+        title: `${s.numId} \u2014 ${s.name}`,
+        description: s.tagline,
+        mimeType: "application/json"
+      }))
+    }),
+    complete: {
+      id: async (value) => {
+        const needle = value.toLowerCase();
+        return index2.dataset.styles.map((s) => s.id).filter((id) => id.startsWith(needle)).slice(0, 20);
+      }
+    }
+  });
+  server.registerResource(
+    "style-detail",
+    styleTemplate,
+    {
+      title: "DesignList Style Definition",
+      description: "Full tokens, rules, palette, typography, and prompt template for a style",
+      mimeType: "application/json"
+    },
+    async (uri, variables) => {
+      const rawId = Array.isArray(variables.id) ? variables.id[0] : variables.id;
+      const parsed = SafeIdSchema.max(64).safeParse(rawId);
+      if (!parsed.success) {
+        throw new Error("Invalid style resource ID");
+      }
+      const style = resolveStyleEntry(index2, parsed.data);
+      if (!style) {
+        throw new Error(`Style "${parsed.data}" not found`);
+      }
+      return {
+        contents: [
+          {
+            uri: uri.href,
+            mimeType: "application/json",
+            text: JSON.stringify(style, null, 2)
+          }
+        ]
+      };
+    }
+  );
+  server.registerPrompt(
+    "build-dashboard-in-style",
+    {
+      title: "Build Dashboard in Style",
+      description: "Generate a complete prompt and token spec to build a workspace dashboard in a chosen DesignList style.",
+      argsSchema: z2.object({
+        styleId: SafeIdSchema.max(64).describe('Style ID or slug (e.g. "bento-grid", "swiss-design")'),
+        projectName: z2.string().trim().min(1).max(100).optional().describe("Product or project name")
+      })
+    },
+    async ({ styleId, projectName }) => {
+      const style = resolveStyleEntry(index2, styleId) ?? index2.dataset.styles[0];
+      const composed = composeDesignSystem(index2, {
+        styleId: style.id,
+        blueprintId: "workspace-dashboard",
+        studioBaseUrl: studioBaseUrl2
+      });
+      const label = projectName?.trim() || "[PROJECT]";
+      return {
+        messages: [
+          {
+            role: "user",
+            content: {
+              type: "text",
+              text: `${composed.prompt.replace("[PROJECT]", label)}
+
+## CSS Variables
+\`\`\`css
+${composed.cssVariables}
+\`\`\``
+            }
+          }
+        ]
+      };
+    }
+  );
+  server.registerPrompt(
+    "build-landing-page-in-style",
+    {
+      title: "Build Landing Page in Style",
+      description: "Generate a launch-page prompt and token spec for a chosen DesignList style.",
+      argsSchema: z2.object({
+        styleId: SafeIdSchema.max(64).describe('Style ID or slug (e.g. "minimalism", "neo-brutalism")'),
+        projectName: z2.string().trim().min(1).max(100).optional().describe("Product or brand name")
+      })
+    },
+    async ({ styleId, projectName }) => {
+      const style = resolveStyleEntry(index2, styleId) ?? index2.dataset.styles[0];
+      const composed = composeDesignSystem(index2, {
+        styleId: style.id,
+        blueprintId: "launch-page",
+        studioBaseUrl: studioBaseUrl2
+      });
+      const label = projectName?.trim() || "[PROJECT]";
+      return {
+        messages: [
+          {
+            role: "user",
+            content: {
+              type: "text",
+              text: `${composed.prompt.replace("[PROJECT]", label)}
+
+## Style Prompt Template
+${composed.stylePromptTemplate}`
+            }
+          }
+        ]
+      };
+    }
+  );
+  server.registerPrompt(
+    "audit-ui-with-rubric",
+    {
+      title: "Audit UI with Senior Rubric",
+      description: "Apply one of the 4 DesignList audit rubrics to review an existing interface.",
+      argsSchema: z2.object({
+        rubricId: RubricIdSchema.describe("Audit rubric ID")
+      })
+    },
+    async ({ rubricId }) => {
+      const rubric = index2.rubricsById.get(rubricId);
+      return {
+        messages: [
+          {
+            role: "user",
+            content: {
+              type: "text",
+              text: `Audit the UI strictly using the "${rubric?.name ?? rubricId}" rubric below:
+
+\`\`\`json
+${JSON.stringify(rubric, null, 2)}
+\`\`\``
+            }
+          }
+        ]
+      };
+    }
+  );
+  return server;
+}
+
+// server/src/index.ts
+function getStudioBaseUrl() {
+  const raw = process.env.DESIGNLIST_STUDIO_URL;
+  if (!raw) return "https://stylelab.pages.dev/";
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:" && parsed.hostname === "localhost") {
+      return parsed.toString();
+    }
+  } catch {
+  }
+  console.error("Invalid DESIGNLIST_STUDIO_URL ignored; using default Studio URL.");
+  return "https://stylelab.pages.dev/";
+}
+var index = getDefaultIndex();
+var studioBaseUrl = getStudioBaseUrl();
+var handle = serveStdio(
+  () => createDesignListMcpServer(index, { studioBaseUrl }),
+  {
+    onerror: (err) => {
+      console.error("[ui-design-engine] Transport error:", err.message);
+    }
+  }
+);
+function shutdown() {
+  void handle.close().finally(() => process.exit(0));
+}
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);
+console.error(
+  `[ui-design-engine] stdio MCP server ready (${index.dataset.styles.length} styles, ${index.dataset.palettes.length} palettes, ${index.dataset.fonts.length} fonts, ${index.dataset.blueprints.length} blueprints).`
+);

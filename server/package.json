@@ -1,7 +1,7 @@
 {
   "name": "ui-design-engine-mcp",
-  "version": "1.0.0",
-  "description": "Model Context Protocol (MCP) server for 28 UI design styles, AI prompts, and Figma audit rubrics with zero-bloat progressive disclosure",
+  "version": "2.0.0",
+  "description": "Model Context Protocol (MCP) server for 28 UI design styles, design tokens, blueprints, and 4 senior UI audit rubrics",
   "type": "module",
   "main": "index.mjs",
   "bin": {
@@ -17,12 +17,12 @@
     "design-tokens",
     "bento-grid",
     "accessibility",
-    "figma",
     "tailwind"
   ],
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.6.1"
+    "@modelcontextprotocol/server": "2.4.0",
+    "zod": "4.6.7"
   }
 }
