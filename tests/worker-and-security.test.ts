@@ -268,7 +268,7 @@ describe('Cloudflare Worker remote /mcp and /api hardening', () => {
     expect(browserRes.headers.get('Link')).toContain('/mcp');
 
     const aiHeaderRes = await worker.fetch(
-      new Request('https://designlist.example/', { headers: { Accept: 'text/markdown, text/plain' } }),
+      new Request('https://designlist.example/', { headers: { Accept: 'text/markdown, text/html;q=0.8' } }),
       env
     );
     expect(aiHeaderRes.status).toBe(200);

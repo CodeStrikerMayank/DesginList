@@ -466,10 +466,16 @@ export default {
     if ((rawPath === '/' || rawPath === '/index.html') && (request.method === 'GET' || request.method === 'HEAD')) {
       const accept = (request.headers.get('Accept') ?? '').toLowerCase();
       const formatParam = url.searchParams.get('format')?.toLowerCase();
+      const mdIdx = accept.indexOf('text/markdown');
+      const txtIdx = accept.indexOf('text/plain');
+      const htmlIdx = accept.indexOf('text/html');
+      const prefersMarkdownOrText =
+        (mdIdx !== -1 && (htmlIdx === -1 || mdIdx < htmlIdx)) ||
+        (txtIdx !== -1 && htmlIdx === -1);
       const wantsMarkdownOrText =
         formatParam === 'llms' ||
         url.searchParams.get('ai') === '1' ||
-        ((accept.includes('text/markdown') || accept.includes('text/plain')) && !accept.includes('text/html'));
+        prefersMarkdownOrText;
 
       if (wantsMarkdownOrText) {
         const llmsReq = new Request(new URL('/llms-full.txt', url.origin), { method: request.method });

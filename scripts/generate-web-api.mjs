@@ -226,9 +226,16 @@ writeOut('llms.txt', llmsTxt);
 
 // 4. /llms-full.txt (complete reference for agents)
 const fullLines = [
-  '# DesignList — Complete AI Reference',
+  '# DesignList — Complete Modular AI Reference',
   '',
-  'Remote MCP endpoint: `/mcp` (stateless Streamable HTTP, read-only, POST only).',
+  'Remote MCP endpoint: `/mcp` (stateless Streamable HTTP, read-only, POST only, 14 tools including `explore_combinations`).',
+  'Studio URL Builder: `/?s={styleId}&p={paletteId}&f={fontId}&r={radius}&m={none|subtle|expressive}&b={blueprintId}`',
+  '',
+  '## Modular Design Policy (Non-Compulsory Presets)',
+  '',
+  '- Every style, palette, font pair, geometry preset, blueprint, and Bento layout below is a **modular starting recipe—never compulsory**.',
+  '- AI and humans may freely swap color hex tokens (`paletteOverrides`), tweak radius/gap/shadow/blur (`geometryOverrides`), adjust typography weights/tracking (`fontOverrides`), change Bento grid `columns` (`2–6`) or card `colSpan`/`rowSpan`, and add custom interactive features (`upgrades`).',
+  '- When asked to design UI, call `explore_combinations` (or browse styles/palettes/motions below), propose or blend the best starting combination, and upgrade it freely to fit the user\'s product.',
   '',
   `## Design Styles (${styles.length})`,
   '',
@@ -347,32 +354,50 @@ if (fs.existsSync(distIndexPath)) {
   const richNoscript = [
     '<noscript>',
     '      <main>',
-    '        <h1>DesignList / StyleLab — UI Design Studio &amp; AI Design Engine</h1>',
-    `        <p>Complete design library: ${styles.length} UI design styles, ${palettes.length} color palettes, ${fonts.length} typography pairs, ${blueprints.length} blueprints, ${motionEffects.length} auto-looping motion effects, and ${rubricIds.length} senior audit rubrics.</p>`,
-    '        <h2>AI Agent Endpoints (CORS enabled, read-only)</h2>',
+    '        <h1>DesignList / StyleLab — Modular UI Design Studio &amp; AI Design Engine</h1>',
+    `        <p>Complete modular UI &amp; motion library (${styles.length} design styles, ${palettes.length} color palettes, ${fonts.length} font pairs, ${geometry.length} geometry presets, ${blueprints.length} blueprints, ${motionEffects.length} auto-looping motion &amp; buffering effects, ${rubricIds.length} UI audit rubrics). Presets are non-compulsory starting points—humans and AI agents (including Gemini, ChatGPT, and Claude) can explore combinations and freely override colors, fonts, Bento columns/spans, animations, and upgrades.</p>`,
+    '        <h2>AI Agent Discovery &amp; Remote MCP (14 Read-Only Tools, CORS Enabled)</h2>',
     '        <ul>',
-    '          <li>Full AI Markdown Spec (paste/fetch directly): <a href="/llms-full.txt">/llms-full.txt</a> (or request <code>/?format=llms</code> / <code>Accept: text/markdown</code>)</li>',
-    '          <li>Compact AI Index: <a href="/llms.txt">/llms.txt</a></li>',
-    '          <li>Remote MCP (POST Streamable HTTP, 14 tools): <code>/mcp</code> · Manifest: <a href="/.well-known/mcp.json">/.well-known/mcp.json</a></li>',
+    '          <li>Full AI Markdown Spec (single-fetch friendly): <a href="/llms-full.txt">/llms-full.txt</a> (or <code>/?format=llms</code> / <code>Accept: text/markdown</code>)</li>',
+    '          <li>Compact Discovery Index: <a href="/llms.txt">/llms.txt</a></li>',
+    '          <li>Remote MCP Endpoint (POST Streamable HTTP, 14 tools incl. <code>explore_combinations</code>, modular <code>compose_design_system</code> &amp; <code>compose_bento</code>): <code>/mcp</code> · Manifest: <a href="/.well-known/mcp.json">/.well-known/mcp.json</a></li>',
     '          <li>OpenAPI 3.1 Spec: <a href="/openapi.json">/openapi.json</a></li>',
-    '          <li>Styles Catalog JSON: <a href="/api/v1/catalog.json">/api/v1/catalog.json</a></li>',
-    '          <li>Motion &amp; Transition Playbook JSON: <a href="/api/v1/motions.json">/api/v1/motions.json</a></li>',
-    '          <li>Palettes JSON: <a href="/api/v1/palettes.json">/api/v1/palettes.json</a></li>',
-    '          <li>Font Pairs JSON: <a href="/api/v1/fonts.json">/api/v1/fonts.json</a></li>',
-    '          <li>Blueprints JSON: <a href="/api/v1/blueprints.json">/api/v1/blueprints.json</a></li>',
+    '          <li>Styles Catalog JSON: <a href="/api/v1/catalog.json">/api/v1/catalog.json</a> | Palettes: <a href="/api/v1/palettes.json">/api/v1/palettes.json</a> | Fonts: <a href="/api/v1/fonts.json">/api/v1/fonts.json</a> | Geometry: <a href="/api/v1/geometry.json">/api/v1/geometry.json</a> | Blueprints: <a href="/api/v1/blueprints.json">/api/v1/blueprints.json</a> | Motions: <a href="/api/v1/motions.json">/api/v1/motions.json</a></li>',
+    '          <li>Interactive Deep-Link Builder: <code>/?s={styleId}&amp;p={paletteId}&amp;f={fontId}&amp;r={radius}&amp;m={none|subtle|expressive}&amp;b={blueprintId}</code></li>',
     '        </ul>',
-    `        <h2>${styles.length} Design Styles</h2>`,
+    `        <h2>${styles.length} Design Styles (Modular Starting Points)</h2>`,
     '        <ul>',
     ...styles.map(
       (s) =>
-        `          <li><strong>${escapeHtml(s.numId)} ${escapeHtml(s.name)}</strong> (<code>${escapeHtml(s.id)}</code>) — ${escapeHtml(s.tagline)} [<a href="/api/v1/styles/${escapeHtml(s.id)}.json">JSON</a>]</li>`
+        `          <li><strong>${escapeHtml(s.numId)} ${escapeHtml(s.name)}</strong> (<code>${escapeHtml(s.id)}</code>, ${escapeHtml(s.category)}) — ${escapeHtml(s.tagline)} | Default Palette: <code>${escapeHtml(s.defaults.paletteId)}</code> | Default Font: <code>${escapeHtml(s.defaults.fontId)}</code> | Best for: ${escapeHtml(s.best_for_text)} [<a href="/api/v1/styles/${escapeHtml(s.id)}.json">JSON</a>]</li>`
     ),
     '        </ul>',
-    `        <h2>${motionEffects.length} Motion &amp; Transition Effects</h2>`,
+    `        <h2>${palettes.length} Color Palettes (Exact Hex Tokens — Freely Overrideable)</h2>`,
+    '        <ul>',
+    ...palettes.map(
+      (p) =>
+        `          <li><strong>${escapeHtml(p.name)}</strong> (<code>${escapeHtml(p.id)}</code>): bg=${escapeHtml(p.bg)}, surface=${escapeHtml(p.surface)}, text=${escapeHtml(p.text)}, muted=${escapeHtml(p.muted)}, accent=${escapeHtml(p.accent)}, accent2=${escapeHtml(p.accent2)}, border=${escapeHtml(p.border)}</li>`
+    ),
+    '        </ul>',
+    `        <h2>${fonts.length} Typography Font Pairs</h2>`,
+    '        <ul>',
+    ...fonts.map(
+      (f) =>
+        `          <li><strong>${escapeHtml(f.name)}</strong> (<code>${escapeHtml(f.id)}</code>): heading=${escapeHtml(f.heading)} (weight ${Number(f.headingWeight)}, tracking ${escapeHtml(f.tracking)}); body=${escapeHtml(f.body)} (weight ${Number(f.bodyWeight)})</li>`
+    ),
+    '        </ul>',
+    `        <h2>${blueprints.length} Real-World UI Blueprints (Non-Compulsory Structures)</h2>`,
+    '        <ul>',
+    ...blueprints.map(
+      (b) =>
+        `          <li><strong>${escapeHtml(b.name)}</strong> (<code>${escapeHtml(b.id)}</code>, ${escapeHtml(b.group)}): ${escapeHtml(b.tagline)} — deliverable: ${escapeHtml(b.deliverable)}</li>`
+    ),
+    '        </ul>',
+    `        <h2>${motionEffects.length} Motion, Buffering &amp; Transition Effects</h2>`,
     '        <ul>',
     ...motionEffects.map(
       (m) =>
-        `          <li><code>${escapeHtml(m.id)}</code> — ${escapeHtml(m.name)} (${escapeHtml(m.category)}, ${escapeHtml(m.duration)})</li>`
+        `          <li><code>${escapeHtml(m.id)}</code> — ${escapeHtml(m.name)} (${escapeHtml(m.category)}, ${escapeHtml(m.trigger)}, ${escapeHtml(m.duration)}, ${escapeHtml(m.easing)}): ${escapeHtml(m.summary)}</li>`
     ),
     '        </ul>',
     '      </main>',

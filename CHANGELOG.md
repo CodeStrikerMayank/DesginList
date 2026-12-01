@@ -1,6 +1,18 @@
 # Changelog — DesignList (UI Design Studio & MCP Engine)
 
-All notable releases for [DesignList](https://github.com/CodeStrikerMayank/DesginList) ([Live Studio](https://desginlist.rexclave66.workers.dev/)), ordered from **latest (`v1.2.0`)** to **initial release (`v0.1.0`)**.
+All notable releases for [DesignList](https://github.com/CodeStrikerMayank/DesginList) ([Live Studio](https://desginlist.rexclave66.workers.dev/)), ordered from **latest (`v1.2.1`)** to **initial release (`v0.1.0`)**.
+
+---
+
+## [v1.2.1] — 2026-12-01 — Single-URL Gemini & AI Chatbot Catalog Exploration
+
+Enhanced root URL rendering and content negotiation so pasting `https://desginlist.rexclave66.workers.dev/` directly into Gemini, ChatGPT, Claude, or Perplexity exposes the entire modular library in one fetch.
+
+### AI & Chatbot URL Exploration
+- **Complete Self-Contained `<noscript>` Catalog (`scripts/generate-web-api.mjs`, `index.html`):**
+  - Expanded root HTML `<noscript>` fallback with all `28` styles + defaults, all `24` palettes with hex tokens, all `14` font stacks, all `8` blueprints, all `92` motion & buffering effects, all `14` MCP tools (including `explore_combinations`), URL builder syntax, and explicit non-compulsory modular rules.
+- **Improved `Accept` Header Content Negotiation (`worker/index.ts`, `tests/worker-and-security.test.ts`):**
+  - Root `/` now serves `/llms-full.txt` (`text/markdown`) cleanly whenever `text/markdown` is preferred ahead of `text/html` (e.g., `Accept: text/markdown, text/html;q=0.8`), while standard browsers receive HTML + `<noscript>` + HTTP `Link` discovery headers.
 
 ---
 
