@@ -407,6 +407,55 @@ Then: a row of three proof numbers, practice-area cards, and a contact footer.`,
     placeholders: ['PROJECT', 'AUDIENCE', 'APPROVED_CONTENT', 'BRAND_RULES'],
     renderer: 'LawFirmHome',
   },
+  {
+    id: 'spatial-led-systems',
+    name: '5 TEN Spatial LED Systems',
+    group: 'Industry Homepages',
+    tagline: 'Architecture written in sub-millimeter light.',
+    deliverable: 'a complete 3D spatial dark-canvas portfolio website',
+    interactive: true,
+    defaults: {
+      palette: {
+        bg: '#08090B',
+        surface: '#0F1116',
+        surface2: '#171B24',
+        text: '#F2F4F7',
+        muted: '#8E95A5',
+        accent: '#1EE3CF',
+        accent2: '#FF2A85',
+        success: '#1EE3CF',
+        danger: '#FF3B30',
+        border: '#1E232E',
+      },
+      fontId: 'space-grotesk',
+      geometry: {
+        radius: 2,
+        gap: 16,
+        borderWidth: 1,
+        shadow: 'none',
+        blur: 10,
+      },
+      motion: 'expressive',
+    },
+    defaultDirection: 'near-black charcoal (#08090B), restrained cyan volumetric light (#1EE3CF), off-white type (#F2F4F7), fine 1px structural dividers, geometric sans-serif paired with oversized 01/02/03 numerals.',
+    unique: {
+      required: `Build a continuous 3D dark-canvas camera journey inspired by architectural LED integration studios:
+1. Luminous Point-Cloud Tunnel Hero: translucent dark header with compact mark, floating section indicator, and WebGL/perspective glowing arc & bokeh particle tunnel tracking scroll progress.
+2. Three-Stage Process Narrative: 01 Consulting, 02 Design Engineering, 03 Execution & Installation with CAD schematic overlays and light transitions.
+3. Featured LED Installations: Virginia Capitol (Interactive LED Table), New Year's Eve Ball (Times Square), The Strauch Hypercube, and AMANT (Brooklyn, NY) with interactive hover/click spec inspection.
+4. Capabilities & BNY Workspace Film panel: Custom LED Hardware, Real-Time Media Servers, Structural Integration + optical darkroom film calibration card.
+5. Narrative Contact Ending: minimal 4-field project-inquiry form (Name, Organization, Email, Project Brief) framed by ambient particle falloff with no bloated corporate footer.`,
+      layout: 'Continuous vertical camera depth journey with 1px structural dividers, desktop side-by-side schematics, and responsive mobile stacking with reduced WebGL particle density.',
+      acceptance: [
+        'Centralize project data, process stages, and WebGL bounds cleanly in one editable config file (spatialLedConfig.ts).',
+        'Cap WebGL pixelRatio at <= 2, cut particle density on mobile viewports, support keyboard navigation (1-5 / Arrow keys), and provide a static atmospheric fallback for prefers-reduced-motion.',
+        'Treat colors, fonts, WebGL depth speed, and section blocks as modular baselines customizable to any brand.'
+      ],
+    },
+    blocks: ['A', 'B', 'D'],
+    placeholders: ['PROJECT', 'AUDIENCE', 'APPROVED_CONTENT', 'BRAND_RULES'],
+    renderer: 'SpatialLedShowcase',
+  },
 ];
 
 export function getBlueprintById(id: string): Blueprint | undefined {
@@ -420,12 +469,28 @@ export function getBlueprintsAsStyles(): import('@/types').StyleDef[] {
     category: 'Real-World Blueprints',
     tagline: bp.tagline,
     defaults: {
-      paletteId: bp.id === 'bento-features' ? 'bento-midnight' : bp.id === 'osteria-lume' ? 'wabi-sabi-tea' : bp.id === 'law-firm' ? 'editorial-sepia' : 'clean-paper',
+      paletteId:
+        bp.id === 'spatial-led-systems'
+          ? 'spatial-led-obsidian'
+          : bp.id === 'bento-features'
+          ? 'bento-midnight'
+          : bp.id === 'osteria-lume'
+          ? 'wabi-sabi-tea'
+          : bp.id === 'law-firm'
+          ? 'editorial-sepia'
+          : 'clean-paper',
       fontId: bp.defaults.fontId,
       geometry: bp.defaults.geometry,
     },
     rules: bp.unique.acceptance,
     bestFor: [bp.group, bp.deliverable],
-    variant: bp.id === 'bento-features' ? 'bento-grid' : bp.id === 'scroll-story' ? 'minimalism' : 'standard',
+    variant:
+      bp.id === 'spatial-led-systems'
+        ? 'cyberpunk'
+        : bp.id === 'bento-features'
+        ? 'bento-grid'
+        : bp.id === 'scroll-story'
+        ? 'minimalism'
+        : 'standard',
   }));
 }

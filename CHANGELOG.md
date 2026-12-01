@@ -1,6 +1,20 @@
 # Changelog — DesignList (UI Design Studio & MCP Engine)
 
-All notable releases for [DesignList](https://github.com/CodeStrikerMayank/DesginList) ([Live Studio](https://desginlist.rexclave66.workers.dev/)), ordered from **latest (`v1.2.2`)** to **initial release (`v0.1.0`)**.
+All notable releases for [DesignList](https://github.com/CodeStrikerMayank/DesginList) ([Live Studio](https://desginlist.rexclave66.workers.dev/)), ordered from **latest (`v1.3.0`)** to **initial release (`v0.1.0`)**.
+
+---
+
+## [v1.3.0] — 2026-12-01 — 5 TEN Spatial LED Systems (38th Template)
+
+Added the 38th template & 9th real-world interactive Blueprint (**`spatial-led-systems`**) plus a dedicated **Spatial LED Obsidian** (`#08090B` / `#1EE3CF` / `#FF2A85`) palette, inspired by 3D spatial dark-canvas LED architectural studios.
+
+### New 38th Template & Centralized Spatial Engine
+- **5 TEN — Immersive LED Systems (`src/components/blueprints/SpatialLedShowcase.tsx`, `src/data/spatialLedConfig.ts`):**
+  - **Luminous Point-Cloud Tunnel Hero:** Real WebGL `gl.POINTS` GLSL bokeh & depth-haze tunnel (with 2D perspective fallback), DPR capped at `<= 2`, reduced mobile particle count, interactive scroll depth scrubber, keyboard section navigation (`1–5`, `↑`/`↓`), and `prefers-reduced-motion` static fallback.
+  - **Three-Stage Process Narrative (`01 Consulting`, `02 Design Engineering`, `03 Execution & Installation`):** Oversized numerals paired with interactive wireframe CAD schematics and light angle sweeps.
+  - **Featured LED Installations & BNY Studio Panel:** Interactive inspection rows for *Virginia Capitol (Interactive LED Table)*, *New Year's Eve Ball (Times Square)*, *The Strauch Hypercube*, and *AMANT (Brooklyn, NY)*, custom capabilities, Brooklyn Navy Yard calibration film frame, and a 4-field minimal inquiry form.
+- **Registry, Palette & MCP Integration (`src/data/blueprints.ts`, `src/data/palettes.ts`, `BlueprintRenderer.tsx`):**
+  - Added palette #25 (`spatial-led-obsidian`) and Blueprint #9 (`spatial-led-systems`), bringing total pickable studio templates to `38` across HeroCarousel, Mix, Compare, Prototype, `/api/v1/blueprints.json`, `/llms-full.txt`, and `list_blueprints` MCP tool.
 
 ---
 

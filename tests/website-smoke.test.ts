@@ -15,6 +15,8 @@ import { AddDesignModal } from '@/components/styles/AddDesignModal';
 import { AiAccessModal } from '@/components/AiAccessModal';
 import { AdvancedDrawer } from '@/components/mix/AdvancedDrawer';
 import { BentoFeatures } from '@/components/blueprints/BentoFeatures';
+import { SpatialLedShowcase } from '@/components/blueprints/SpatialLedShowcase';
+import { getAllRegisteredStyles } from '@/data/styleRegistry';
 import { ThemeScope } from '@/theme/ThemeScope';
 import { exportCssVariables, exportTailwindConfig, exportShareUrl } from '@/theme/exporters';
 import { parseThemeFromUrl, parseModularBentoFromUrl } from '@/state/urlSync';
@@ -126,6 +128,17 @@ describe('Website store flows & full React render smoke check', () => {
     const drawerHtml = renderToStaticMarkup(React.createElement(AdvancedDrawer, { isOpen: true, onClose: () => {} }));
     expect(drawerHtml).toContain('Modular Token Mixer');
     expect(drawerHtml).toContain('Custom Color Tokens');
+
+    // 38th template: 5 TEN Spatial LED Systems blueprint & palette
+    expect(getAllRegisteredStyles()).toHaveLength(38);
+    const ledFullHtml = renderToStaticMarkup(React.createElement(SpatialLedShowcase));
+    expect(ledFullHtml).toContain('5 TEN');
+    expect(ledFullHtml).toContain('Virginia Capitol (Interactive LED Table)');
+    expect(ledFullHtml).toContain('The Strauch Hypercube');
+    expect(ledFullHtml).toContain('AMANT (Brooklyn, NY)');
+    expect(ledFullHtml).toContain('Building 77 — Brooklyn Navy Yard');
+    const ledCompactHtml = renderToStaticMarkup(React.createElement(SpatialLedShowcase, { compact: true }));
+    expect(ledCompactHtml).toContain('POINT-CLOUD TUNNEL');
 
     store.resetThemeOverrides();
     expect(useStore.getState().theme.paletteOverrides).toBeUndefined();

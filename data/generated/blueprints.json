@@ -441,5 +441,58 @@
       "layout": "Desktop: refined editorial columns. Mobile: stack everything cleanly.",
       "required": "Design a complete homepage for a law firm called Ashford & Reyes.\nHeader: firm name, links for Practice areas, Our team, Results and Insights, and a \"Free consultation\" button.\nHero:\n- Headline: \"Counsel that stands beside you, not above you\"\n- One sentence about employment, family and business law.\n- \"Book a consultation\" button and a \"See our results\" link.\nThen: a row of three proof numbers, practice-area cards, and a contact footer."
     }
+  },
+  {
+    "blocks": [
+      "A",
+      "B",
+      "D"
+    ],
+    "defaultDirection": "near-black charcoal (#08090B), restrained cyan volumetric light (#1EE3CF), off-white type (#F2F4F7), fine 1px structural dividers, geometric sans-serif paired with oversized 01/02/03 numerals.",
+    "defaults": {
+      "fontId": "space-grotesk",
+      "geometry": {
+        "blur": 10,
+        "borderWidth": 1,
+        "gap": 16,
+        "radius": 2,
+        "shadow": "none"
+      },
+      "motion": "expressive",
+      "palette": {
+        "accent": "#1EE3CF",
+        "accent2": "#FF2A85",
+        "bg": "#08090B",
+        "border": "#1E232E",
+        "danger": "#FF3B30",
+        "muted": "#8E95A5",
+        "success": "#1EE3CF",
+        "surface": "#0F1116",
+        "surface2": "#171B24",
+        "text": "#F2F4F7"
+      }
+    },
+    "deliverable": "a complete 3D spatial dark-canvas portfolio website",
+    "group": "Industry Homepages",
+    "id": "spatial-led-systems",
+    "interactive": true,
+    "name": "5 TEN Spatial LED Systems",
+    "placeholders": [
+      "PROJECT",
+      "AUDIENCE",
+      "APPROVED_CONTENT",
+      "BRAND_RULES"
+    ],
+    "renderer": "SpatialLedShowcase",
+    "tagline": "Architecture written in sub-millimeter light.",
+    "unique": {
+      "acceptance": [
+        "Centralize project data, process stages, and WebGL bounds cleanly in one editable config file (spatialLedConfig.ts).",
+        "Cap WebGL pixelRatio at <= 2, cut particle density on mobile viewports, support keyboard navigation (1-5 / Arrow keys), and provide a static atmospheric fallback for prefers-reduced-motion.",
+        "Treat colors, fonts, WebGL depth speed, and section blocks as modular baselines customizable to any brand."
+      ],
+      "layout": "Continuous vertical camera depth journey with 1px structural dividers, desktop side-by-side schematics, and responsive mobile stacking with reduced WebGL particle density.",
+      "required": "Build a continuous 3D dark-canvas camera journey inspired by architectural LED integration studios:\n1. Luminous Point-Cloud Tunnel Hero: translucent dark header with compact mark, floating section indicator, and WebGL/perspective glowing arc & bokeh particle tunnel tracking scroll progress.\n2. Three-Stage Process Narrative: 01 Consulting, 02 Design Engineering, 03 Execution & Installation with CAD schematic overlays and light transitions.\n3. Featured LED Installations: Virginia Capitol (Interactive LED Table), New Year's Eve Ball (Times Square), The Strauch Hypercube, and AMANT (Brooklyn, NY) with interactive hover/click spec inspection.\n4. Capabilities & BNY Workspace Film panel: Custom LED Hardware, Real-Time Media Servers, Structural Integration + optical darkroom film calibration card.\n5. Narrative Contact Ending: minimal 4-field project-inquiry form (Name, Organization, Email, Project Brief) framed by ambient particle falloff with no bloated corporate footer."
+    }
   }
 ]

@@ -7,6 +7,7 @@ import { LaunchPage } from './LaunchPage';
 import { BentoFeatures } from './BentoFeatures';
 import { RestaurantHome } from './RestaurantHome';
 import { LawFirmHome } from './LawFirmHome';
+import { SpatialLedShowcase } from './SpatialLedShowcase';
 import { Specimen } from '@/components/Specimen';
 
 interface BlueprintRendererProps {
@@ -35,6 +36,8 @@ export const BlueprintRenderer: React.FC<BlueprintRendererProps> = ({
       return <RestaurantHome compact={compact} />;
     case 'law-firm':
       return <LawFirmHome compact={compact} />;
+    case 'spatial-led-systems':
+      return <SpatialLedShowcase compact={compact} />;
     default:
       return <Specimen compact={compact} />;
   }

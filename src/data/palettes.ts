@@ -362,6 +362,21 @@ export const PALETTES: Palette[] = [
     danger: '#f87171',
     border: '#333333',
   },
+  // 25. Spatial LED Obsidian (Volumetric Dark Canvas + Cyan & Magenta Light)
+  {
+    id: 'spatial-led-obsidian',
+    name: 'Spatial LED Obsidian',
+    bg: '#08090B',
+    surface: '#0F1116',
+    surface2: '#171B24',
+    text: '#F2F4F7',
+    muted: '#8E95A5',
+    accent: '#1EE3CF',
+    accent2: '#FF2A85',
+    success: '#1EE3CF',
+    danger: '#FF3B30',
+    border: '#1E232E',
+  },
 ];
 
 // Validate all palettes meet WCAG AA (contrast >= 4.5 between bg and text)

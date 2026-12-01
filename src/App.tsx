@@ -7,6 +7,8 @@ import { EmblemLoader } from '@/components/intro/EmblemLoader';
 import { useIntroSeen } from '@/components/intro/useIntroSeen';
 import { CreatorSignature } from '@/components/CreatorSignature';
 import { MOTION_EFFECTS } from '@/data/motionPlaybook';
+import { PALETTES } from '@/data/palettes';
+import { BLUEPRINTS } from '@/data/blueprints';
 
 const MixStage = lazy(() =>
   import('@/components/mix/MixStage').then(m => ({ default: m.MixStage }))
@@ -246,8 +248,8 @@ export const App: React.FC = () => {
           <CreatorSignature variant="footer" />
           <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono">
             <span>28 Styles</span>
-            <span>24 Palettes</span>
-            <span>8 Blueprints</span>
+            <span>{PALETTES.length} Palettes</span>
+            <span>{BLUEPRINTS.length} Blueprints</span>
             <button
               onClick={() => setStage('motion')}
               className="text-white/50 hover:text-white transition-colors cursor-pointer"
