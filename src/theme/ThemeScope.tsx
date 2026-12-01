@@ -2,7 +2,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { Theme } from '@/types';
 import { getResolvedTheme, getThemeVariables } from './applyTheme';
 import { loadFontPair } from '@/data/fonts';
-import { sanitizeCss } from './sanitize';
+import { parseSafeCustomCss } from './sanitize';
 
 interface ThemeScopeProps {
   theme: Theme;
@@ -38,9 +38,8 @@ export const ThemeScope: React.FC<ThemeScopeProps> = ({
     };
   }, [theme.fontId]);
 
-  // Sanitize any custom CSS rules to prevent XSS / style injection
-  const safeCustomCss = useMemo(
-    () => sanitizeCss(styleDef.customCss),
+  const safeCustomStyles = useMemo(
+    () => parseSafeCustomCss(styleDef.customCss),
     [styleDef.customCss]
   );
 
@@ -51,18 +50,15 @@ export const ThemeScope: React.FC<ThemeScopeProps> = ({
       className={`theme-scope font-body ${className}`}
       style={{
         ...themeVars,
+        ...(safeCustomStyles as React.CSSProperties),
         ...style,
         opacity: fontLoaded ? 1 : 0.95,
-        transition: theme.motion === 'none' 
-          ? 'none' 
+        transition: theme.motion === 'none'
+          ? 'none'
           : 'background-color .3s ease, color .3s ease, border-color .3s ease, border-radius .3s ease, box-shadow .3s ease, opacity .2s ease',
       }}
     >
-      {safeCustomCss && (
-        <style dangerouslySetInnerHTML={{ __html: safeCustomCss }} />
-      )}
       {children}
     </Component>
   );
 };
-
