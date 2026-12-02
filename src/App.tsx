@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useStore } from '@/state/store';
 import { getResolvedTheme } from '@/theme/applyTheme';
+import { copyToClipboard } from '@/theme/exporters';
 import { HeroCarousel } from '@/components/carousel/HeroCarousel';
 import { EmblemLoader } from '@/components/intro/EmblemLoader';
 import { useIntroSeen } from '@/components/intro/useIntroSeen';
@@ -45,7 +46,7 @@ import {
 } from 'lucide-react';
 
 export const App: React.FC = () => {
-  const { stage, setStage, theme, bucket, applyThemeDirectly } = useStore();
+  const { stage, setStage, theme, bucket, styles, applyThemeDirectly } = useStore();
   const { palette } = getResolvedTheme(theme);
   const [copiedShare, setCopiedShare] = useState(false);
   const [showBucketMenu, setShowBucketMenu] = useState(false);
@@ -60,10 +61,20 @@ export const App: React.FC = () => {
     document.documentElement.style.setProperty('--active-accent', palette.accent);
   }, [palette.accent]);
 
-  const handleShare = () => {
-    navigator.clipboard.writeText(window.location.href);
-    setCopiedShare(true);
-    setTimeout(() => setCopiedShare(false), 2000);
+  useEffect(() => {
+    if (!showBucketMenu) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowBucketMenu(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showBucketMenu]);
+
+  const handleShare = async () => {
+    if (await copyToClipboard(window.location.href)) {
+      setCopiedShare(true);
+      setTimeout(() => setCopiedShare(false), 2000);
+    }
   };
 
   return (
@@ -109,7 +120,11 @@ export const App: React.FC = () => {
       {stage !== 'prototype' && (
         <header className="sticky top-0 z-40 w-full px-3 sm:px-8 py-2.5 sm:py-3 bg-[#090a0e]/85 backdrop-blur-xl border-b border-white/10 flex items-center justify-between gap-2 sm:gap-4">
           {/* Logo & Brand */}
-          <div className="flex items-center gap-2.5 cursor-pointer" onClick={() => setStage('pick')}>
+          <button
+            type="button"
+            onClick={() => setStage('pick')}
+            className="flex items-center gap-2.5 cursor-pointer text-left rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400"
+          >
             <div
               className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#14161f] border border-white/15 flex items-center justify-center shrink-0 relative"
               aria-hidden="true"
@@ -127,7 +142,7 @@ export const App: React.FC = () => {
                 Studio
               </span>
             </div>
-          </div>
+          </button>
 
           {/* Center Stage Navigation Tabs */}
           <nav aria-label="Studio stages" className="flex items-center gap-0.5 sm:gap-1 p-0.5 sm:p-1 rounded-full bg-white/5 border border-white/10 text-xs">
@@ -195,20 +210,21 @@ export const App: React.FC = () => {
                   ) : (
                     <div className="max-h-60 overflow-y-auto space-y-1.5">
                       {bucket.map((bTheme, i) => (
-                        <div
+                        <button
                           key={i}
+                          type="button"
                           onClick={() => {
                             applyThemeDirectly(bTheme);
                             setShowBucketMenu(false);
                           }}
-                          className="p-2 rounded-xl bg-white/5 hover:bg-white/10 cursor-pointer text-xs flex justify-between items-center transition-colors"
+                          className="w-full text-left p-2 rounded-xl bg-white/5 hover:bg-white/10 cursor-pointer text-xs flex justify-between items-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400"
                         >
                           <div>
                             <div className="font-bold">{bTheme.styleId}</div>
                             <div className="text-[10px] text-white/50">{bTheme.paletteId}</div>
                           </div>
                           <span className="text-[10px] text-white/75 font-mono">Load</span>
-                        </div>
+                        </button>
                       ))}
                     </div>
                   )}
@@ -247,7 +263,7 @@ export const App: React.FC = () => {
         <footer className="w-full py-4 px-6 text-center text-xs text-white/40 z-10 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-3 max-w-7xl mx-auto">
           <CreatorSignature variant="footer" />
           <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono">
-            <span>28 Styles</span>
+            <span>{styles.length} Templates</span>
             <span>{PALETTES.length} Palettes</span>
             <span>{BLUEPRINTS.length} Blueprints</span>
             <button

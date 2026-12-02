@@ -229,13 +229,7 @@ export const ThemeSchema = z.strictObject({
   styleId: SafeIdSchema,
   paletteId: SafeIdSchema,
   fontId: SafeIdSchema,
-  geometry: z.strictObject({
-    radius: z.number().finite().min(0).max(64),
-    gap: z.number().finite().min(0).max(64),
-    borderWidth: z.number().finite().min(0).max(16),
-    shadow: z.enum(['none', 'soft', 'hard', 'glow']),
-    blur: z.number().finite().min(0).max(64),
-  }),
+  geometry: GeometrySchema,
   motion: MotionSchema,
   locks: z.strictObject({
     style: z.boolean(),

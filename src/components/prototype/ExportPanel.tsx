@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Theme } from '@/types';
 import { 
+  copyToClipboard,
   exportCssVariables, 
   exportTailwindConfig, 
   exportJsonTheme, 
@@ -104,11 +105,12 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
     }
   };
 
-  const handleCopy = (text: string) => {
-    navigator.clipboard.writeText(text);
-    setCopied(true);
-    triggerConfetti();
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopy = async (text: string) => {
+    if (await copyToClipboard(text)) {
+      setCopied(true);
+      triggerConfetti();
+      setTimeout(() => setCopied(false), 2000);
+    }
   };
 
   const handleDownloadJson = () => {

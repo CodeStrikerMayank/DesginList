@@ -254,6 +254,12 @@ export const SpatialLedShowcase: React.FC<SpatialLedShowcaseProps> = ({ compact 
     return () => window.removeEventListener('scroll', onScroll);
   }, [compact]);
 
+  const scrollProgressRef = useRef(scrollProgress);
+
+  useEffect(() => {
+    scrollProgressRef.current = scrollProgress;
+  }, [scrollProgress]);
+
   // WebGL Point-Cloud Tunnel + 2D Perspective Atmospheric Fallback
   useEffect(() => {
     if (compact || typeof window === 'undefined') return;
@@ -350,7 +356,7 @@ export const SpatialLedShowcase: React.FC<SpatialLedShowcaseProps> = ({ compact 
           gl!.clearColor(0.031, 0.035, 0.043, 1.0);
           gl!.clear(gl!.COLOR_BUFFER_BIT);
           const elapsed = effectiveReducedMotion ? 0 : (now - startTime) * 0.001;
-          gl!.uniform1f(uScrollLoc, scrollProgress);
+          gl!.uniform1f(uScrollLoc, scrollProgressRef.current);
           gl!.uniform1f(uTimeLoc, elapsed);
           gl!.uniform1f(uAspectLoc, canvas.width / Math.max(1, canvas.height));
           gl!.uniform1f(uDprLoc, dpr);
@@ -365,9 +371,15 @@ export const SpatialLedShowcase: React.FC<SpatialLedShowcaseProps> = ({ compact 
         return () => {
           window.cancelAnimationFrame(animId);
           window.removeEventListener('resize', resize);
+          gl?.deleteBuffer(buf);
           gl?.deleteProgram(prog);
+          if (vs) gl?.deleteShader(vs);
+          if (fs) gl?.deleteShader(fs);
         };
       }
+      if (vs) gl.deleteShader(vs);
+      if (fs) gl.deleteShader(fs);
+      if (prog) gl.deleteProgram(prog);
     }
 
     // 2D Canvas atmospheric perspective fallback
@@ -382,6 +394,7 @@ export const SpatialLedShowcase: React.FC<SpatialLedShowcaseProps> = ({ compact 
       ctx.fillRect(0, 0, w, h);
 
       const elapsed = effectiveReducedMotion ? 0 : (now - startTime) * 0.001;
+      const progressNow = scrollProgressRef.current;
       const cx = w * 0.5;
       const cy = h * 0.52;
 
@@ -393,9 +406,9 @@ export const SpatialLedShowcase: React.FC<SpatialLedShowcaseProps> = ({ compact 
       ctx.fillRect(0, 0, w, h);
 
       for (const p of particles) {
-        const zNorm = (p.z - scrollProgress * 1.45 + elapsed * 0.03 + 10) % 1;
+        const zNorm = (p.z - progressNow * 1.45 + elapsed * 0.03 + 10) % 1;
         const depth = 0.1 + zNorm * 1.9;
-        const spin = p.angle + scrollProgress * 1.3;
+        const spin = p.angle + progressNow * 1.3;
         const px = cx + (Math.cos(spin) * p.ringRadius * w * 0.08) / depth;
         const py = cy + (Math.sin(spin) * p.ringRadius * h * 0.12) / depth;
         const r = Math.max(0.8, (p.size * dpr) / depth);
@@ -420,7 +433,7 @@ export const SpatialLedShowcase: React.FC<SpatialLedShowcaseProps> = ({ compact 
       window.cancelAnimationFrame(animId);
       window.removeEventListener('resize', resize);
     };
-  }, [compact, effectiveReducedMotion, scrollProgress]);
+  }, [compact, effectiveReducedMotion]);
 
   const activeInstallation =
     SPATIAL_LED_CONFIG.installations.find((p) => p.id === selectedProjectId) ??

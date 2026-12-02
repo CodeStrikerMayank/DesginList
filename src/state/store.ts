@@ -9,7 +9,6 @@ import {
   MAX_CUSTOM_IMPORT_BYTES
 } from '@/data/styleRegistry';
 import { ThemeSchema } from '../../core/schemas';
-import { STYLES as BUILTIN_STYLES } from '@/data/styles';
 import { PALETTES } from '@/data/palettes';
 import { FONT_PAIRS } from '@/data/fonts';
 import { GEOMETRY_PRESETS } from '@/data/geometry';
@@ -115,7 +114,7 @@ export interface StyleLabState {
   triggerMotionReplay: () => void;
 
   // Style Registry actions (for easy extensibility)
-  addCustomStyle: (newStyle: StyleDef) => void;
+  addCustomStyle: (newStyle: StyleDef) => boolean;
   deleteCustomStyle: (styleId: string) => void;
   importCustomStyles: (jsonStr: string) => { success: boolean; count: number; error?: string };
   resetCustomStyles: () => void;
@@ -210,14 +209,14 @@ export const useStore = create<StyleLabState>((set, get) => ({
   setBlueprint: (blueprintId: string | null) => {
     if (!blueprintId) {
       set({ blueprintId: null });
-      syncThemeToUrl(get().theme, null);
+      syncThemeToUrl(get().theme, null, get().modularBento);
       return;
     }
 
     const bp = getBlueprintById(blueprintId);
     if (!bp) {
       set({ blueprintId });
-      syncThemeToUrl(get().theme, blueprintId);
+      syncThemeToUrl(get().theme, blueprintId, get().modularBento);
       return;
     }
 
@@ -236,13 +235,13 @@ export const useStore = create<StyleLabState>((set, get) => ({
       blueprintId,
       theme: nextTheme 
     });
-    syncThemeToUrl(nextTheme, blueprintId);
+    syncThemeToUrl(nextTheme, blueprintId, get().modularBento);
   },
 
   // Add a custom style and persist it
   addCustomStyle: (newStyle: StyleDef) => {
     const validated = parseValidStyleDef(newStyle);
-    if (!validated) return;
+    if (!validated) return false;
     const styleWithFlag: StyleDef = { ...validated, isCustom: true };
     const currentCustom = loadCustomStylesFromStorage();
     const updatedCustom = [
@@ -256,6 +255,7 @@ export const useStore = create<StyleLabState>((set, get) => ({
 
     // Automatically select the new style
     get().setStyle(styleWithFlag.id);
+    return true;
   },
 
   // Delete a custom style
@@ -269,9 +269,11 @@ export const useStore = create<StyleLabState>((set, get) => ({
     
     // If deleted style was active, switch to first style
     if (currentTheme.styleId === styleId) {
-      const fallbackStyle = mergedStyles[0] || BUILTIN_STYLES[0];
+      const fallbackStyle = mergedStyles[0];
       set({ styles: mergedStyles });
-      get().setStyle(fallbackStyle.id);
+      if (fallbackStyle) {
+        get().setStyle(fallbackStyle.id);
+      }
     } else {
       set({ styles: mergedStyles });
     }
@@ -316,10 +318,10 @@ export const useStore = create<StyleLabState>((set, get) => ({
     }
   },
 
-  // Reset custom styles back to original built-in defaults
+  // Reset custom styles back to original registered defaults
   resetCustomStyles: () => {
     saveCustomStylesToStorage([]);
-    const defaultStyles = BUILTIN_STYLES;
+    const defaultStyles = getAllRegisteredStyles();
     set({ styles: defaultStyles });
     get().setStyle(defaultStyles[0].id);
   },
@@ -337,9 +339,11 @@ export const useStore = create<StyleLabState>((set, get) => ({
         paletteId: locks.palette ? state.theme.paletteId : style.defaults.paletteId,
         fontId: locks.font ? state.theme.fontId : style.defaults.fontId,
         geometry: locks.geometry ? state.theme.geometry : { ...style.defaults.geometry },
+        paletteOverrides: locks.palette ? state.theme.paletteOverrides : undefined,
+        fontOverrides: locks.font ? state.theme.fontOverrides : undefined,
       };
 
-      syncThemeToUrl(nextTheme, state.blueprintId);
+      syncThemeToUrl(nextTheme, state.blueprintId, state.modularBento);
       const styleIdx = styles.findIndex(s => s.id === style.id);
 
       return {
@@ -357,7 +361,7 @@ export const useStore = create<StyleLabState>((set, get) => ({
         paletteId,
         paletteOverrides: undefined,
       };
-      syncThemeToUrl(nextTheme, state.blueprintId);
+      syncThemeToUrl(nextTheme, state.blueprintId, state.modularBento);
       return { theme: nextTheme };
     });
   },
@@ -369,7 +373,7 @@ export const useStore = create<StyleLabState>((set, get) => ({
         fontId,
         fontOverrides: undefined,
       };
-      syncThemeToUrl(nextTheme, state.blueprintId);
+      syncThemeToUrl(nextTheme, state.blueprintId, state.modularBento);
       return { theme: nextTheme };
     });
   },
@@ -446,7 +450,7 @@ export const useStore = create<StyleLabState>((set, get) => ({
         ...state.theme,
         motion,
       };
-      syncThemeToUrl(nextTheme, state.blueprintId);
+      syncThemeToUrl(nextTheme, state.blueprintId, state.modularBento);
       return { theme: nextTheme };
     });
   },
@@ -507,9 +511,11 @@ export const useStore = create<StyleLabState>((set, get) => ({
         paletteId: nextPaletteId,
         fontId: nextFontId,
         geometry: nextGeometry,
+        paletteOverrides: locks.palette ? state.theme.paletteOverrides : undefined,
+        fontOverrides: locks.font ? state.theme.fontOverrides : undefined,
       };
 
-      syncThemeToUrl(nextTheme, state.blueprintId);
+      syncThemeToUrl(nextTheme, state.blueprintId, state.modularBento);
       const styleIdx = currentStyles.findIndex(s => s.id === nextStyleId);
 
       return {
@@ -524,12 +530,13 @@ export const useStore = create<StyleLabState>((set, get) => ({
   setActiveIndex: (activeIndex: number) => set({ activeIndex }),
 
   applyThemeDirectly: (newTheme: Theme) => {
-    syncThemeToUrl(newTheme, get().blueprintId);
+    syncThemeToUrl(newTheme, get().blueprintId, get().modularBento);
     const styles = get().styles;
     const styleIdx = styles.findIndex(s => s.id === newTheme.styleId);
     set({
       theme: newTheme,
       activeIndex: styleIdx !== -1 ? styleIdx : 0,
+      motionProfile: getRecommendedMotionForStyle(newTheme.styleId),
       stage: 'mix',
     });
   },

@@ -4,6 +4,7 @@ import { getCategoriesFromStyles } from '@/data/styleRegistry';
 import { StyleCard } from './StyleCard';
 import { Counter } from './Counter';
 import { useStore } from '@/state/store';
+import { copyToClipboard } from '@/theme/exporters';
 import { generateAiPrompt } from '@/theme/promptGen';
 import { AddDesignModal } from '@/components/styles/AddDesignModal';
 import { Search, ChevronLeft, ChevronRight, Sliders, Check, Plus } from 'lucide-react';
@@ -69,41 +70,59 @@ export const HeroCarousel: React.FC = () => {
   // Current active style
   const currentStyle = filteredStyles[safeActiveIndex] || filteredStyles[0] || styles[0];
 
+  const selectCarouselStyle = useCallback(
+    (styleId: string) => {
+      setStyle(styleId);
+      setBlueprint(styleId.startsWith('bp-') ? styleId.slice(3) : null);
+    },
+    [setStyle, setBlueprint]
+  );
+
   // Navigate next/prev
   const goToNext = useCallback(() => {
     setShowKeyHint(false);
     if (safeActiveIndex < total - 1) {
       const nextIdx = safeActiveIndex + 1;
       setActiveIndex(nextIdx);
-      setStyle(filteredStyles[nextIdx].id);
+      selectCarouselStyle(filteredStyles[nextIdx].id);
     }
-  }, [safeActiveIndex, total, filteredStyles, setActiveIndex, setStyle]);
+  }, [safeActiveIndex, total, filteredStyles, setActiveIndex, selectCarouselStyle]);
 
   const goToPrev = useCallback(() => {
     setShowKeyHint(false);
     if (safeActiveIndex > 0) {
       const prevIdx = safeActiveIndex - 1;
       setActiveIndex(prevIdx);
-      setStyle(filteredStyles[prevIdx].id);
+      selectCarouselStyle(filteredStyles[prevIdx].id);
     }
-  }, [safeActiveIndex, filteredStyles, setActiveIndex, setStyle]);
+  }, [safeActiveIndex, filteredStyles, setActiveIndex, selectCarouselStyle]);
 
   // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (isAddModalOpen) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        target?.isContentEditable
+      ) {
+        return;
+      }
       if (e.key === 'ArrowRight') {
         goToNext();
       } else if (e.key === 'ArrowLeft') {
         goToPrev();
-      } else if (e.key === 'Enter') {
+      } else if (e.key === 'Enter' && total > 0) {
+        selectCarouselStyle(currentStyle.id);
         setStage('mix');
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [goToNext, goToPrev, setStage]);
+  }, [isAddModalOpen, goToNext, goToPrev, setStage, selectCarouselStyle, currentStyle.id, total]);
 
   // Mouse wheel navigation (debounced)
   const wheelLockRef = useRef(false);
@@ -134,7 +153,7 @@ export const HeroCarousel: React.FC = () => {
     }
   };
 
-  const handleCopyPrompt = () => {
+  const handleCopyPrompt = async () => {
     const promptText = generateAiPrompt({
       ...theme,
       styleId: currentStyle.id,
@@ -142,9 +161,10 @@ export const HeroCarousel: React.FC = () => {
       fontId: currentStyle.defaults.fontId,
       geometry: currentStyle.defaults.geometry,
     });
-    navigator.clipboard.writeText(promptText);
-    setCopiedPrompt(true);
-    setTimeout(() => setCopiedPrompt(false), 2000);
+    if (await copyToClipboard(promptText)) {
+      setCopiedPrompt(true);
+      setTimeout(() => setCopiedPrompt(false), 2000);
+    }
   };
 
   // Compute the pixel offset for each card so the hero is always centered.
@@ -315,7 +335,7 @@ export const HeroCarousel: React.FC = () => {
         transition={{ type: 'spring', stiffness: 200, damping: 25, delay: 0.25 }}
       >
         <div className="flex items-center gap-2.5 sm:gap-4 w-full">
-          <Counter current={safeActiveIndex} total={total} />
+          <Counter current={total === 0 ? -1 : safeActiveIndex} total={total} />
 
           {/* Slider synced with activeIndex */}
           <input
@@ -323,20 +343,23 @@ export const HeroCarousel: React.FC = () => {
             min={0}
             max={Math.max(0, total - 1)}
             value={safeActiveIndex}
+            disabled={total === 0}
             onChange={e => {
               setShowKeyHint(false);
               const idx = parseInt(e.target.value, 10);
               setActiveIndex(idx);
               if (filteredStyles[idx]) {
-                setStyle(filteredStyles[idx].id);
+                selectCarouselStyle(filteredStyles[idx].id);
               }
             }}
-            className="flex-1 h-1.5 bg-white/10 rounded-lg appearance-none cursor-pointer accent-white"
+            className="flex-1 h-1.5 bg-white/10 rounded-lg appearance-none cursor-pointer accent-white disabled:opacity-40"
           />
 
           <button
             onClick={() => {
-              setStyle(currentStyle.id);
+              if (total > 0) {
+                selectCarouselStyle(currentStyle.id);
+              }
               setStage('mix');
             }}
             className="px-3.5 sm:px-4 py-1.5 rounded-full bg-white text-black font-bold text-xs hover:bg-white/90 transition-all flex items-center gap-1.5 shadow-md shrink-0"

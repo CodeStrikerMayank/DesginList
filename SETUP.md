@@ -186,7 +186,7 @@ npx -y @modelcontextprotocol/inspector --cli node server/index.mjs --method tool
 
 ## Path 3: Agent Skill (Zero-Server)
 
-Drop `skills/ui-design-engine` into your agent's skills directory so it discovers the 28 styles and 4 audit rubrics natively:
+Drop `skills/ui-design-engine` into your agent's skills directory so it discovers the 28 core styles, 32 palettes, 14 blueprints, 96 motion effects, and 4 audit rubrics natively:
 
 - **Windows (PowerShell):**
   ```powershell
@@ -204,13 +204,15 @@ Drop `skills/ui-design-engine` into your agent's skills directory so it discover
 
 Any browser-based assistant or mobile app that can read URLs (ChatGPT, Claude Web, Perplexity, etc.) can explore the library directly without MCP:
 
-1. Point the agent to **`https://desginlist.rexclave66.workers.dev/llms.txt`** (compact index of all 28 styles + API paths) or **`https://desginlist.rexclave66.workers.dev/llms-full.txt`** (complete prompt templates, tokens, and audit rubrics).
-2. Or import **`https://desginlist.rexclave66.workers.dev/openapi.json`** as a read-only REST tool/Action:
+1. Point the agent to **`https://desginlist.rexclave66.workers.dev/llms.txt`** (compact index of styles, blueprints, motions, and API paths) or **`https://desginlist.rexclave66.workers.dev/llms-full.txt`** (complete prompt templates, tokens, and audit rubrics).
+2. Or import **`https://desginlist.rexclave66.workers.dev/openapi.json`** (or **`/.well-known/mcp.json`**) as a read-only REST tool/Action:
    - `GET /api/v1/catalog.json`
    - `GET /api/v1/styles/{id}.json` (e.g. `minimalism.json`, `bento-grid.json`, `cyberpunk.json`)
    - `GET /api/v1/palettes.json`
    - `GET /api/v1/fonts.json`
+   - `GET /api/v1/geometry.json`
    - `GET /api/v1/blueprints.json`
+   - `GET /api/v1/motions.json`
    - `GET /api/v1/rubrics/{id}.json` (`better-interface`, `accessibility-review`, `find-animation-opportunities`, `bento-board-ui`)
 
 ---

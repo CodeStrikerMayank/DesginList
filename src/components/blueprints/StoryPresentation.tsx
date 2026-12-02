@@ -118,7 +118,17 @@ export const StoryPresentation: React.FC<StoryPresentationProps> = ({ compact = 
   useEffect(() => {
     if (compact) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight' || e.key === 'Space') {
+      const target = e.target as HTMLElement | null;
+      if (
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        target?.isContentEditable
+      ) {
+        return;
+      }
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        if (e.key === ' ') e.preventDefault();
         setCurrentSlide(prev => (prev < total - 1 ? prev + 1 : prev));
       } else if (e.key === 'ArrowLeft') {
         setCurrentSlide(prev => (prev > 0 ? prev - 1 : prev));

@@ -148,7 +148,7 @@ export const RestaurantHome: React.FC<RestaurantHomeProps> = ({ compact = false 
       </section>
 
       {/* Mobile Sticky Bottom Reserve Bar (44px Minimum Touch Target Rule) */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 p-3 bg-[var(--bg)]/90 backdrop-blur-xl border-t border-[var(--border)] flex items-center justify-between gap-3 shadow-2xl">
+      <div className="md:hidden sticky bottom-0 left-0 right-0 z-40 p-3 bg-[var(--bg)]/90 backdrop-blur-xl border-t border-[var(--border)] flex items-center justify-between gap-3 shadow-2xl">
         <div className="text-left">
           <div className="text-xs font-bold text-[var(--text)] font-heading">Osteria Lume</div>
           <div className="text-[10px] font-mono text-[var(--muted)]">[Hours to confirm]</div>

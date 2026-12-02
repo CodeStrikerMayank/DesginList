@@ -277,7 +277,7 @@ export function serializeStudioQuery(params: StudioQueryParams): string {
   sp.set('s', params.styleId);
   sp.set('p', params.paletteId);
   sp.set('f', params.fontId);
-  sp.set('r', String(clampFiniteInt(params.radius, 0, 64, 16)));
+  sp.set('r', String(clampFiniteInt(params.radius, 0, 999, 16)));
   sp.set('m', params.motion);
   if (params.blueprintId) {
     sp.set('b', params.blueprintId);
@@ -347,7 +347,7 @@ export function validateSafeBaseUrl(rawUrl: string): string {
   }
   const isLocalHttp =
     parsed.protocol === 'http:' &&
-    (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1');
+    (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1' || parsed.hostname === '[::1]');
   if (parsed.protocol !== 'https:' && !isLocalHttp) {
     return DEFAULT_STUDIO_BASE_URL;
   }
@@ -542,7 +542,7 @@ export function composeDesignSystem(index: DesignIndex, input: ComposeDesignSyst
   const geometryWithOverrides = applyGeometryOverrides(style.defaults.geometry, input.geometryOverrides);
   const clampedRadius =
     input.radius !== undefined
-      ? clampFiniteInt(input.radius, 0, 64, geometryWithOverrides.radius)
+      ? clampFiniteInt(input.radius, 0, 999, geometryWithOverrides.radius)
       : geometryWithOverrides.radius;
 
   const geometry: Geometry = normalizeGeometry({
@@ -667,11 +667,13 @@ export function composeBentoBoard(
 
   const layout_blueprint = params.cards.slice(0, 24).map((c, idx) => {
     const defaultSpan = BENTO_SPAN_MAP.get(c.type) ?? 'col-span-1 row-span-1';
-    const customCol = c.colSpan !== undefined ? clampFiniteInt(c.colSpan, 1, columns, 1) : null;
-    const customRow = c.rowSpan !== undefined ? clampFiniteInt(c.rowSpan, 1, 4, 1) : null;
+    const defaultCol = c.type === 'hero' || c.type === 'wide_metric' ? Math.min(2, columns) : 1;
+    const defaultRow = c.type === 'hero' || c.type === 'tall_preview' ? 2 : 1;
+    const customCol = c.colSpan !== undefined ? clampFiniteInt(c.colSpan, 1, columns, defaultCol) : null;
+    const customRow = c.rowSpan !== undefined ? clampFiniteInt(c.rowSpan, 1, 4, defaultRow) : null;
     const span =
       customCol !== null || customRow !== null
-        ? `col-span-1 md:col-span-${customCol ?? 1} row-span-${customRow ?? 1}`
+        ? `col-span-1 md:col-span-${customCol ?? defaultCol} row-span-${customRow ?? defaultRow}`
         : defaultSpan;
 
     return {

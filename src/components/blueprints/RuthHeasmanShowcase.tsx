@@ -381,7 +381,12 @@ export const RuthHeasmanShowcase: React.FC<RuthHeasmanShowcaseProps> = ({ compac
                   onClick={() => {
                     setSelectedTrackId(trk.id);
                     setIsPlaying(false);
-                    oscRef.current?.stop();
+                    try {
+                      oscRef.current?.stop();
+                    } catch {
+                      // Oscillator already stopped
+                    }
+                    oscRef.current = null;
                   }}
                   className={`w-full text-left p-3 border transition-colors flex items-center justify-between gap-3 cursor-pointer ${
                     active ? 'border-[#162238] bg-[#FAF6EE]' : 'border-[var(--border)] bg-transparent'

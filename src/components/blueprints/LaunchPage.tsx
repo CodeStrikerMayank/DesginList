@@ -75,7 +75,7 @@ export const LaunchPage: React.FC<LaunchPageProps> = ({ compact = false }) => {
         </h1>
 
         <p className="text-sm sm:text-lg text-[var(--muted)] max-w-2xl mx-auto leading-relaxed">
-          Combine 28 styles, 24 contrast-verified palettes, and 14 self-hosted font pairs into production-grade CSS variables and AI prompts in seconds.
+          Combine 43 templates, 32 contrast-verified palettes, and 14 self-hosted font pairs into production-grade CSS variables and AI prompts in seconds.
         </p>
 
         <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">

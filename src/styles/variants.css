@@ -203,6 +203,7 @@
 /* ========================================================
    10. Aurora Gradient & Ethereal
    ======================================================== */
+[data-style="aurora"] .card,
 [data-style="aurora-gradient"] .card,
 [data-style="ethereal"] .card {
   backdrop-filter: blur(var(--blur));

@@ -58,7 +58,9 @@ export const ScrollStory: React.FC<ScrollStoryProps> = ({ compact = false }) => 
   const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
     if (forceReducedMotion) return;
     const { scrollTop, scrollHeight, clientHeight } = e.currentTarget;
-    const progress = scrollTop / (scrollHeight - clientHeight);
+    const maxScroll = scrollHeight - clientHeight;
+    if (maxScroll <= 0) return;
+    const progress = scrollTop / maxScroll;
     if (progress < 0.33) {
       setActiveStage(0);
     } else if (progress < 0.66) {

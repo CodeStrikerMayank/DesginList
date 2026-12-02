@@ -15,6 +15,7 @@ function getReservedStyleIds(): Set<string> {
     cachedReservedIds = new Set([
       ...BUILTIN_STYLES.map((s) => s.id),
       ...CODE_CUSTOM_STYLES.map((s) => s.id),
+      ...getBlueprintsAsStyles().map((s) => s.id),
     ]);
   }
   return cachedReservedIds;

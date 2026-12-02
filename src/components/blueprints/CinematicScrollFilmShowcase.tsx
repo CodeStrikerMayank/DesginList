@@ -52,6 +52,15 @@ export const CinematicScrollFilmShowcase: React.FC<CinematicScrollFilmShowcasePr
     <div
       tabIndex={0}
       onKeyDown={(e) => {
+        const target = e.target as HTMLElement | null;
+        if (
+          target instanceof HTMLInputElement ||
+          target instanceof HTMLTextAreaElement ||
+          target instanceof HTMLSelectElement ||
+          target?.isContentEditable
+        ) {
+          return;
+        }
         if (/^[1-6]$/.test(e.key)) {
           const i = Number(e.key) - 1;
           setActIndex(i);

@@ -48,7 +48,7 @@ Before public hosting, please verify licensing and attribution terms for:
    - `better-interface.json` (attributed to **Jakub Krehel**)
    - `find-animation-opportunities.json` (attributed to **Emil Kowalski**)
    - `accessibility-review.json` and `bento-board-ui.json` (derived from Figma community/agent skill rubrics)
-2. **Figma-derived reference files**:
-   - `https___www.figma.com_community_skill_72022_bento.md` and `UI-Style-Field-Guide.docx` / `UI-Style-Field-Guide.md`.
+2. **Derived style & skill metadata**:
+   - Style token definitions (`data/styles/*.json`) and Figma community skill derivatives (`data/audit-rubrics/*.json`).
 
 Original DesignList application code is MIT-licensed; third-party rubric content and Figma community skill derivatives retain their respective authors' attribution and terms.

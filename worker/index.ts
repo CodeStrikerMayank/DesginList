@@ -172,13 +172,28 @@ async function timingSafeTokenEquals(candidate: string, expected: string): Promi
   return diff === 0;
 }
 
+function expandIpv6ToHextets(ip: string): string[] {
+  if (!ip.includes('::')) {
+    return ip.split(':').map((g) => g.padStart(4, '0'));
+  }
+  const [head, tail] = ip.split('::');
+  const headGroups = head ? head.split(':').filter(Boolean) : [];
+  const tailGroups = tail ? tail.split(':').filter(Boolean) : [];
+  const missing = Math.max(0, 8 - (headGroups.length + tailGroups.length));
+  return [
+    ...headGroups,
+    ...Array.from({ length: missing }, () => '0'),
+    ...tailGroups,
+  ].map((g) => g.padStart(4, '0'));
+}
+
 function normalizeClientKey(rawIp: string | null): string {
   if (!rawIp) return 'anonymous';
   const ip = rawIp.trim().toLowerCase();
   if (!ip) return 'anonymous';
   // Collapse IPv6 clients to /64 prefix to limit rotation bypass
   if (ip.includes(':')) {
-    const groups = ip.split(':').slice(0, 4);
+    const groups = expandIpv6ToHextets(ip).slice(0, 4);
     return `v6:${groups.join(':')}`;
   }
   return `v4:${ip}`;
@@ -316,7 +331,19 @@ export default {
     const rawPath = url.pathname;
 
     // 1. Remote stateless Streamable HTTP MCP endpoint (/mcp)
-    if (rawPath === '/mcp' || rawPath.startsWith('/mcp/') || rawPath === '/%6dcp') {
+    let decodedPath = rawPath;
+    try {
+      decodedPath = decodeURIComponent(rawPath);
+    } catch {
+      decodedPath = rawPath;
+    }
+    const lowerDecodedPath = decodedPath.toLowerCase();
+    if (
+      rawPath === '/mcp' ||
+      rawPath.startsWith('/mcp/') ||
+      lowerDecodedPath === '/mcp' ||
+      lowerDecodedPath.startsWith('/mcp/')
+    ) {
       if (rawPath !== '/mcp' || hasUnsafePathChars(rawPath)) {
         return jsonError(404, 'MCP endpoint is /mcp', { Vary: 'Origin' });
       }

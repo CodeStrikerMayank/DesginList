@@ -210,6 +210,20 @@ describe('Cloudflare Worker remote /mcp and /api hardening', () => {
       env
     );
     expect(trailingSlashMcp.status).toBe(404);
+
+    const upperEncodedMcp = await worker.fetch(
+      new Request('https://desginlist.rexclave66.workers.dev/%6Dcp', { method: 'POST' }),
+      env
+    );
+    expect(upperEncodedMcp.status).toBe(404);
+  });
+
+  it('normalizes compressed IPv6 prefixes identically in rate limiting', async () => {
+    const env = makeEnv({ RATE_LIMIT_MAX: '1' });
+    const req1 = mcpPost({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, { 'CF-Connecting-IP': '2001:db8::1' });
+    const req2 = mcpPost({ jsonrpc: '2.0', id: 2, method: 'tools/list' }, { 'CF-Connecting-IP': '2001:0db8:0000:0000::99' });
+    expect((await worker.fetch(req1, env)).status).toBe(200);
+    expect((await worker.fetch(req2, env)).status).toBe(429);
   });
 
   it('rejects chunked >64KB bodies, fails closed on bad auth config, and rate-limits before auth', async () => {

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { Theme } from '@/types';
 import { ThemeScope } from '@/theme/ThemeScope';
 import { BlueprintRenderer } from '@/components/blueprints/BlueprintRenderer';
@@ -23,6 +23,18 @@ export const SliderCompare: React.FC<SliderCompareProps> = ({ themeA, themeB }) 
     const clamped = Math.max(0, Math.min(rect.width, x));
     const percent = (clamped / rect.width) * 100;
     setSliderPos(percent);
+  }, []);
+
+  useEffect(() => {
+    const handleGlobalUp = () => {
+      isDraggingRef.current = false;
+    };
+    window.addEventListener('mouseup', handleGlobalUp);
+    window.addEventListener('touchend', handleGlobalUp);
+    return () => {
+      window.removeEventListener('mouseup', handleGlobalUp);
+      window.removeEventListener('touchend', handleGlobalUp);
+    };
   }, []);
 
   const handleMouseDown = () => {
@@ -76,10 +88,20 @@ export const SliderCompare: React.FC<SliderCompareProps> = ({ themeA, themeB }) 
 
       {/* Draggable Divider Handle */}
       <div
+        role="slider"
+        tabIndex={0}
+        aria-label="Compare split position"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(sliderPos)}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowLeft') setSliderPos((p) => Math.max(0, p - 5));
+          if (e.key === 'ArrowRight') setSliderPos((p) => Math.min(100, p + 5));
+        }}
         onMouseDown={handleMouseDown}
         onTouchStart={handleMouseDown}
         style={{ left: `${sliderPos}%` }}
-        className="absolute top-0 bottom-0 w-1 bg-white cursor-ew-resize z-30 shadow-[0_0_15px_rgba(0,0,0,0.8)] -translate-x-1/2 flex items-center justify-center"
+        className="absolute top-0 bottom-0 w-1 bg-white cursor-ew-resize z-30 shadow-[0_0_15px_rgba(0,0,0,0.8)] -translate-x-1/2 flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400"
       >
         <div className="w-8 h-8 rounded-full bg-white text-black shadow-lg flex items-center justify-center -translate-x-0.5">
           <ChevronsLeftRight className="w-4 h-4" />

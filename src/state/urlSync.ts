@@ -102,7 +102,10 @@ export function parseBlueprintFromUrl(): string | null {
   try {
     const params = new URLSearchParams(window.location.search);
     const b = params.get('b');
-    return b && BLUEPRINTS.some(bp => bp.id === b) ? b : 'workspace-dashboard';
+    if (b && BLUEPRINTS.some(bp => bp.id === b)) return b;
+    // Shared URLs targeting Generic Specimen omit `b` while supplying `s`
+    if (params.has('s') && !params.has('b')) return null;
+    return 'workspace-dashboard';
   } catch {
     return 'workspace-dashboard';
   }
@@ -128,7 +131,7 @@ export function parseThemeFromUrl(fallbackTheme: Theme): Theme {
     if (r !== null) {
       const parsedRadius = parseInt(r, 10);
       if (!isNaN(parsedRadius)) {
-        validRadius = Math.min(Math.max(0, parsedRadius), 64);
+        validRadius = Math.min(Math.max(0, parsedRadius), 999);
       }
     }
 

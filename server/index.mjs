@@ -5910,7 +5910,7 @@ function serializeStudioQuery(params) {
   sp.set("s", params.styleId);
   sp.set("p", params.paletteId);
   sp.set("f", params.fontId);
-  sp.set("r", String(clampFiniteInt(params.radius, 0, 64, 16)));
+  sp.set("r", String(clampFiniteInt(params.radius, 0, 999, 16)));
   sp.set("m", params.motion);
   if (params.blueprintId) {
     sp.set("b", params.blueprintId);
@@ -5971,7 +5971,7 @@ function validateSafeBaseUrl(rawUrl) {
   if (parsed.username || parsed.password || parsed.search || parsed.hash) {
     return DEFAULT_STUDIO_BASE_URL;
   }
-  const isLocalHttp = parsed.protocol === "http:" && (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1");
+  const isLocalHttp = parsed.protocol === "http:" && (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1" || parsed.hostname === "[::1]");
   if (parsed.protocol !== "https:" && !isLocalHttp) {
     return DEFAULT_STUDIO_BASE_URL;
   }
@@ -6083,7 +6083,7 @@ function composeDesignSystem(index2, input) {
   }
   const font = applyFontOverrides(baseFont, input.fontOverrides);
   const geometryWithOverrides = applyGeometryOverrides(style.defaults.geometry, input.geometryOverrides);
-  const clampedRadius = input.radius !== void 0 ? clampFiniteInt(input.radius, 0, 64, geometryWithOverrides.radius) : geometryWithOverrides.radius;
+  const clampedRadius = input.radius !== void 0 ? clampFiniteInt(input.radius, 0, 999, geometryWithOverrides.radius) : geometryWithOverrides.radius;
   const geometry = normalizeGeometry({
     ...geometryWithOverrides,
     radius: clampedRadius
@@ -6169,9 +6169,11 @@ function composeBentoBoard(index2, params) {
   ].join(" ");
   const layout_blueprint = params.cards.slice(0, 24).map((c, idx) => {
     const defaultSpan = BENTO_SPAN_MAP.get(c.type) ?? "col-span-1 row-span-1";
-    const customCol = c.colSpan !== void 0 ? clampFiniteInt(c.colSpan, 1, columns, 1) : null;
-    const customRow = c.rowSpan !== void 0 ? clampFiniteInt(c.rowSpan, 1, 4, 1) : null;
-    const span = customCol !== null || customRow !== null ? `col-span-1 md:col-span-${customCol ?? 1} row-span-${customRow ?? 1}` : defaultSpan;
+    const defaultCol = c.type === "hero" || c.type === "wide_metric" ? Math.min(2, columns) : 1;
+    const defaultRow = c.type === "hero" || c.type === "tall_preview" ? 2 : 1;
+    const customCol = c.colSpan !== void 0 ? clampFiniteInt(c.colSpan, 1, columns, defaultCol) : null;
+    const customRow = c.rowSpan !== void 0 ? clampFiniteInt(c.rowSpan, 1, 4, defaultRow) : null;
+    const span = customCol !== null || customRow !== null ? `col-span-1 md:col-span-${customCol ?? defaultCol} row-span-${customRow ?? defaultRow}` : defaultSpan;
     return {
       index: idx + 1,
       title: sanitizeSafeText(c.title, 120),
@@ -6470,13 +6472,7 @@ var ThemeSchema = z.strictObject({
   styleId: SafeIdSchema,
   paletteId: SafeIdSchema,
   fontId: SafeIdSchema,
-  geometry: z.strictObject({
-    radius: z.number().finite().min(0).max(64),
-    gap: z.number().finite().min(0).max(64),
-    borderWidth: z.number().finite().min(0).max(16),
-    shadow: z.enum(["none", "soft", "hard", "glow"]),
-    blur: z.number().finite().min(0).max(64)
-  }),
+  geometry: GeometrySchema,
   motion: MotionSchema,
   locks: z.strictObject({
     style: z.boolean(),
@@ -6682,7 +6678,7 @@ function createDesignListMcpServer(index2, options = {}) {
         s: SafeIdSchema.optional().describe('Style ID or slug (e.g. "bento-grid")'),
         p: SafeIdSchema.optional().describe('Palette ID (e.g. "bento-midnight")'),
         f: SafeIdSchema.optional().describe('Font pair ID (e.g. "plus-jakarta")'),
-        r: z2.number().int().min(0).max(64).optional().describe("Corner radius in px (0-64)"),
+        r: z2.number().int().min(0).max(999).optional().describe("Corner radius in px (0-999)"),
         m: z2.enum(["none", "subtle", "expressive"]).optional().describe("Motion preset"),
         b: SafeIdSchema.optional().describe('Blueprint ID (e.g. "workspace-dashboard")')
       }),
@@ -6705,7 +6701,7 @@ function createDesignListMcpServer(index2, options = {}) {
       if (b && !index2.blueprintsById.has(b)) {
         return errorResult(`Unknown blueprint "${b}". Call list_blueprints to see valid IDs.`);
       }
-      const radius = r !== void 0 ? r : Math.min(Math.max(resolvedStyle.defaults.geometry.radius, 0), 64);
+      const radius = r !== void 0 ? r : Math.min(Math.max(resolvedStyle.defaults.geometry.radius, 0), 999);
       const motion = m ?? "subtle";
       const url = buildStudioUrl(
         {
@@ -6866,16 +6862,10 @@ function createDesignListMcpServer(index2, options = {}) {
         paletteId: SafeIdSchema.optional().describe("Optional base palette ID override"),
         fontPairId: SafeIdSchema.optional().describe("Optional font pair ID override"),
         blueprintId: SafeIdSchema.optional().describe("Optional blueprint ID"),
-        radius: z2.number().int().min(0).max(64).optional().describe("Optional border radius (0-64px)"),
+        radius: z2.number().int().min(0).max(999).optional().describe("Optional border radius (0-999px)"),
         motion: z2.enum(["none", "subtle", "expressive"]).optional().describe("Optional motion preset"),
         paletteOverrides: PaletteOverridesSchema.optional().describe("Optional hex color overrides (bg, surface, surface2, text, muted, accent, accent2, border)"),
-        geometryOverrides: z2.strictObject({
-          radius: z2.number().finite().min(0).max(64),
-          gap: z2.number().finite().min(0).max(64),
-          borderWidth: z2.number().finite().min(0).max(16),
-          shadow: z2.enum(["none", "soft", "hard", "glow"]),
-          blur: z2.number().finite().min(0).max(64)
-        }).partial().optional().describe("Optional partial geometry overrides"),
+        geometryOverrides: GeometrySchema.partial().optional().describe("Optional partial geometry overrides"),
         fontOverrides: FontOverridesSchema.optional().describe("Optional typography weight/tracking overrides"),
         upgrades: z2.array(SafeSingleLineText(200)).max(12).optional().describe("Optional modular upgrade requirements to weave into the generated prompt"),
         customInstructions: SafeSingleLineText(500).optional().describe("Optional custom instructions for extending or remixing this design system")
@@ -6926,13 +6916,7 @@ function createDesignListMcpServer(index2, options = {}) {
         columns: z2.number().int().min(2).max(6).optional().describe("Modular grid columns on desktop (2-6, default 4)"),
         rowHeight: z2.number().int().min(100).max(320).optional().describe("Base row height in px (100-320, default 160)"),
         paletteOverrides: PaletteOverridesSchema.optional().describe("Optional custom hex overrides for bg/surface/accent/text/border"),
-        geometryOverrides: z2.strictObject({
-          radius: z2.number().finite().min(0).max(64),
-          gap: z2.number().finite().min(0).max(64),
-          borderWidth: z2.number().finite().min(0).max(16),
-          shadow: z2.enum(["none", "soft", "hard", "glow"]),
-          blur: z2.number().finite().min(0).max(64)
-        }).partial().optional().describe("Optional partial geometry overrides"),
+        geometryOverrides: GeometrySchema.partial().optional().describe("Optional partial geometry overrides"),
         upgrades: z2.array(SafeSingleLineText(200)).max(12).optional().describe("Optional modular Bento upgrades (e.g. interactive filters, live charts, \u2318K search)"),
         cards: z2.array(
           z2.strictObject({

@@ -1,6 +1,6 @@
 ---
 name: ui-design-engine
-description: Advanced UI/UX design intelligence engine. Provides 28 distinct design aesthetic styles (Minimalism, Bento Grid, Neumorphism, Cyberpunk, Neo-Brutalism, Luxury, etc.) with deterministic palettes, typography, signature moves, copy-paste AI prompt templates, and 4 senior audit rubrics (Jakub Krehel polish, WCAG 2.1 AA a11y, Emil Kowalski motion filter, Apple/Linear Bento layout). Trigger when asked to design, style, audit, critique, or polish interfaces, web pages, components, dashboards, or mobile apps.
+description: Advanced UI/UX design intelligence engine. Provides 43 templates (28 core styles + 14 blueprints), 32 WCAG-verified palettes, 14 font pairings, 96 motion & shader effects, copy-paste AI prompt templates, and 4 senior audit rubrics (Jakub Krehel polish, WCAG 2.1 AA a11y, Emil Kowalski motion filter, Apple/Linear Bento layout). Trigger when asked to design, style, audit, critique, or polish interfaces, web pages, components, dashboards, or mobile apps.
 ---
 
 # UI Design Engine (Progressive Disclosure)
@@ -37,14 +37,14 @@ Run locally via `node <REPO>/server/index.mjs` (read-only, zero shell/browser sp
 ```
 
 ### Path B — Remote Streamable HTTP MCP (`/mcp`)
-Connect directly to the deployed Cloudflare Worker endpoint (`https://<your-domain>/mcp`, stateless Streamable HTTP, read-only):
+Connect directly to the deployed Cloudflare Worker endpoint (`https://desginlist.rexclave66.workers.dev/mcp` or your custom domain `/mcp`, stateless Streamable HTTP, read-only):
 
 **Windows / macOS (clients supporting remote Streamable HTTP)**:
 ```json
 {
   "mcpServers": {
     "ui-design-engine": {
-      "url": "https://<your-domain>/mcp"
+      "url": "https://desginlist.rexclave66.workers.dev/mcp"
     }
   }
 }
@@ -69,8 +69,8 @@ cp -r skills/ui-design-engine ~/.gemini/config/skills/ui-design-engine
 ## 2. Operating Rules
 
 1. **Progressive Disclosure First**:
-   - Use MCP tools (`search_styles`, `list_styles`, `get_style`, `compose_design_system`, `compose_bento`, `get_audit_rubric`) or read `data/catalog.json` / `references/catalog.md` first, loading only the selected style.
-   - Or fetch the static read-only API: `/api/v1/catalog.json`, `/api/v1/styles/{id}.json`, `/api/v1/palettes.json`, `/api/v1/fonts.json`, `/api/v1/blueprints.json`, `/api/v1/rubrics/{id}.json`, `/llms.txt`.
+   - Use MCP tools (`explore_combinations`, `search_styles`, `list_styles`, `get_style`, `compose_design_system`, `compose_bento`, `list_motion_effects`, `get_motion_effect`, `get_audit_rubric`) or read `data/catalog.json` / `references/catalog.md` first, loading only the selected style.
+   - Or fetch the static read-only API: `/api/v1/catalog.json`, `/api/v1/styles/{id}.json`, `/api/v1/palettes.json`, `/api/v1/fonts.json`, `/api/v1/geometry.json`, `/api/v1/blueprints.json`, `/api/v1/motions.json`, `/api/v1/rubrics/{id}.json`, `/llms.txt`, `/llms-full.txt`.
 2. **Deterministic Evidence Over Subjective Taste**:
    - Every recommended style must provide exact hex palette tokens, typefaces, geometry, and signature rules from its definition.
 3. **Always Run the 4 Quality Gates**:

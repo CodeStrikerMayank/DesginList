@@ -10,7 +10,10 @@ import {
 } from '../../core/compose';
 import React from 'react';
 
-export function getResolvedTheme(theme: Theme): {
+export function getResolvedTheme(
+  theme: Theme,
+  styleOverride?: StyleDef
+): {
   palette: Palette;
   font: FontPair;
   style: StyleDef;
@@ -18,7 +21,7 @@ export function getResolvedTheme(theme: Theme): {
   const styles = getAllRegisteredStyles();
   const basePalette = PALETTES.find(p => p.id === theme.paletteId) || PALETTES[0];
   const baseFont = FONT_PAIRS.find(f => f.id === theme.fontId) || FONT_PAIRS[0];
-  const style = styles.find(s => s.id === theme.styleId) || styles[0];
+  const style = styleOverride ?? (styles.find(s => s.id === theme.styleId) || styles[0]);
 
   const palette = applyPaletteOverrides(basePalette, theme.paletteOverrides);
   const patchedFontMeta = applyFontOverrides(baseFont, theme.fontOverrides);
@@ -29,8 +32,11 @@ export function getResolvedTheme(theme: Theme): {
 
 export const computeShadow = coreComputeShadow;
 
-export function getThemeVariables(theme: Theme): React.CSSProperties & Record<string, string | number> {
-  const { palette, font, style } = getResolvedTheme(theme);
+export function getThemeVariables(
+  theme: Theme,
+  styleOverride?: StyleDef
+): React.CSSProperties & Record<string, string | number> {
+  const { palette, font, style } = getResolvedTheme(theme, styleOverride);
   return buildThemeVariables({
     style,
     palette,

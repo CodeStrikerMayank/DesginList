@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
 import { getDefaultIndex } from '../core/data.js';
-import { composeDesignSystem, resolveStyleEntry } from '../core/compose.js';
+import { composeBentoBoard, composeDesignSystem, exploreCombinations, resolveStyleEntry, validateSafeBaseUrl } from '../core/compose.js';
 import { searchStyles } from '../core/search.js';
 import {
   exportCssVariables,
@@ -232,8 +232,24 @@ describe('stdio MCP server tools, resources, prompts, and security guards', () =
     // resources & prompts
     expect(JSON.parse(byId.get(15)!.result.contents[0].text)).toHaveLength(28);
     expect(JSON.parse(byId.get(16)!.result.contents[0].text).id).toBe('minimalism');
-    expect(JSON.parse(byId.get(17)!.result.contents[0].text).effects.length).toBeGreaterThanOrEqual(35);
+    expect(JSON.parse(byId.get(17)!.result.contents[0].text).effects).toHaveLength(96);
     expect(byId.get(18)!.result.messages[0].content.text).toContain('AcmeOps');
+
+    // hero card partial colSpan override must preserve row-span-2
+    expect(bentoBoard.layout_blueprint[0].tailwind_classes).toContain('row-span-2');
+    // validateSafeBaseUrl supports IPv6 loopback [::1] and rejects credentials
+    expect(validateSafeBaseUrl('http://[::1]:5173/app')).toBe('http://[::1]:5173/app/');
+    expect(validateSafeBaseUrl('https://user:pass@evil.test/')).toBe('https://desginlist.rexclave66.workers.dev/');
+    // exploreCombinations fallback & moods
+    const fallbackCombos = exploreCombinations(index, { goal: 'zzzxq-unmatched', motionMood: '3d', limit: 2 });
+    expect(fallbackCombos.combinations).toHaveLength(2);
+    expect(fallbackCombos.combinations[0].recommendedMotions.length).toBeGreaterThanOrEqual(1);
+    const pillBento = composeBentoBoard(index, {
+      styleId: 'memphis',
+      cards: [{ title: 'Hero', type: 'hero', colSpan: 3 }],
+    });
+    expect(pillBento.css_variables['--radius']).toBe('999px');
+    expect(pillBento.layout_blueprint[0].tailwind_classes).toContain('md:col-span-3 row-span-2');
   });
 
   it('rejects invalid IDs, path traversal, null bytes, and oversized inputs cleanly', async () => {
@@ -280,7 +296,7 @@ describe('stdio MCP server tools, resources, prompts, and security guards', () =
         jsonrpc: '2.0',
         id: 102,
         method: 'prompts/get',
-        params: { name: 'design-system-for-project', arguments: { styleId: 'missing-style-999' } },
+        params: { name: 'build-dashboard-in-style', arguments: { styleId: 'missing-style-999' } },
       },
       {
         jsonrpc: '2.0',
@@ -291,7 +307,7 @@ describe('stdio MCP server tools, resources, prompts, and security guards', () =
           arguments: {
             styleId: 'minimalism',
             paletteId: 'obsidian-gold',
-            radius: 12,
+            radius: 999,
           },
         },
       },
@@ -307,6 +323,7 @@ describe('stdio MCP server tools, resources, prompts, and security guards', () =
           },
         },
       },
+      JSON.parse('{"jsonrpc":"2.0","id":105,"method":"tools/call","params":{"name":"compose_design_system","arguments":{"styleId":"minimalism","paletteOverrides":{"__proto__":"#000000"}}}}'),
     ]);
 
     const byId = new Map(responses.map((r) => [r.id, r]));
@@ -315,9 +332,11 @@ describe('stdio MCP server tools, resources, prompts, and security guards', () =
     expect(byId.get(102)!.error).toBeDefined();
     const composedResp = JSON.parse(byId.get(103)!.result.content[0].text);
     expect(composedResp.studioUrl).toContain('p=obsidian-gold');
-    expect(composedResp.studioUrl).toContain('r=12');
-    expect(composedResp.tokens.geometry.radius).toBe(12);
+    expect(composedResp.studioUrl).toContain('r=999');
+    expect(composedResp.tokens.geometry.radius).toBe(999);
     const floatRadiusResp = byId.get(104)!;
     expect(Boolean(floatRadiusResp.error) || Boolean(floatRadiusResp.result?.isError)).toBe(true);
+    const protoResp = byId.get(105)!;
+    expect(Boolean(protoResp.error) || Boolean(protoResp.result?.isError)).toBe(true);
   });
 });

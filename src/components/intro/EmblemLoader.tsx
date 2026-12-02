@@ -36,6 +36,24 @@ export const EmblemLoader: React.FC<EmblemLoaderProps> = ({
   const [containerOpacity, setContainerOpacity] = useState(1);
 
   const stageContainerRef = useRef<HTMLDivElement>(null);
+  const phaseRef = useRef<IntroPhase>('smoke');
+  const isSkippingRef = useRef(false);
+  const timersRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    phaseRef.current = phase;
+  }, [phase]);
+
+  useEffect(() => {
+    isSkippingRef.current = isSkipping;
+  }, [isSkipping]);
+
+  useEffect(() => {
+    return () => {
+      timersRef.current.forEach((id) => window.clearTimeout(id));
+      timersRef.current = [];
+    };
+  }, []);
 
   const emblemRefs: EmblemRefs = {
     rootRef: useRef<SVGSVGElement>(null),
@@ -90,29 +108,41 @@ export const EmblemLoader: React.FC<EmblemLoaderProps> = ({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        handleSkip();
+        if (!isSkippingRef.current) {
+          isSkippingRef.current = true;
+          setIsSkipping(true);
+          setSmokeStopped(true);
+          executeBurstAndReveal();
+        }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [phase]);
+  }, []);
 
   // Section 7 Timeline Driver: 0.0s to 2.4s (Smoke In -> Bottom-Up Materialize -> Unfurl)
   useEffect(() => {
     if (prefersReducedMotion || isSkipping) return;
 
-    let startTime = performance.now();
+    const startTime = performance.now();
     let frameId: number;
 
     const timeline = (now: number) => {
       const elapsed = (now - startTime) / 1000;
+      const curPhase = phaseRef.current;
 
       if (elapsed < 0.3) {
         // 0.0 - 0.3s: Atmospheric entrance mist sweeps in
-        if (phase !== 'smoke') setPhase('smoke');
+        if (curPhase !== 'smoke') {
+          phaseRef.current = 'smoke';
+          setPhase('smoke');
+        }
       } else if (elapsed < 1.1) {
         // 0.3 - 1.1s: Swift, radiant condensation of the chrome bird
-        if (phase !== 'materialize') setPhase('materialize');
+        if (curPhase !== 'materialize') {
+          phaseRef.current = 'materialize';
+          setPhase('materialize');
+        }
         const p = (elapsed - 0.3) / 0.8;
         setMaterializeProgress(p);
       } else {
@@ -120,12 +150,13 @@ export const EmblemLoader: React.FC<EmblemLoaderProps> = ({
         setMaterializeProgress(1.0);
         setSmokeAlpha(0.15);
         setSmokeStopped(true);
-        if (phase === 'materialize' || phase === 'smoke') {
+        if (curPhase === 'materialize' || curPhase === 'smoke') {
+          phaseRef.current = 'unfurl';
           setPhase('unfurl');
         }
       }
 
-      if (elapsed < 1.3) {
+      if (elapsed < 1.3 && !isSkippingRef.current) {
         frameId = requestAnimationFrame(timeline);
       }
     };
@@ -136,7 +167,8 @@ export const EmblemLoader: React.FC<EmblemLoaderProps> = ({
 
   // Handle phase changes triggered by physics engine
   const handlePhaseChange = (nextPhase: IntroPhase) => {
-    if (isSkipping) return;
+    if (isSkippingRef.current) return;
+    phaseRef.current = nextPhase;
     setPhase(nextPhase);
 
     if (nextPhase === 'flap3') {
@@ -178,14 +210,16 @@ export const EmblemLoader: React.FC<EmblemLoaderProps> = ({
     setSmokeStopped(true);
 
     // 4. Smooth cinematic cross-fade of the entire intro into the dark app
-    setTimeout(() => {
-      setContainerOpacity(0);
-    }, 180);
-
-    setTimeout(() => {
-      setPhase('reveal');
-      finishIntro();
-    }, 950);
+    timersRef.current.push(
+      window.setTimeout(() => {
+        setContainerOpacity(0);
+      }, 180),
+      window.setTimeout(() => {
+        phaseRef.current = 'reveal';
+        setPhase('reveal');
+        finishIntro();
+      }, 950)
+    );
   };
 
   useFlapEngine(emblemRefs, {

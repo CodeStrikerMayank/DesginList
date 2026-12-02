@@ -24,7 +24,8 @@ import { CinematicScrollFilmShowcase } from '@/components/blueprints/CinematicSc
 import { getAllRegisteredStyles } from '@/data/styleRegistry';
 import { ThemeScope } from '@/theme/ThemeScope';
 import { exportCssVariables, exportTailwindConfig, exportShareUrl } from '@/theme/exporters';
-import { parseThemeFromUrl, parseModularBentoFromUrl } from '@/state/urlSync';
+import { parseThemeFromUrl, parseBlueprintFromUrl, parseModularBentoFromUrl } from '@/state/urlSync';
+import { SliderCompare } from '@/components/compare/SliderCompare';
 import { generateAiPrompt } from '@/theme/promptGen';
 import { BLUEPRINTS } from '@/data/blueprints';
 import { PALETTES } from '@/data/palettes';
@@ -255,15 +256,15 @@ describe('Website store flows & full React render smoke check', () => {
     const oversizedImport = useStore.getState().importCustomStyles('x'.repeat(140_000));
     expect(oversizedImport.success).toBe(false);
 
-    // Poisoned localStorage bucket should filter out invalid items via ThemeSchema
+    // Poisoned localStorage bucket should filter out invalid items while keeping 999px pill radii
     mem.set(
       'stylelab_saved_bucket_v1',
       JSON.stringify([
         {
-          styleId: 'minimalism',
+          styleId: 'memphis',
           paletteId: 'clean-paper',
           fontId: 'inter-modern',
-          geometry: { radius: 8, gap: 16, borderWidth: 1, shadow: 'soft', blur: 0 },
+          geometry: { radius: 999, gap: 16, borderWidth: 1, shadow: 'soft', blur: 0 },
           motion: 'subtle',
           locks: { style: false, palette: false, font: false, geometry: false },
         },
@@ -274,7 +275,39 @@ describe('Website store flows & full React render smoke check', () => {
     const { loadBucketFromStorage } = await import('@/state/store');
     const bucket = loadBucketFromStorage();
     expect(bucket).toHaveLength(1);
-    expect(bucket[0].styleId).toBe('minimalism');
+    expect(bucket[0].styleId).toBe('memphis');
+    expect(bucket[0].geometry.radius).toBe(999);
+
+    // Reserved bp-* and solarpunk-utopia IDs must be rejected by addCustomStyle
+    expect(
+      useStore.getState().addCustomStyle({
+        id: 'bp-spatial-led-systems',
+        name: 'Hijack Blueprint',
+        category: 'Custom',
+        tagline: 'Reserved check',
+        defaults: { paletteId: 'bento-midnight', fontId: 'inter-modern', geometry: { radius: 12, gap: 16, borderWidth: 1, shadow: 'soft', blur: 0 } },
+        rules: [],
+        bestFor: [],
+        variant: 'standard',
+      })
+    ).toBe(false);
+
+    // resetCustomStyles preserves all 43 registered styles (28 built-in + 1 custom + 14 blueprints)
+    useStore.getState().resetCustomStyles();
+    expect(useStore.getState().styles).toHaveLength(43);
+    expect(MOTION_EFFECTS).toHaveLength(96);
+
+    // Share URL without ?b= preserves null blueprint when ?s= is provided; r=999 survives round-trip
+    globalThis.window.location.search = '?s=memphis&p=clean-paper&f=inter-modern&r=999&m=subtle';
+    expect(parseBlueprintFromUrl()).toBeNull();
+    expect(parseThemeFromUrl(useStore.getState().theme).geometry.radius).toBe(999);
+    globalThis.window.location.search = '';
+    expect(parseBlueprintFromUrl()).toBe('workspace-dashboard');
+
+    const sliderHtml = renderToStaticMarkup(
+      React.createElement(SliderCompare, { themeA: useStore.getState().theme, themeB: useStore.getState().theme })
+    );
+    expect(sliderHtml).toContain('role="slider"');
 
     // Share URL modular override round-trip & input validation
     const modularUrl = exportShareUrl(

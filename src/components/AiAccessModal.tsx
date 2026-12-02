@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useStore } from '@/state/store';
 import { getResolvedTheme } from '@/theme/applyTheme';
 import { DEFAULT_STUDIO_BASE_URL } from '../../core/compose';
+import { copyToClipboard } from '@/theme/exporters';
 import { MOTION_EFFECTS } from '@/data/motionPlaybook';
 import { Bot, Check, Copy, ExternalLink, Sparkles, Terminal, X, Globe } from 'lucide-react';
 
@@ -60,10 +61,11 @@ export const AiAccessModal: React.FC<AiAccessModalProps> = ({ isOpen, onClose })
     2
   );
 
-  const copyItem = (key: string, text: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedKey(key);
-    window.setTimeout(() => setCopiedKey((c) => (c === key ? null : c)), 1800);
+  const copyItem = async (key: string, text: string) => {
+    if (await copyToClipboard(text)) {
+      setCopiedKey(key);
+      window.setTimeout(() => setCopiedKey((c) => (c === key ? null : c)), 1800);
+    }
   };
 
   return (

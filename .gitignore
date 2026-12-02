@@ -12,6 +12,19 @@ __pycache__/
 .venv/
 venv/
 ENV/
+# Environment & coverage
+.env
+.env.*
+coverage/
+
+# Reel & video scratch (keep only README demo assets)
+stylelab-reel/
+DEMO_VIDEO_CREATIVE_CONTEXT.md
+*.wav
+*.mov
+*.webm
+*.mp4
+!assets/stylelab-demo.mp4
 
 # System & OS
 .DS_Store

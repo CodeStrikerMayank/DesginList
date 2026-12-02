@@ -18,6 +18,7 @@ import {
 } from './compose.js';
 import {
   FontOverridesSchema,
+  GeometrySchema,
   isSafeKey,
   PaletteOverridesSchema,
   RubricIdSchema,
@@ -197,7 +198,7 @@ export function createDesignListMcpServer(
         s: SafeIdSchema.optional().describe('Style ID or slug (e.g. "bento-grid")'),
         p: SafeIdSchema.optional().describe('Palette ID (e.g. "bento-midnight")'),
         f: SafeIdSchema.optional().describe('Font pair ID (e.g. "plus-jakarta")'),
-        r: z.number().int().min(0).max(64).optional().describe('Corner radius in px (0-64)'),
+        r: z.number().int().min(0).max(999).optional().describe('Corner radius in px (0-999)'),
         m: z.enum(['none', 'subtle', 'expressive']).optional().describe('Motion preset'),
         b: SafeIdSchema.optional().describe('Blueprint ID (e.g. "workspace-dashboard")'),
       }),
@@ -224,7 +225,7 @@ export function createDesignListMcpServer(
         return errorResult(`Unknown blueprint "${b}". Call list_blueprints to see valid IDs.`);
       }
 
-      const radius = r !== undefined ? r : Math.min(Math.max(resolvedStyle.defaults.geometry.radius, 0), 64);
+      const radius = r !== undefined ? r : Math.min(Math.max(resolvedStyle.defaults.geometry.radius, 0), 999);
       const motion = m ?? 'subtle';
 
       const url = buildStudioUrl(
@@ -409,18 +410,10 @@ export function createDesignListMcpServer(
         paletteId: SafeIdSchema.optional().describe('Optional base palette ID override'),
         fontPairId: SafeIdSchema.optional().describe('Optional font pair ID override'),
         blueprintId: SafeIdSchema.optional().describe('Optional blueprint ID'),
-        radius: z.number().int().min(0).max(64).optional().describe('Optional border radius (0-64px)'),
+        radius: z.number().int().min(0).max(999).optional().describe('Optional border radius (0-999px)'),
         motion: z.enum(['none', 'subtle', 'expressive']).optional().describe('Optional motion preset'),
         paletteOverrides: PaletteOverridesSchema.optional().describe('Optional hex color overrides (bg, surface, surface2, text, muted, accent, accent2, border)'),
-        geometryOverrides: z
-          .strictObject({
-            radius: z.number().finite().min(0).max(64),
-            gap: z.number().finite().min(0).max(64),
-            borderWidth: z.number().finite().min(0).max(16),
-            shadow: z.enum(['none', 'soft', 'hard', 'glow']),
-            blur: z.number().finite().min(0).max(64),
-          })
-          .partial()
+        geometryOverrides: GeometrySchema.partial()
           .optional()
           .describe('Optional partial geometry overrides'),
         fontOverrides: FontOverridesSchema.optional().describe('Optional typography weight/tracking overrides'),
@@ -482,15 +475,7 @@ export function createDesignListMcpServer(
         columns: z.number().int().min(2).max(6).optional().describe('Modular grid columns on desktop (2-6, default 4)'),
         rowHeight: z.number().int().min(100).max(320).optional().describe('Base row height in px (100-320, default 160)'),
         paletteOverrides: PaletteOverridesSchema.optional().describe('Optional custom hex overrides for bg/surface/accent/text/border'),
-        geometryOverrides: z
-          .strictObject({
-            radius: z.number().finite().min(0).max(64),
-            gap: z.number().finite().min(0).max(64),
-            borderWidth: z.number().finite().min(0).max(16),
-            shadow: z.enum(['none', 'soft', 'hard', 'glow']),
-            blur: z.number().finite().min(0).max(64),
-          })
-          .partial()
+        geometryOverrides: GeometrySchema.partial()
           .optional()
           .describe('Optional partial geometry overrides'),
         upgrades: z

@@ -6,8 +6,21 @@
 **Live Deployment:**
 - **Design Studio UI:** https://desginlist.rexclave66.workers.dev/
 - **Remote MCP Endpoint:** https://desginlist.rexclave66.workers.dev/mcp
-- **AI Discovery & API:** [`/llms.txt`](https://desginlist.rexclave66.workers.dev/llms.txt) · [`/llms-full.txt`](https://desginlist.rexclave66.workers.dev/llms-full.txt) · [`/openapi.json`](https://desginlist.rexclave66.workers.dev/openapi.json) · [`/api/v1/catalog.json`](https://desginlist.rexclave66.workers.dev/api/v1/catalog.json)
+- **AI Discovery & API:** [`/llms.txt`](https://desginlist.rexclave66.workers.dev/llms.txt) · [`/llms-full.txt`](https://desginlist.rexclave66.workers.dev/llms-full.txt) · [`/openapi.json`](https://desginlist.rexclave66.workers.dev/openapi.json) · [`/.well-known/mcp.json`](https://desginlist.rexclave66.workers.dev/.well-known/mcp.json) · [`/api/v1/catalog.json`](https://desginlist.rexclave66.workers.dev/api/v1/catalog.json)
 - **Full Multi-Device & Multi-Client Setup Guide:** **[SETUP.md](SETUP.md)**
+
+---
+
+## Demo Video
+
+<div align="center">
+  <a href="assets/stylelab-demo.mp4">
+    <img src="assets/stylelab-demo.gif" alt="StyleLab v1.5.0 Desktop Studio & AI MCP Demo" width="320" />
+  </a>
+  <p>
+    <a href="assets/stylelab-demo.mp4"><strong>▶ Watch Full 32s Demo Reel (MP4 with Audio)</strong></a>
+  </p>
+</div>
 
 ---
 
@@ -82,8 +95,8 @@ Install dependencies once (`npm ci --ignore-scripts` and `npm --prefix server ci
 
 ## Key Features
 
-- **28 Aesthetic Design Styles** across 5 families (*Clean & Structured*, *Soft & Tactile*, *Bold & Expressive*, *Retro & Digital*, *Artful & Heritage*).
-- **24 Curated Palettes, 14 Font Pairings, 5 Geometry Presets, 8 Real-World Blueprints**.
+- **43 Interactive Studio Templates**: `28` core aesthetic styles across 5 families (*Clean & Structured*, *Soft & Tactile*, *Bold & Expressive*, *Retro & Digital*, *Artful & Heritage*), `1` code-custom style (`Solarpunk Utopia`), and `14` art-directed interactive blueprints.
+- **32 Curated WCAG-Verified Palettes, 14 Self-Hosted Font Pairings, 5 Geometry Presets** (including `Pill 999px`), and a **96-Effect Motion & Shader Playground**.
 - **4 Senior UI Audit Rubrics**:
   - `better-interface`: Polish, edge alignment, spacing rhythm, and severity ladder.
   - `accessibility-review`: WCAG 2.1 AA compliance (contrast >= 4.5:1, 44x44px hit targets, keyboard focus).
@@ -103,35 +116,39 @@ DesginList/
 ├── worker/                # Cloudflare Worker: stateless Streamable HTTP /mcp + /api/* guard
 ├── data/
 │   ├── catalog.json       # Master 28-style index (UTF-8, LF)
-│   ├── styles/            # 28 style definitions
+│   ├── styles/            # 28 core style definitions
 │   ├── audit-rubrics/     # 4 senior audit rubrics
-│   └── generated/         # Deterministic export from TS + JSON sources
+│   └── generated/         # Deterministic export (styles, palettes, fonts, geometry, blueprints, motions)
 ├── scripts/               # validate-data.ts, export-data.mjs, build-server.mjs, generate-web-api.mjs
 ├── skills/                # Agent Skill (SKILL.md + catalog reference)
+├── assets/                # README demo preview media (stylelab-demo.mp4 & stylelab-demo.gif)
 ├── public/                # Static headers (CSP) & robots.txt
 ├── SETUP.md               # Complete multi-device & multi-client setup guide
-└── SECURITY.md            # Threat model, exclusions, and third-party attribution
+└── SECURITY.md            # Threat model and third-party rubric attribution
 ```
 
 ---
 
-## MCP Surface (11 Read-Only Tools, 2 Resources, 3 Prompts)
+## MCP Surface (14 Read-Only Tools, 3 Resources, 3 Prompts)
 
 | Tool | Purpose |
 | :--- | :--- |
 | `open_in_studio` | Builds a validated Studio deep-link URL (`?s=&p=&f=&r=&m=&b=`). Never launches processes. |
-| `list_styles` | Lists all 28 styles with optional `family` filter. |
+| `list_styles` | Lists all 28 core styles with optional `family` filter. |
 | `get_style` | Returns full style tokens, rules, and prompt template by ID or slug. |
 | `search_styles` | Tokenized scored search (`limit <= 10`); returns empty list + hint on no match. |
-| `list_palettes` | Lists all 24 curated semantic color palettes. |
+| `list_palettes` | Lists all 32 curated semantic color palettes. |
 | `list_font_pairs` | Lists all 14 typography pairings. |
 | `suggest_font_pairings` | Suggests typography pairings by style ID or mood keywords. |
-| `list_blueprints` | Lists all 8 real-world UI blueprints. |
+| `list_blueprints` | Lists all 14 real-world interactive UI blueprints. |
 | `compose_design_system` | Composes tokens JSON, CSS variables, Tailwind config, AI prompt, and Studio deep link. |
 | `compose_bento` | Composes an asymmetric Bento grid using the chosen style and palette tokens. |
 | `get_audit_rubric` | Loads one of the 4 senior UI audit rubrics. |
+| `list_motion_effects` | Filters all 96 motion & shader effects by category or query. |
+| `get_motion_effect` | Returns full CSS/JS implementation details for a specific motion effect ID. |
+| `explore_combinations` | Recommends modular non-compulsory style, palette, font, blueprint, and motion mixes for a goal. |
 
-- **Resources**: `designlist://catalog`, `designlist://styles/{id}`
+- **Resources**: `designlist://catalog`, `designlist://styles/{id}`, `designlist://motions`
 - **Prompts**: `build-dashboard-in-style`, `build-landing-page-in-style`, `audit-ui-with-rubric`
 
 ---
@@ -145,8 +162,9 @@ Built into `dist/` by `npm run build` and served live at `https://desginlist.rex
 - `/api/v1/fonts.json`
 - `/api/v1/geometry.json`
 - `/api/v1/blueprints.json`
+- `/api/v1/motions.json`
 - `/api/v1/rubrics/{id}.json`
-- `/openapi.json`, `/llms.txt`, `/llms-full.txt`, `/robots.txt`
+- `/openapi.json`, `/.well-known/mcp.json`, `/llms.txt`, `/llms-full.txt`, `/robots.txt`
 
 ---
 
@@ -157,9 +175,10 @@ npm run validate:data      # Zod + cross-reference validation (catalog <-> style
 npm run export:data        # Regenerate data/generated/*.json deterministically
 npm run check:data         # Fails if data/generated/*.json is stale
 npm run build:server       # Bundle server/src/index.ts -> server/index.mjs
+npm run check:server       # Fails if server/index.mjs is stale
 npm run typecheck:worker   # Type-check Cloudflare Worker
 npm run build              # tsc + vite build + generate /api/v1/*, /llms*.txt, /openapi.json
-npm test                   # Run Vitest security, parity, and MCP tool suite
+npm test                   # Run Vitest security, parity, website smoke, and MCP tool suite
 npx wrangler deploy        # Deploy Worker (/mcp + dist/ static assets) to Cloudflare
 ```
 

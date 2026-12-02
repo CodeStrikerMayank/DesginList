@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo, useRef } from 'react';
 import confetti from 'canvas-confetti';
-import { Theme } from '@/types';
+import { Theme, StyleDef } from '@/types';
 import { getResolvedTheme, getThemeVariables } from './applyTheme';
 import { loadFontPair } from '@/data/fonts';
 import { parseSafeCustomCss } from './sanitize';
@@ -8,6 +8,7 @@ import { useStore } from '@/state/store';
 
 interface ThemeScopeProps {
   theme: Theme;
+  styleOverride?: StyleDef;
   children: React.ReactNode;
   className?: string;
   as?: React.ElementType;
@@ -16,14 +17,15 @@ interface ThemeScopeProps {
 
 export const ThemeScope: React.FC<ThemeScopeProps> = ({
   theme,
+  styleOverride,
   children,
   className = '',
   as: Component = 'div',
   style = {},
 }) => {
-  const { style: styleDef, palette } = getResolvedTheme(theme);
+  const { style: styleDef, palette } = getResolvedTheme(theme, styleOverride);
   const motionProfile = useStore((s) => s.motionProfile);
-  const themeVars = getThemeVariables(theme);
+  const themeVars = getThemeVariables(theme, styleOverride);
   const [fontLoaded, setFontLoaded] = useState(false);
   const scopeRef = useRef<HTMLElement | null>(null);
 

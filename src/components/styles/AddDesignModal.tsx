@@ -54,6 +54,7 @@ export const AddDesignModal: React.FC<AddDesignModalProps> = ({ isOpen, onClose 
   const [rules, setRules] = useState<string>('Rounded modular tiles with consistent spacing\nHigh-contrast micro-borders\nSubtle ambient backdrops');
   const [bestFor, setBestFor] = useState<string>('Web applications, SaaS landing pages, Dashboards');
   const [customCss, setCustomCss] = useState<string>('');
+  const [visualError, setVisualError] = useState<string | null>(null);
 
   // JSON Tab state
   const [jsonInput, setJsonInput] = useState('');
@@ -104,6 +105,7 @@ export const AddDesignModal: React.FC<AddDesignModalProps> = ({ isOpen, onClose 
 
   const handleSaveVisual = (e: React.FormEvent) => {
     e.preventDefault();
+    setVisualError(null);
     if (!name.trim()) return;
 
     const finalCategory = isCustomCategory ? (customCategoryInput.trim() || 'Custom & Experimental') : category;
@@ -127,7 +129,11 @@ export const AddDesignModal: React.FC<AddDesignModalProps> = ({ isOpen, onClose 
       customCss: customCss.trim() || undefined,
     });
 
-    addCustomStyle(newStyle);
+    const added = addCustomStyle(newStyle);
+    if (!added) {
+      setVisualError('Name conflicts with a built-in/blueprint ID or has invalid CSS/fields. Please choose another name.');
+      return;
+    }
     onClose();
   };
 
@@ -162,7 +168,7 @@ export const AddDesignModal: React.FC<AddDesignModalProps> = ({ isOpen, onClose 
 
   const loadExampleTemplate = () => {
     const sample = {
-      name: "Solarpunk Utopia",
+      name: "Bioluminescent Studio",
       category: "Futuristic & Eco",
       tagline: "High-tech ecology and warm brass aesthetics.",
       defaults: {
@@ -507,6 +513,12 @@ export const AddDesignModal: React.FC<AddDesignModalProps> = ({ isOpen, onClose 
                   />
                 </div>
 
+                {visualError && (
+                  <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs text-rose-200">
+                    {visualError}
+                  </div>
+                )}
+
                 {/* Submit Buttons */}
                 <div className="pt-2 flex items-center justify-end gap-3">
                   <button
@@ -532,7 +544,11 @@ export const AddDesignModal: React.FC<AddDesignModalProps> = ({ isOpen, onClose 
                   Live Real-Time Preview
                 </div>
                 <div className="w-full h-[460px] rounded-2xl overflow-hidden border border-white/15 shadow-xl relative bg-black/40">
-                  <ThemeScope theme={previewTheme} className="w-full h-full flex flex-col justify-between overflow-hidden bg-[var(--bg)] border border-[var(--border)]">
+                  <ThemeScope
+                    theme={previewTheme}
+                    styleOverride={previewStyleDef}
+                    className="w-full h-full flex flex-col justify-between overflow-hidden bg-[var(--bg)] border border-[var(--border)]"
+                  >
                     <div className="p-4 z-20 space-y-1">
                       <span className="text-[9px] font-mono uppercase tracking-widest text-[var(--accent)] font-bold">
                         {previewStyleDef.category}

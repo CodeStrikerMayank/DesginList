@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useStore } from '@/state/store';
 import { getResolvedTheme } from '@/theme/applyTheme';
+import { copyToClipboard } from '@/theme/exporters';
 import {
   MOTION_CATEGORIES,
   MOTION_EFFECTS,
@@ -53,10 +54,11 @@ export const MotionStage: React.FC = () => {
     });
   }, [category, query]);
 
-  const copyText = (key: string, value: string) => {
-    navigator.clipboard.writeText(value);
-    setCopiedId(key);
-    window.setTimeout(() => setCopiedId((curr) => (curr === key ? null : curr)), 1600);
+  const copyText = async (key: string, value: string) => {
+    if (await copyToClipboard(value)) {
+      setCopiedId(key);
+      window.setTimeout(() => setCopiedId((curr) => (curr === key ? null : curr)), 1600);
+    }
   };
 
   const buildAiEffectPrompt = (fx: MotionEffectDef) =>
