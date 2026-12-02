@@ -21,10 +21,10 @@ export const ChipStyle: React.FC<ChipStyleProps> = ({
       onMouseEnter={onHover}
       onMouseLeave={onLeave}
       onClick={onClick}
-      className={`group relative flex flex-col items-center gap-1.5 p-2 rounded-xl transition-all duration-200 shrink-0 ${
+      className={`group relative flex flex-col items-center gap-1.5 p-2 rounded-xl transition-colors duration-200 shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${
         isActive
-          ? 'bg-white/15 ring-2 ring-indigo-500 shadow-md'
-          : 'bg-white/5 hover:bg-white/10 opacity-70 hover:opacity-100'
+          ? 'bg-white/15 ring-2 ring-sky-400 shadow-md'
+          : 'bg-white/5 hover:bg-white/10 opacity-75 hover:opacity-100'
       }`}
       title={styleDef.tagline}
     >
@@ -39,7 +39,7 @@ export const ChipStyle: React.FC<ChipStyleProps> = ({
         }}
       >
         <div className="flex items-center gap-1">
-          <div className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
+          <div className="w-1.5 h-1.5 rounded-full bg-sky-400" />
           <div className="w-5 h-1 rounded-full bg-white/30" />
         </div>
         <div className="w-8 h-1 rounded-full bg-white/50" />

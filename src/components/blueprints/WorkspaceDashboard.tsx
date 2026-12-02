@@ -120,7 +120,7 @@ export const WorkspaceDashboard: React.FC<WorkspaceDashboardProps> = ({ compact 
       {/* Top Banner / Disclaimer */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--border)]">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-xl sm:text-2xl font-black font-heading tracking-[var(--tracking)]">
               Workspace Overview
             </h2>
@@ -150,7 +150,7 @@ export const WorkspaceDashboard: React.FC<WorkspaceDashboardProps> = ({ compact 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column: Tasks That Need Action First */}
         <div className="lg:col-span-8 space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-[var(--muted)] font-mono">
                 Priority Queue

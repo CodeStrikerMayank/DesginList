@@ -14,18 +14,37 @@
 
 @layer base {
   :root {
+    /* DesignList 2.0 Editorial Creative Studio: Warm Light Tokens */
+    --color-canvas: #f5f4f0;
+    --color-surface: #ffffff;
+    --color-surface-muted: #f0efea;
+    --color-ink: #20211f;
+    --color-ink-secondary: #686a64;
+    --color-ink-muted: #6f706a;
+    --color-accent: #4169e1;
+    --color-accent-hover: #3158ca;
+    --color-accent-soft: #eaf0ff;
+    --color-accent-ink: #3158ca;
+    --color-border: #e5e3dc;
+    --color-border-strong: #d2d0c8;
+    --color-success: #27845a;
+    --color-warning: #9a6518;
+    --color-danger: #c44747;
+    --color-shadow-float: 0 12px 32px -8px rgba(32, 33, 31, 0.12), 0 2px 6px rgba(32, 33, 31, 0.05);
+
+    /* Scoped Preview Baseline Tokens (used inside ThemeScope previews) */
     --bg: #0b0c10;
     --surface: #151724;
     --surface2: #1f2235;
     --text: #f1f3f9;
-    --muted: #9ba3b8;
-    --accent: #6366f1;
-    --accent2: #a855f7;
+    --muted: #94a3b8;
+    --accent: #0369a1;
+    --accent2: #06b6d4;
     --success: #10b981;
     --danger: #f43f5e;
     --border: #2a2f47;
 
-    --font-heading: 'Inter Variable', -apple-system, sans-serif;
+    --font-heading: 'Space Grotesk', 'Inter Variable', -apple-system, sans-serif;
     --font-body: 'Inter Variable', -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
     --heading-weight: 700;
@@ -39,18 +58,44 @@
     --blur: 8px;
   }
 
+  [data-app-theme='dark'] {
+    --color-canvas: #10131b;
+    --color-surface: #171c28;
+    --color-surface-muted: #1f2636;
+    --color-ink: #f2f2ee;
+    --color-ink-secondary: #b4bccb;
+    --color-ink-muted: #9ca4b4;
+    --color-accent: #3b63d6;
+    --color-accent-hover: #4b73e6;
+    --color-accent-soft: #222b44;
+    --color-accent-ink: #8aa7ff;
+    --color-border: #2a3244;
+    --color-border-strong: #3b465e;
+    --color-success: #34a873;
+    --color-warning: #d99b38;
+    --color-danger: #e06666;
+    --color-shadow-float: 0 16px 40px -10px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.3);
+  }
+
   body {
-    background-color: var(--bg);
-    color: var(--text);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
     font-family: var(--font-body);
     font-weight: var(--body-weight);
     overflow-x: hidden;
+    transition: background-color 180ms ease, color 180ms ease;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
     font-weight: var(--heading-weight);
     letter-spacing: var(--tracking);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    transition: none;
   }
 }
 
@@ -83,7 +128,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), filter 0.2s ease, background-color 0.2s ease;
 }
 
 .btn-primary:hover {
@@ -102,7 +147,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .btn-secondary:hover {
@@ -140,4 +185,39 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.3);
+}
+
+/* Force simulated Mobile / Tablet preview frames in Studio & Prototype to honor container width
+   instead of viewport media queries (fixes squeezed multi-column layouts in Desktop -> Mobile preview). */
+[data-preview-viewport='mobile'] [class*='sm:grid-cols-'],
+[data-preview-viewport='mobile'] [class*='md:grid-cols-'],
+[data-preview-viewport='mobile'] [class*='lg:grid-cols-'],
+[data-preview-viewport='mobile'] [class*='xl:grid-cols-'],
+[data-preview-viewport='mobile'] [class*='grid-cols-'] {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+[data-preview-viewport='mobile'] [class*='sm:col-span-'],
+[data-preview-viewport='mobile'] [class*='md:col-span-'],
+[data-preview-viewport='mobile'] [class*='lg:col-span-'],
+[data-preview-viewport='mobile'] [class*='xl:col-span-'],
+[data-preview-viewport='mobile'] [class*='col-span-'] {
+  grid-column: span 1 / span 1 !important;
+}
+
+[data-preview-viewport='mobile'] [class*='sm:flex-row'],
+[data-preview-viewport='mobile'] [class*='md:flex-row'],
+[data-preview-viewport='mobile'] [class*='lg:flex-row'] {
+  flex-direction: column !important;
+  align-items: stretch !important;
+}
+
+[data-preview-viewport='tablet'] [class*='lg:grid-cols-'],
+[data-preview-viewport='tablet'] [class*='xl:grid-cols-'] {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+[data-preview-viewport='tablet'] [class*='lg:col-span-'],
+[data-preview-viewport='tablet'] [class*='xl:col-span-'] {
+  grid-column: span 1 / span 1 !important;
 }

@@ -236,7 +236,7 @@ export const AirformOneShowcase: React.FC<AirformOneShowcaseProps> = ({ compact 
         </div>
       </header>
 
-      {/* B. Hero — The Product as Architecture */}
+      {/* B. Hero: The Product as Architecture */}
       <section className="px-6 sm:px-12 py-12 sm:py-16 bg-gradient-to-b from-[var(--bg)] to-[var(--surface)] border-b border-[var(--border)]">
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-6 space-y-5">
@@ -268,7 +268,7 @@ export const AirformOneShowcase: React.FC<AirformOneShowcaseProps> = ({ compact 
         </div>
       </section>
 
-      {/* C. Product Story — One System, Two Parts & D. Exploded Engineering Cutaway */}
+      {/* C. Product Story: One System, Two Parts & D. Exploded Engineering Cutaway */}
       <section className="px-6 sm:px-12 py-12 border-b border-[var(--border)] max-w-6xl mx-auto space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[var(--border)] pb-4">
           <div>
@@ -361,7 +361,7 @@ export const AirformOneShowcase: React.FC<AirformOneShowcaseProps> = ({ compact 
         </div>
       </section>
 
-      {/* F. Smart Control — High-Contrast Dark Charcoal Section (#121315) */}
+      {/* F. Smart Control: High-Contrast Dark Charcoal Section (#121315) */}
       <section className="px-6 sm:px-12 py-12 bg-[#121315] text-[#F4F5F7] border-b border-white/10">
         <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
           <div className="md:col-span-6 space-y-4">

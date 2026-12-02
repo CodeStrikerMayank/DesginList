@@ -87,19 +87,19 @@ export const AiAccessModal: React.FC<AiAccessModalProps> = ({ isOpen, onClose })
             exit={{ opacity: 0, scale: 0.96, y: 10 }}
             transition={{ duration: 0.22 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl rounded-2xl bg-[#111319] border border-white/15 shadow-2xl overflow-hidden"
+            className="w-full max-w-2xl rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border-strong)] shadow-2xl overflow-hidden text-[var(--color-ink)]"
           >
             {/* Header */}
-            <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
+            <div className="px-5 py-4 border-b border-[var(--color-border)] bg-[var(--color-surface-muted)]/60 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-white">
+                <div className="w-8 h-8 rounded-xl bg-[var(--color-surface-muted)] border border-[var(--color-border-strong)] flex items-center justify-center text-[var(--color-accent-ink)]">
                   <Bot className="w-4 h-4" />
                 </div>
                 <div>
-                  <h2 id="ai-access-title" className="text-base font-bold text-white">
+                  <h2 id="ai-access-title" className="font-heading text-base font-bold text-[var(--color-ink)]">
                     Use With Any AI Chat or MCP Agent
                   </h2>
-                  <p className="text-[11px] text-white/55">
+                  <p className="text-[11px] text-[var(--color-ink-secondary)]">
                     Works in ChatGPT, Claude, Gemini, Perplexity, Cursor, Windsurf &amp; Antigravity
                   </p>
                 </div>
@@ -108,14 +108,14 @@ export const AiAccessModal: React.FC<AiAccessModalProps> = ({ isOpen, onClose })
                 type="button"
                 onClick={onClose}
                 aria-label="Close AI access dialog"
-                className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-white/70 hover:text-white cursor-pointer"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl bg-[var(--color-surface-muted)] hover:bg-[var(--color-border)]/70 text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] cursor-pointer transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Tabs */}
-            <div className="px-5 pt-4 flex items-center gap-1.5 border-b border-white/10 pb-3">
+            <div className="px-5 pt-3 flex items-center gap-1.5 border-b border-[var(--color-border)] pb-3 overflow-x-auto">
               {[
                 { id: 'chat' as const, label: 'Paste in AI Chat', icon: Sparkles },
                 { id: 'mcp' as const, label: 'Remote MCP (14 Tools)', icon: Terminal },
@@ -125,10 +125,10 @@ export const AiAccessModal: React.FC<AiAccessModalProps> = ({ isOpen, onClose })
                   key={id}
                   type="button"
                   onClick={() => setTab(id)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
+                  className={`flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap ${
                     tab === id
-                      ? 'bg-white text-black font-bold'
-                      : 'bg-white/5 text-white/65 hover:text-white hover:bg-white/10'
+                      ? 'bg-[var(--color-accent)] text-white font-bold'
+                      : 'bg-[var(--color-surface-muted)] text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-border)]/50'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -141,14 +141,14 @@ export const AiAccessModal: React.FC<AiAccessModalProps> = ({ isOpen, onClose })
             <div className="p-5 space-y-4 max-h-[70vh] overflow-y-auto">
               {tab === 'chat' && (
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs text-white/70">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs text-[var(--color-ink-secondary)]">
                       Copy and paste this into any AI chat so it reads your full library + current theme &amp; motion roles:
                     </span>
                     <button
                       type="button"
                       onClick={() => copyItem('chat-prompt', aiChatPrompt)}
-                      className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-black hover:bg-white/90 text-xs font-bold cursor-pointer"
+                      className="shrink-0 flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)] text-xs font-bold cursor-pointer transition-colors"
                     >
                       {copiedKey === 'chat-prompt' ? (
                         <Check className="w-3.5 h-3.5" />
@@ -158,12 +158,12 @@ export const AiAccessModal: React.FC<AiAccessModalProps> = ({ isOpen, onClose })
                       <span>{copiedKey === 'chat-prompt' ? 'Copied' : 'Copy Prompt'}</span>
                     </button>
                   </div>
-                  <pre className="p-3.5 rounded-xl bg-black/50 border border-white/10 text-[11px] font-mono text-white/85 whitespace-pre-wrap leading-relaxed">
+                  <pre className="p-3.5 rounded-xl bg-[var(--color-surface-muted)] border border-[var(--color-border-strong)] text-[11px] font-mono text-[var(--color-ink)] whitespace-pre-wrap leading-relaxed">
                     {aiChatPrompt}
                   </pre>
-                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-white/55">
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--color-ink-muted)]">
                     <span>Direct markdown URL for chat fetchers:</span>
-                    <code className="px-2 py-0.5 rounded bg-white/5 text-white/85">
+                    <code className="px-2 py-0.5 rounded bg-[var(--color-surface-muted)] border border-[var(--color-border)] text-[var(--color-ink)]">
                       {baseUrl}/?format=llms
                     </code>
                   </div>
@@ -172,17 +172,17 @@ export const AiAccessModal: React.FC<AiAccessModalProps> = ({ isOpen, onClose })
 
               {tab === 'mcp' && (
                 <div className="space-y-4">
-                  <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-between gap-2">
+                  <div className="p-3 rounded-xl bg-[var(--color-surface-muted)] border border-[var(--color-border)] flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="text-[10px] font-mono uppercase text-white/45">
+                      <div className="text-[10px] font-mono uppercase text-[var(--color-ink-muted)]">
                         Remote Streamable HTTP Endpoint (No Auth Required)
                       </div>
-                      <div className="text-xs font-mono text-white/90 truncate">{baseUrl}/mcp</div>
+                      <div className="text-xs font-mono text-[var(--color-ink)] truncate">{baseUrl}/mcp</div>
                     </div>
                     <button
                       type="button"
                       onClick={() => copyItem('mcp-url', `${baseUrl}/mcp`)}
-                      className="shrink-0 px-3 py-1.5 rounded-lg bg-white text-black hover:bg-white/90 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                      className="shrink-0 min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)] text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
                     >
                       {copiedKey === 'mcp-url' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                       <span>{copiedKey === 'mcp-url' ? 'Copied' : 'Copy URL'}</span>
@@ -190,33 +190,33 @@ export const AiAccessModal: React.FC<AiAccessModalProps> = ({ isOpen, onClose })
                   </div>
 
                   <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs text-white/75">
-                      <span className="font-semibold">Claude Code CLI</span>
+                    <div className="flex items-center justify-between text-xs text-[var(--color-ink-secondary)]">
+                      <span className="font-semibold text-[var(--color-ink)]">Claude Code CLI</span>
                       <button
                         type="button"
                         onClick={() => copyItem('claude-cli', claudeCliCmd)}
-                        className="text-white/75 hover:text-white font-mono text-[11px] cursor-pointer"
+                        className="text-[var(--color-accent-ink)] hover:underline font-mono text-[11px] cursor-pointer"
                       >
-                        {copiedKey === 'claude-cli' ? 'Copied ✓' : 'Copy command'}
+                        {copiedKey === 'claude-cli' ? 'Copied' : 'Copy command'}
                       </button>
                     </div>
-                    <pre className="p-3 rounded-xl bg-black/50 border border-white/10 text-[11px] font-mono text-white/90 overflow-x-auto">
+                    <pre className="p-3 rounded-xl bg-[var(--color-surface-muted)] border border-[var(--color-border-strong)] text-[11px] font-mono text-[var(--color-ink)] overflow-x-auto">
                       {claudeCliCmd}
                     </pre>
                   </div>
 
                   <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs text-white/75">
-                      <span className="font-semibold">Cursor / Windsurf / Antigravity Config</span>
+                    <div className="flex items-center justify-between text-xs text-[var(--color-ink-secondary)]">
+                      <span className="font-semibold text-[var(--color-ink)]">Cursor / Windsurf / Antigravity Config</span>
                       <button
                         type="button"
                         onClick={() => copyItem('mcp-json', mcpJsonSnippet)}
-                        className="text-white/75 hover:text-white font-mono text-[11px] cursor-pointer"
+                        className="text-[var(--color-accent-ink)] hover:underline font-mono text-[11px] cursor-pointer"
                       >
-                        {copiedKey === 'mcp-json' ? 'Copied ✓' : 'Copy JSON'}
+                        {copiedKey === 'mcp-json' ? 'Copied' : 'Copy JSON'}
                       </button>
                     </div>
-                    <pre className="p-3 rounded-xl bg-black/50 border border-white/10 text-[11px] font-mono text-white/85 overflow-x-auto">
+                    <pre className="p-3 rounded-xl bg-[var(--color-surface-muted)] border border-[var(--color-border-strong)] text-[11px] font-mono text-[var(--color-ink)] overflow-x-auto">
                       {mcpJsonSnippet}
                     </pre>
                   </div>
@@ -238,21 +238,21 @@ export const AiAccessModal: React.FC<AiAccessModalProps> = ({ isOpen, onClose })
                     return (
                       <div
                         key={path}
-                        className="p-2.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-between gap-2"
+                        className="p-2.5 rounded-xl bg-[var(--color-surface-muted)] border border-[var(--color-border)] flex items-center justify-between gap-2"
                       >
                         <div className="min-w-0">
-                          <div className="text-xs font-semibold text-white">{label}</div>
-                          <div className="text-[11px] font-mono text-white/70 truncate">{fullUrl}</div>
+                          <div className="text-xs font-semibold text-[var(--color-ink)]">{label}</div>
+                          <div className="text-[11px] font-mono text-[var(--color-ink-secondary)] truncate">{fullUrl}</div>
                         </div>
                         <div className="flex items-center gap-1.5 shrink-0">
                           <button
                             type="button"
                             onClick={() => copyItem(path, fullUrl)}
-                            className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-white/80 cursor-pointer"
+                            className="p-1.5 rounded-lg bg-[var(--color-surface)] hover:bg-[var(--color-border)]/50 border border-[var(--color-border-strong)] text-[var(--color-ink)] cursor-pointer"
                             aria-label={`Copy ${label} URL`}
                           >
                             {copiedKey === path ? (
-                              <Check className="w-3.5 h-3.5 text-emerald-400" />
+                              <Check className="w-3.5 h-3.5 text-[var(--color-success)]" />
                             ) : (
                               <Copy className="w-3.5 h-3.5" />
                             )}
@@ -261,7 +261,7 @@ export const AiAccessModal: React.FC<AiAccessModalProps> = ({ isOpen, onClose })
                             href={path}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-white/80"
+                            className="p-1.5 rounded-lg bg-[var(--color-surface)] hover:bg-[var(--color-border)]/50 border border-[var(--color-border-strong)] text-[var(--color-ink)]"
                             aria-label={`Open ${label}`}
                           >
                             <ExternalLink className="w-3.5 h-3.5" />

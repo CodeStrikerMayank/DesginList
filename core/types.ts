@@ -138,7 +138,7 @@ export type BlueprintInputs = {
   BRAND_RULES?: string;
 };
 
-export type Stage = 'pick' | 'mix' | 'compare' | 'prototype' | 'motion';
+export type Stage = 'pick' | 'mix' | 'compare' | 'prototype' | 'motion' | 'export' | 'docs';
 export type ViewportMode = 'desktop' | 'tablet' | 'mobile';
 
 export type EnrichedStyle = StyleDef & {

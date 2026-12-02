@@ -339,7 +339,7 @@ export const SublevelStudioShowcase: React.FC<SublevelStudioShowcaseProps> = ({ 
         </div>
       )}
 
-      {/* B. Desktop Hero — Digital Environment */}
+      {/* B. Desktop Hero: Digital Environment */}
       <section className="p-6 sm:p-10 border-b border-[var(--border)] grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         <div className="lg:col-span-7 space-y-5">
           <div className="inline-flex items-center gap-2 px-2.5 py-1 border border-[var(--border)] bg-[var(--surface)] font-mono text-[10px] uppercase tracking-widest">
@@ -641,7 +641,7 @@ export const SublevelStudioShowcase: React.FC<SublevelStudioShowcaseProps> = ({ 
           >
             <div className="px-4 py-2.5 bg-[var(--text)] text-[var(--bg)] flex items-center justify-between font-mono text-xs">
               <span>
-                WINDOW // {selectedProject.number} — {selectedProject.name}
+                WINDOW // {selectedProject.number}: {selectedProject.name}
               </span>
               <button
                 type="button"

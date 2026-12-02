@@ -205,10 +205,10 @@ export const HeroCarousel: React.FC = () => {
                     setSelectedCategory(cat);
                     setActiveIndex(0);
                   }}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+                  className={`min-h-[44px] px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${
                     isSelected
                       ? 'bg-white text-black shadow-md'
-                      : 'bg-white/5 text-white/60 hover:text-white hover:bg-white/10'
+                      : 'bg-white/5 text-slate-300 hover:text-white hover:bg-white/10'
                   }`}
                 >
                   {cat}
@@ -220,22 +220,23 @@ export const HeroCarousel: React.FC = () => {
           {/* Search Input & Add Design Button */}
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <div className="relative w-full sm:w-64">
-              <Search className="w-4 h-4 text-white/40 absolute left-3.5 top-2.5 pointer-events-none" />
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
               <input
                 type="text"
+                aria-label="Search design styles"
                 value={searchQuery}
                 onChange={e => {
                   setSearchQuery(e.target.value);
                   setActiveIndex(0);
                 }}
                 placeholder={`Search ${styles.length} styles...`}
-                className="w-full bg-white/[0.04] border border-white/12 rounded-full pl-9 pr-4 py-1.5 text-xs text-white placeholder-white/40 focus:outline-none focus:ring-1 focus:ring-white/30 focus:border-white/25 transition-all"
+                className="w-full min-h-[44px] bg-white/[0.04] border border-white/15 rounded-full pl-9 pr-4 py-2 text-xs text-white placeholder-slate-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 transition-colors"
               />
             </div>
 
             <button
               onClick={() => setIsAddModalOpen(true)}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/16 border border-white/15 text-white font-semibold text-xs whitespace-nowrap transition-all"
+              className="flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-xs whitespace-nowrap transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400"
               title="Add or import a custom design"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -307,7 +308,7 @@ export const HeroCarousel: React.FC = () => {
         <motion.button
           onClick={goToPrev}
           disabled={safeActiveIndex === 0}
-          className="absolute left-1 sm:left-6 z-30 p-2 sm:p-3 rounded-full bg-black/50 hover:bg-black/75 border border-white/10 text-white disabled:opacity-20 disabled:pointer-events-none backdrop-blur-md transition-all shadow-xl"
+          className="absolute left-1 sm:left-6 z-30 min-h-[44px] min-w-[44px] flex items-center justify-center p-2.5 sm:p-3 rounded-full bg-black/50 hover:bg-black/75 border border-white/10 text-white disabled:opacity-20 disabled:pointer-events-none backdrop-blur-md transition-colors shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400"
           aria-label="Previous style"
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
@@ -318,7 +319,7 @@ export const HeroCarousel: React.FC = () => {
         <motion.button
           onClick={goToNext}
           disabled={safeActiveIndex >= total - 1}
-          className="absolute right-1 sm:right-6 z-30 p-2 sm:p-3 rounded-full bg-black/50 hover:bg-black/75 border border-white/10 text-white disabled:opacity-20 disabled:pointer-events-none backdrop-blur-md transition-all shadow-xl"
+          className="absolute right-1 sm:right-6 z-30 min-h-[44px] min-w-[44px] flex items-center justify-center p-2.5 sm:p-3 rounded-full bg-black/50 hover:bg-black/75 border border-white/10 text-white disabled:opacity-20 disabled:pointer-events-none backdrop-blur-md transition-colors shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400"
           aria-label="Next style"
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
@@ -340,6 +341,7 @@ export const HeroCarousel: React.FC = () => {
           {/* Slider synced with activeIndex */}
           <input
             type="range"
+            aria-label="Browse style index"
             min={0}
             max={Math.max(0, total - 1)}
             value={safeActiveIndex}
@@ -352,7 +354,7 @@ export const HeroCarousel: React.FC = () => {
                 selectCarouselStyle(filteredStyles[idx].id);
               }
             }}
-            className="flex-1 h-1.5 bg-white/10 rounded-lg appearance-none cursor-pointer accent-white disabled:opacity-40"
+            className="flex-1 h-1.5 bg-white/10 rounded-lg appearance-none cursor-pointer accent-white disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400"
           />
 
           <button
@@ -362,7 +364,7 @@ export const HeroCarousel: React.FC = () => {
               }
               setStage('mix');
             }}
-            className="px-3.5 sm:px-4 py-1.5 rounded-full bg-white text-black font-bold text-xs hover:bg-white/90 transition-all flex items-center gap-1.5 shadow-md shrink-0"
+            className="min-h-[44px] px-4 py-2 rounded-full bg-white text-black font-bold text-xs hover:bg-white/90 transition-colors flex items-center gap-1.5 shadow-md shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400"
           >
             <span>Mix</span>
             <Sliders className="w-3.5 h-3.5" />
@@ -376,7 +378,7 @@ export const HeroCarousel: React.FC = () => {
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
-              className="text-[11px] font-mono text-white/40 flex items-center gap-2"
+              className="text-[11px] font-mono text-slate-400 flex items-center gap-2"
             >
               <kbd className="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 text-white/70">←</kbd>
               <kbd className="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 text-white/70">→</kbd>

@@ -160,7 +160,7 @@ export const RuthHeasmanShowcase: React.FC<RuthHeasmanShowcaseProps> = ({ compac
       }}
       className="w-full bg-[var(--bg)] text-[var(--text)] font-body border-t border-[var(--border)] overflow-hidden"
     >
-      {/* A. Opening Scene — The Bookshop in the Sky */}
+      {/* A. Opening Scene: The Bookshop in the Sky */}
       <section
         className="relative px-6 sm:px-12 py-12 sm:py-16 border-b border-[var(--border)]"
         style={{

@@ -29,7 +29,7 @@ export const PricingTemplate: React.FC = () => {
         'WCAG AA contrast validator',
         'Priority SLA & edge routing',
       ],
-      cta: 'Get Started with Pro',
+      cta: 'Upgrade to Pro',
       highlighted: true,
     },
     {
@@ -39,9 +39,9 @@ export const PricingTemplate: React.FC = () => {
       features: [
         'Custom design system synchronization',
         'Dedicated Cloudflare Pages edge routing',
-        '24/7 dedicated engineering support',
-        'SOC2 & HIPAA compliance export',
-        'Custom SSO & audit logging',
+        'Dedicated engineering support channel',
+        'Design token audit & export logs',
+        'Custom SSO & workspace roles',
       ],
       cta: 'Contact Enterprise',
       highlighted: false,
@@ -53,17 +53,17 @@ export const PricingTemplate: React.FC = () => {
       {/* Header */}
       <div className="text-center space-y-4">
         <h1 className="text-3xl sm:text-5xl font-black tracking-[var(--tracking)]">
-          Predictable Pricing for High-Velocity Teams
+          Transparent Plans for Product Teams
         </h1>
-        <p className="text-xs sm:text-base text-[var(--muted)] max-w-xl mx-auto">
-          Start building for free, then scale seamlessly with unified token infrastructure.
+        <p className="text-base text-[var(--muted)] max-w-xl mx-auto">
+          Start free, then scale unified token infrastructure across workspaces.
         </p>
 
         {/* Toggle Billing */}
         <div className="inline-flex items-center p-1 rounded-full bg-[var(--surface2)] border border-[var(--border)] mt-4">
           <button
             onClick={() => setBillingCycle('monthly')}
-            className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
+            className={`min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${
               billingCycle === 'monthly' ? 'bg-[var(--accent)] text-white shadow-sm' : 'text-[var(--muted)]'
             }`}
           >
@@ -71,12 +71,12 @@ export const PricingTemplate: React.FC = () => {
           </button>
           <button
             onClick={() => setBillingCycle('yearly')}
-            className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 ${
+            className={`min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold transition-colors flex items-center gap-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${
               billingCycle === 'yearly' ? 'bg-[var(--accent)] text-white shadow-sm' : 'text-[var(--muted)]'
             }`}
           >
             <span>Annual</span>
-            <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-300">
+            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-black/25 text-white">
               Save 20%
             </span>
           </button>
@@ -117,7 +117,7 @@ export const PricingTemplate: React.FC = () => {
             </div>
 
             <button
-              className={`w-full py-3 px-4 rounded-[var(--radius)] text-xs font-bold transition-all ${
+              className={`w-full min-h-[44px] py-3 px-4 rounded-[var(--radius)] text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${
                 tier.highlighted
                   ? 'btn-primary shadow-lg'
                   : 'btn-secondary'

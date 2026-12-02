@@ -34,38 +34,36 @@ export const PrototypeStage: React.FC = () => {
   const currentBlueprint = BLUEPRINTS.find(b => b.id === blueprintId);
 
   return (
-    <div className="w-full min-h-screen bg-[#07080c] relative flex flex-col justify-between overflow-x-hidden">
-      {/* Floating Mini-Toolbar at Top */}
-      <header className="sticky top-0 z-40 w-full px-4 sm:px-8 py-3 bg-black/80 backdrop-blur-xl border-b border-white/10 flex flex-col md:flex-row items-center justify-between gap-3">
-        {/* Left: Back to Edit & Mode status */}
+    <div className="w-full min-h-screen bg-[var(--color-canvas)] relative flex flex-col justify-between overflow-x-hidden">
+      {/* Focus Preview Toolbar */}
+      <header className="sticky top-0 z-40 w-full px-4 sm:px-8 py-3 bg-[var(--color-surface)]/95 backdrop-blur-md border-b border-[var(--color-border)] flex flex-col md:flex-row items-center justify-between gap-3">
         <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-start">
           <button
             onClick={() => setStage('mix')}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-all"
+            className="min-h-[40px] flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-[var(--color-surface-muted)] hover:bg-[var(--color-border)]/70 border border-[var(--color-border)] text-[var(--color-ink)] text-xs font-medium cursor-pointer transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Edit Theme</span>
+            <span>Back to Studio</span>
           </button>
 
-          <div className="text-xs text-white/50 font-mono hidden lg:block">
+          <div className="text-xs text-[var(--color-ink-secondary)] font-mono hidden lg:block">
             {blueprintId ? (
-              <span>Blueprint: <strong className="text-white">{currentBlueprint?.name}</strong></span>
+              <span>Blueprint: <strong className="text-[var(--color-ink)]">{currentBlueprint?.name}</strong></span>
             ) : (
-              <span>Template: <strong className="text-white">Generic Specimen</strong></span>
+              <span>Template: <strong className="text-[var(--color-ink)]">Generic Specimen</strong></span>
             )}
           </div>
 
-          {/* Export Button for mobile */}
           <button
             onClick={() => setIsExportOpen(true)}
-            className="md:hidden flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-black hover:bg-white/90 text-xs font-bold shadow-sm"
+            className="md:hidden min-h-[40px] flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-[var(--color-accent)] text-white text-xs font-semibold"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export</span>
           </button>
         </div>
 
-        {/* Center: Blueprint & Template Switcher Tabs */}
+        {/* Blueprint Switcher Tabs */}
         <div className="flex items-center gap-1 overflow-x-auto w-full md:w-auto py-1 scrollbar-none px-1">
           {BLUEPRINTS.map(bp => {
             const isSelected = blueprintId === bp.id;
@@ -73,10 +71,10 @@ export const PrototypeStage: React.FC = () => {
               <button
                 key={bp.id}
                 onClick={() => setBlueprint(bp.id)}
-                className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+                className={`min-h-[36px] flex items-center gap-1.5 px-3 py-1 rounded-[8px] text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
                   isSelected
-                    ? 'bg-white text-black shadow-sm font-bold'
-                    : 'bg-white/5 text-white/60 hover:text-white hover:bg-white/10'
+                    ? 'bg-[var(--color-ink)] text-[var(--color-canvas)] font-semibold'
+                    : 'bg-[var(--color-surface-muted)] text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
                 }`}
                 title={bp.tagline}
               >
@@ -87,25 +85,25 @@ export const PrototypeStage: React.FC = () => {
 
           <button
             onClick={() => setBlueprint(null)}
-            className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+            className={`min-h-[36px] flex items-center gap-1.5 px-3 py-1 rounded-[8px] text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
               blueprintId === null
-                ? 'bg-white text-black shadow-sm font-bold'
-                : 'bg-white/5 text-white/60 hover:text-white hover:bg-white/10'
+                ? 'bg-[var(--color-ink)] text-[var(--color-canvas)] font-semibold'
+                : 'bg-[var(--color-surface-muted)] text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
             }`}
           >
             <span>Generic Specimen</span>
           </button>
         </div>
 
-        {/* Right: Viewport Toggle, Motion Tuner Toggle & Export Panel Button */}
+        {/* Right: Viewport Toggle, Motion Tuner Toggle & Export */}
         <div className="hidden md:flex items-center gap-2.5">
           <button
             type="button"
             onClick={() => setShowMotionTuner((v) => !v)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer transition-all ${
+            className={`min-h-[40px] flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] text-xs font-medium border cursor-pointer transition-colors ${
               showMotionTuner
-                ? 'bg-white/16 border-white/30 text-white'
-                : 'bg-white/5 border-white/10 text-white/75 hover:bg-white/10'
+                ? 'bg-[var(--color-accent-soft)] border-[var(--color-accent)]/30 text-[var(--color-accent-ink)]'
+                : 'bg-[var(--color-surface)] border-[var(--color-border)] text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
             }`}
             title="Choose which animations apply to cards, buttons, entrances, background & transitions"
           >
@@ -117,7 +115,7 @@ export const PrototypeStage: React.FC = () => {
 
           <button
             onClick={() => setIsExportOpen(true)}
-            className="flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white text-black hover:bg-white/90 text-xs font-bold transition-all shadow-sm active:scale-95"
+            className="min-h-[40px] flex items-center gap-1.5 px-4 py-1.5 rounded-[10px] bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white text-xs font-semibold transition-colors cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export Spec</span>
@@ -144,12 +142,13 @@ export const PrototypeStage: React.FC = () => {
       <main className="w-full flex-1 flex justify-center items-start py-6 px-2 sm:px-6">
         <motion.div
           layoutId="preview"
+          data-preview-viewport={viewport}
           animate={{ width: viewportWidth }}
           transition={{
             duration: 0.5,
             ease: [0.22, 1, 0.36, 1],
           }}
-          className="mx-auto rounded-[28px] overflow-hidden border border-white/15 shadow-2xl bg-black"
+          className="mx-auto max-w-full rounded-[16px] overflow-hidden border border-[var(--color-border-strong)] bg-[var(--color-surface)]"
         >
           <ThemeScope theme={theme} className="w-full min-h-[85vh]">
             <AnimatePresence mode="wait">

@@ -23,7 +23,7 @@ export const Counter: React.FC<CounterProps> = ({ current, total }) => {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: -20, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 300, damping: 28 }}
-            className="absolute font-bold text-indigo-400"
+            className="absolute font-bold text-sky-400"
           >
             {currentFormatted}
           </motion.span>

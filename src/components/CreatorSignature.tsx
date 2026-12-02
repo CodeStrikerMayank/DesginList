@@ -13,14 +13,14 @@ export const CreatorSignature: React.FC<CreatorSignatureProps> = ({ variant = 'f
         href={GITHUB_URL}
         target="_blank"
         rel="noopener noreferrer"
-        title="StyleLab — Built & designed by Mayank"
-        className="fixed bottom-3.5 right-4 z-30 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#0b0c10]/75 hover:bg-[#12141c]/95 backdrop-blur-md border border-white/10 hover:border-white/25 text-[11px] text-white/55 hover:text-white transition-all shadow-lg select-none"
+        title="StyleLab: Built & designed by Mayank"
+        className="fixed bottom-3.5 right-4 z-30 inline-flex items-center gap-2 min-h-[44px] px-3 py-1.5 rounded-full bg-[var(--color-surface)]/95 hover:bg-[var(--color-surface-muted)] border border-[var(--color-border-strong)] text-xs text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] transition-colors shadow-sm select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
       >
-        <span className="w-4 h-4 rounded-full bg-white text-black text-[9px] font-bold flex items-center justify-center">
+        <span className="w-5 h-5 rounded-full bg-[var(--color-ink)] text-[var(--color-canvas)] text-[10px] font-bold flex items-center justify-center">
           M
         </span>
         <span className="tracking-tight">
-          by <strong className="font-semibold text-white/85">Mayank</strong>
+          by <strong className="font-semibold text-[var(--color-ink)]">Mayank</strong>
         </span>
       </a>
     );
@@ -32,17 +32,17 @@ export const CreatorSignature: React.FC<CreatorSignatureProps> = ({ variant = 'f
         href={GITHUB_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="group inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-white/25 transition-all"
+        className="group inline-flex items-center gap-2 min-h-[36px] px-3 py-1 rounded-[10px] bg-[var(--color-surface)] hover:bg-[var(--color-surface-muted)] border border-[var(--color-border)] hover:border-[var(--color-border-strong)] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
         title="View Mayank's DesignList / StyleLab repository"
       >
-        <span className="w-4 h-4 rounded-full bg-white text-black text-[9px] font-extrabold flex items-center justify-center">
+        <span className="w-4 h-4 rounded-full bg-[var(--color-ink)] text-[var(--color-canvas)] text-[9px] font-bold flex items-center justify-center">
           M
         </span>
-        <span className="text-xs text-white/65 group-hover:text-white/95 transition-colors">
-          Crafted by <strong className="font-semibold text-white">Mayank</strong>
+        <span className="text-xs text-[var(--color-ink-secondary)] group-hover:text-[var(--color-ink)] transition-colors">
+          Crafted by <strong className="font-semibold text-[var(--color-ink)]">Mayank</strong>
         </span>
-        <span className="text-white/25 hidden sm:inline">·</span>
-        <span className="text-[11px] text-white/45 group-hover:text-white/75 transition-colors hidden sm:inline">
+        <span className="text-[var(--color-border-strong)] hidden sm:inline">·</span>
+        <span className="text-xs text-[var(--color-ink-muted)] group-hover:text-[var(--color-ink-secondary)] transition-colors hidden sm:inline">
           Design Systems &amp; Living Theme Engine
         </span>
       </a>

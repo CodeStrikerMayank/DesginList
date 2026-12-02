@@ -43,7 +43,7 @@
     dlBlink 0.7s step-end infinite;
 }
 .dl-motion-scope .dl-kf-highlight {
-  background: linear-gradient(120deg, color-mix(in srgb, var(--dl-accent, #6366f1) 45%, transparent), color-mix(in srgb, var(--dl-accent2, #a855f7) 45%, transparent)) no-repeat 0 88% / 0% 42%;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--dl-accent, #0ea5e9) 45%, transparent), color-mix(in srgb, var(--dl-accent2, #06b6d4) 45%, transparent)) no-repeat 0 88% / 0% 42%;
   animation: dlLoopHighlight calc(2.6s / var(--dl-speed)) var(--ease-out-expo) infinite;
 }
 
@@ -53,11 +53,11 @@
   content: '';
   position: absolute;
   top: 0;
-  left: -85%;
+  left: 0;
   width: 55%;
   height: 100%;
   background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.5), transparent);
-  transform: skewX(-20deg);
+  transform: translateX(-160%) skewX(-20deg);
   animation: dlLoopShine calc(2.4s / var(--dl-speed)) var(--ease-out-expo) infinite;
 }
 .dl-auto-sweep { position: relative; overflow: hidden; z-index: 0; }
@@ -65,12 +65,12 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--dl-accent, #6366f1);
+  background: var(--dl-accent, #0ea5e9);
   z-index: -1;
   animation: dlLoopSweep calc(2.6s / var(--dl-speed)) var(--ease-in-out-smooth) infinite;
 }
 .dl-auto-press3d {
-  box-shadow: 0 6px 0 color-mix(in srgb, var(--dl-accent, #6366f1) 60%, #000);
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--dl-accent, #0ea5e9) 60%, #000);
   animation: dlLoopPress3d calc(1.8s / var(--dl-speed)) ease-in-out infinite;
 }
 .dl-auto-roll {
@@ -178,12 +178,8 @@
 }
 
 .dl-kf-gradient-text {
-  background: linear-gradient(90deg, var(--dl-accent, #6366f1), var(--dl-accent2, #22d3ee), #f472b6, var(--dl-accent, #6366f1));
-  background-size: 300% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: dlGradientShift calc(5s / var(--dl-speed)) linear infinite;
+  color: var(--dl-accent, #38bdf8);
+  animation: dlTextColorShift calc(4s / var(--dl-speed)) ease-in-out infinite;
 }
 
 .dl-kf-marquee {
@@ -207,13 +203,13 @@
 }
 
 .dl-kf-highlight {
-  background: linear-gradient(120deg, color-mix(in srgb, var(--dl-accent, #6366f1) 45%, transparent), color-mix(in srgb, var(--dl-accent2, #a855f7) 45%, transparent)) no-repeat 0 88% / 0% 42%;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--dl-accent, #0ea5e9) 45%, transparent), color-mix(in srgb, var(--dl-accent2, #06b6d4) 45%, transparent)) no-repeat 0 88% / 0% 42%;
   animation: dlHighlightDraw calc(1s / var(--dl-speed)) var(--ease-out-expo) forwards;
 }
 
 /* Hover & Button effects */
 .dl-hover-lift { transition: transform 200ms var(--ease-out-expo), box-shadow 200ms; }
-.dl-hover-lift:hover { transform: translateY(-4px); box-shadow: 0 12px 28px color-mix(in srgb, var(--dl-accent, #6366f1) 45%, transparent); }
+.dl-hover-lift:hover { transform: translateY(-4px); box-shadow: 0 12px 28px color-mix(in srgb, var(--dl-accent, #0ea5e9) 45%, transparent); }
 .dl-hover-lift:active { transform: translateY(0) scale(0.97); }
 
 .dl-hover-sweep { position: relative; overflow: hidden; z-index: 0; }
@@ -221,7 +217,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--dl-accent, #6366f1);
+  background: var(--dl-accent, #0ea5e9);
   transform: translateX(-100%);
   transition: transform 350ms var(--ease-out-expo);
   z-index: -1;
@@ -233,13 +229,16 @@
   content: '';
   position: absolute;
   top: 0;
-  left: -85%;
+  left: 0;
   width: 55%;
   height: 100%;
   background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.45), transparent);
-  transform: skewX(-20deg);
+  transform: translateX(-160%) skewX(-20deg);
 }
-.dl-hover-shine:hover::after { left: 140%; transition: left 650ms var(--ease-out-expo); }
+.dl-hover-shine:hover::after {
+  transform: translateX(260%) skewX(-20deg);
+  transition: transform 650ms var(--ease-out-expo);
+}
 
 .dl-hover-underline { position: relative; display: inline-block; }
 .dl-hover-underline::after {
@@ -249,7 +248,7 @@
   bottom: -4px;
   width: 100%;
   height: 2px;
-  background: var(--dl-accent, #6366f1);
+  background: var(--dl-accent, #0ea5e9);
   transform: scaleX(0);
   transform-origin: right;
   transition: transform 300ms var(--ease-out-expo);
@@ -261,32 +260,32 @@
 .dl-hover-border-draw::after {
   content: '';
   position: absolute;
-  width: 0;
-  height: 0;
+  inset: 0;
   box-sizing: border-box;
   border: 2px solid transparent;
   border-radius: inherit;
   pointer-events: none;
+  opacity: 0;
 }
 .dl-hover-border-draw::before {
-  top: 0;
-  left: 0;
-  transition: width 180ms ease, height 180ms ease 180ms;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 240ms var(--ease-out-expo), opacity 180ms ease;
 }
 .dl-hover-border-draw::after {
-  bottom: 0;
-  right: 0;
-  transition: width 180ms ease 360ms, height 180ms ease 540ms;
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 240ms var(--ease-out-expo) 120ms, opacity 180ms ease 120ms;
 }
 .dl-hover-border-draw:hover::before {
-  width: 100%;
-  height: 100%;
-  border-top-color: var(--dl-accent, #6366f1);
-  border-right-color: var(--dl-accent, #6366f1);
+  transform: scaleX(1);
+  opacity: 1;
+  border-top-color: var(--dl-accent, #0ea5e9);
+  border-right-color: var(--dl-accent, #0ea5e9);
 }
 .dl-hover-border-draw:hover::after {
-  width: 100%;
-  height: 100%;
+  transform: scaleY(1);
+  opacity: 1;
   border-bottom-color: var(--dl-accent2, #22d3ee);
   border-left-color: var(--dl-accent2, #22d3ee);
 }
@@ -309,7 +308,7 @@
   position: absolute;
   inset: 0;
   border-radius: 9999px;
-  background: var(--dl-accent, #6366f1);
+  background: var(--dl-accent, #0ea5e9);
   transform: scale(0);
   transition: transform 350ms var(--ease-out-expo);
   z-index: -1;
@@ -317,19 +316,19 @@
 .dl-hover-circle-fill:hover::before { transform: scale(1.15); }
 
 .dl-btn-3d {
-  box-shadow: 0 6px 0 color-mix(in srgb, var(--dl-accent, #6366f1) 60%, #000);
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--dl-accent, #0ea5e9) 60%, #000);
   transition: transform 100ms ease, box-shadow 100ms ease;
 }
 .dl-btn-3d:active {
   transform: translateY(5px);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--dl-accent, #6366f1) 60%, #000);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--dl-accent, #0ea5e9) 60%, #000);
 }
 
 .dl-conic-border {
   border: 2px solid transparent;
   background:
     linear-gradient(var(--dl-surface, #151724), var(--dl-surface, #151724)) padding-box,
-    conic-gradient(from var(--dl-angle), var(--dl-accent, #6366f1), var(--dl-accent2, #00cec9), #f472b6, var(--dl-accent, #6366f1)) border-box;
+    conic-gradient(from var(--dl-angle), var(--dl-accent, #0ea5e9), var(--dl-accent2, #00cec9), #f59e0b, var(--dl-accent, #0ea5e9)) border-box;
   animation: dlSpinAngle calc(4s / var(--dl-speed)) linear infinite;
 }
 
@@ -349,7 +348,7 @@
 
 .dl-ring-spinner {
   border-radius: 50%;
-  background: conic-gradient(from 0deg, transparent, var(--dl-accent, #6366f1), var(--dl-accent2, #22d3ee));
+  background: conic-gradient(from 0deg, transparent, var(--dl-accent, #0ea5e9), var(--dl-accent2, #22d3ee));
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 0);
   mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 0);
   animation: dlSpin calc(1s / var(--dl-speed)) linear infinite;
@@ -376,7 +375,7 @@
 }
 
 .dl-bg-gradient-move {
-  background: linear-gradient(-45deg, var(--dl-accent, #6366f1), #ec4899, var(--dl-accent2, #06b6d4), #10b981);
+  background: linear-gradient(-45deg, var(--dl-accent, #0ea5e9), #14b8a6, var(--dl-accent2, #06b6d4), #10b981);
   background-size: 400% 400%;
   animation: dlGradientMove calc(8s / var(--dl-speed)) ease infinite;
 }
@@ -394,8 +393,8 @@
 .dl-bg-stripes {
   background: repeating-linear-gradient(
     45deg,
-    color-mix(in srgb, var(--dl-accent, #6366f1) 65%, transparent) 0 14px,
-    color-mix(in srgb, var(--dl-accent2, #a855f7) 35%, transparent) 14px 28px
+    color-mix(in srgb, var(--dl-accent, #0ea5e9) 65%, transparent) 0 14px,
+    color-mix(in srgb, var(--dl-accent2, #06b6d4) 35%, transparent) 14px 28px
   );
   background-size: 40px 40px;
   animation: dlStripes calc(1.2s / var(--dl-speed)) linear infinite;
@@ -469,11 +468,11 @@
 }
 @keyframes dlLoopLiftGlow {
   0%, 100% { transform: translateY(0); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25); }
-  45%, 65% { transform: translateY(-5px) scale(1.03); box-shadow: 0 14px 28px color-mix(in srgb, var(--dl-accent, #6366f1) 50%, transparent); }
+  45%, 65% { transform: translateY(-5px) scale(1.03); box-shadow: 0 14px 28px color-mix(in srgb, var(--dl-accent, #0ea5e9) 50%, transparent); }
 }
 @keyframes dlLoopShine {
-  0%, 20% { left: -85%; }
-  65%, 100% { left: 145%; }
+  0%, 20% { transform: translateX(-160%) skewX(-20deg); }
+  65%, 100% { transform: translateX(260%) skewX(-20deg); }
 }
 @keyframes dlLoopSweep {
   0%, 18% { transform: translateX(-102%); }
@@ -481,8 +480,8 @@
   100% { transform: translateX(102%); }
 }
 @keyframes dlLoopPress3d {
-  0%, 45%, 100% { transform: translateY(0); box-shadow: 0 6px 0 color-mix(in srgb, var(--dl-accent, #6366f1) 60%, #000); }
-  60%, 75% { transform: translateY(5px); box-shadow: 0 1px 0 color-mix(in srgb, var(--dl-accent, #6366f1) 60%, #000); }
+  0%, 45%, 100% { transform: translateY(0); box-shadow: 0 6px 0 color-mix(in srgb, var(--dl-accent, #0ea5e9) 60%, #000); }
+  60%, 75% { transform: translateY(5px); box-shadow: 0 1px 0 color-mix(in srgb, var(--dl-accent, #0ea5e9) 60%, #000); }
 }
 @keyframes dlLoopTextRoll {
   0%, 35%, 100% { transform: translateY(0); }
@@ -508,7 +507,7 @@
 }
 @keyframes dlLoopBorderGlow {
   0%, 100% { border-color: rgba(255, 255, 255, 0.14); box-shadow: none; }
-  50% { border-color: var(--dl-accent, #6366f1); box-shadow: 0 0 0 1px var(--dl-accent, #6366f1), 0 0 18px color-mix(in srgb, var(--dl-accent2, #22d3ee) 40%, transparent); }
+  50% { border-color: var(--dl-accent, #0ea5e9); box-shadow: 0 0 0 1px var(--dl-accent, #0ea5e9), 0 0 18px color-mix(in srgb, var(--dl-accent2, #22d3ee) 40%, transparent); }
 }
 @keyframes dlLoopCaption {
   0%, 20% { opacity: 0.15; transform: translateY(14px); }
@@ -551,8 +550,8 @@
 }
 @keyframes dlPing { 75%, 100% { transform: scale(2.2); opacity: 0; } }
 @keyframes dlGlowPulse {
-  0%, 100% { box-shadow: 0 0 8px color-mix(in srgb, var(--dl-accent, #6366f1) 45%, transparent); }
-  50% { box-shadow: 0 0 26px color-mix(in srgb, var(--dl-accent, #6366f1) 95%, transparent); }
+  0%, 100% { box-shadow: 0 0 8px color-mix(in srgb, var(--dl-accent, #0ea5e9) 45%, transparent); }
+  50% { box-shadow: 0 0 26px color-mix(in srgb, var(--dl-accent, #0ea5e9) 95%, transparent); }
 }
 @keyframes dlWobble {
   0%, 100% { transform: none; }
@@ -590,7 +589,10 @@
 
 @keyframes dlTyping { to { width: 22ch; } }
 @keyframes dlBlink { 50% { border-color: transparent; } }
-@keyframes dlGradientShift { to { background-position: 300% 0; } }
+@keyframes dlTextColorShift {
+  0%, 100% { color: var(--dl-accent, #38bdf8); }
+  50% { color: var(--dl-accent2, #22d3ee); }
+}
 @keyframes dlMarquee { to { transform: translateX(-50%); } }
 @keyframes dlRotateWords {
   0%, 26% { transform: translateY(0); }
@@ -643,15 +645,15 @@
   left: -25%;
   width: 150%;
   height: 150%;
-  top: 105%;
+  top: 0;
   border-radius: 42%;
   background: var(--dl-accent2, #22d3ee);
-  transition: top 550ms var(--ease-out-expo), transform 550ms var(--ease-out-expo);
+  transform: translateY(105%) rotate(0deg);
+  transition: transform 550ms var(--ease-out-expo);
   z-index: -1;
 }
 .dl-liquid-btn:hover .dl-liquid-wave {
-  top: -22%;
-  transform: rotate(12deg);
+  transform: translateY(-22%) rotate(12deg);
 }
 
 .dl-image-reveal-card:hover .dl-image-reveal-thumb { transform: scale(1.1); }
@@ -670,10 +672,10 @@
 }
 .dl-playbook-card:hover {
   transform: translateY(-6px) scale(1.012);
-  border-color: color-mix(in srgb, var(--dl-accent, #6366f1) 65%, rgba(255, 255, 255, 0.25));
+  border-color: color-mix(in srgb, var(--dl-accent, #0ea5e9) 65%, rgba(255, 255, 255, 0.25));
   box-shadow:
     0 22px 44px -12px rgba(0, 0, 0, 0.65),
-    0 0 28px -6px color-mix(in srgb, var(--dl-accent, #6366f1) 45%, transparent);
+    0 0 28px -6px color-mix(in srgb, var(--dl-accent, #0ea5e9) 45%, transparent);
 }
 
 /* ========================================================
@@ -766,15 +768,15 @@
   content: '';
   position: absolute;
   top: 0;
-  left: -85%;
+  left: 0;
   width: 55%;
   height: 100%;
   background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.45), transparent);
-  transform: skewX(-20deg);
+  transform: translateX(-160%) skewX(-20deg);
 }
 .theme-scope:not([data-motion="none"])[data-motion-btn="shine-sweep"] .btn-primary:hover::after {
-  left: 145%;
-  transition: left 620ms var(--ease-out-expo);
+  transform: translateX(260%) skewX(-20deg);
+  transition: transform 620ms var(--ease-out-expo);
 }
 
 .theme-scope:not([data-motion="none"])[data-motion-btn="fill-sweep"] .btn-secondary {
@@ -895,8 +897,8 @@
    ======================================================== */
 .dl-buf-dual-outer {
   border: 3px solid transparent;
-  border-top-color: var(--dl-accent, #6366f1);
-  border-right-color: var(--dl-accent, #6366f1);
+  border-top-color: var(--dl-accent, #0ea5e9);
+  border-right-color: var(--dl-accent, #0ea5e9);
   border-radius: 50%;
   animation: dlSpin calc(1.05s / var(--dl-speed)) linear infinite;
 }
@@ -968,9 +970,9 @@
 }
 .dl-buf-mesh-bg {
   background:
-    radial-gradient(circle at 20% 30%, var(--dl-accent, #6366f1), transparent 55%),
+    radial-gradient(circle at 20% 30%, var(--dl-accent, #0ea5e9), transparent 55%),
     radial-gradient(circle at 80% 25%, var(--dl-accent2, #22d3ee), transparent 55%),
-    radial-gradient(circle at 50% 85%, #ec4899, transparent 60%);
+    radial-gradient(circle at 50% 85%, #14b8a6, transparent 60%);
   background-size: 160% 160%;
   animation: dlMeshShift calc(5s / var(--dl-speed)) ease-in-out infinite alternate;
 }

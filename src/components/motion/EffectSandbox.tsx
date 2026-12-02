@@ -21,6 +21,7 @@ interface EffectSandboxProps {
   effectId: string;
   palette: Palette;
   radius: number;
+  active?: boolean;
 }
 
 const SCRAMBLE_TARGET = 'MOTION 2.0';
@@ -30,6 +31,7 @@ export const EffectSandbox: React.FC<EffectSandboxProps> = ({
   effectId,
   palette,
   radius,
+  active = true,
 }) => {
   const accent = palette.accent;
   const accent2 = palette.accent2;
@@ -57,8 +59,9 @@ export const EffectSandbox: React.FC<EffectSandboxProps> = ({
   const [autoPhase, setAutoPhase] = useState(0);
   const scrambleTimerRef = useRef<number | null>(null);
 
-  // Subtle autonomous playback loops for interactive showcase cards (no manual clicks required)
+  // Subtle autonomous playback loops for interactive showcase cards (pauses when inactive/off-screen)
   useEffect(() => {
+    if (!active) return;
     const runScramble = () => {
       if (scrambleTimerRef.current !== null) window.clearInterval(scrambleTimerRef.current);
       let iter = 0;
@@ -174,7 +177,7 @@ export const EffectSandbox: React.FC<EffectSandboxProps> = ({
       const iv = window.setInterval(() => setAutoPhase((p) => (p + 1) % 6), 1400);
       return () => window.clearInterval(iv);
     }
-  }, [effectId]);
+  }, [effectId, active]);
 
   const rCard = Math.min(Math.max(radius, 4), 22);
 

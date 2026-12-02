@@ -482,7 +482,7 @@ export const SpatialLedShowcase: React.FC<SpatialLedShowcaseProps> = ({ compact 
       tabIndex={0}
       onKeyDown={handleKeyDown}
       aria-label="5 TEN Immersive LED Systems Spatial Experience"
-      className="w-full bg-[var(--bg)] text-[var(--text)] font-body outline-none selection:bg-[var(--accent)]/25"
+      className="w-full bg-[var(--bg)] text-[var(--text)] font-body focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] selection:bg-[var(--accent)]/25"
     >
       {/* Translucent Dark Top Nav Bar + Compact 5 TEN Mark + Section Indicator */}
       <nav
@@ -608,7 +608,7 @@ export const SpatialLedShowcase: React.FC<SpatialLedShowcaseProps> = ({ compact 
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[var(--border)]">
           <div className="space-y-1.5">
             <span className="text-[10px] font-mono uppercase tracking-[0.24em] text-[var(--accent)]">
-              PROCESS NARRATIVE // 01 — 03
+              PROCESS NARRATIVE // 01 to 03
             </span>
             <h2 className="text-2xl sm:text-4xl font-bold font-heading tracking-[var(--tracking)]">
               Precision optical pipeline from feasibility to calibration
@@ -1021,7 +1021,7 @@ export const SpatialLedShowcase: React.FC<SpatialLedShowcaseProps> = ({ compact 
           >
             <div className="px-5 py-3 bg-[var(--surface)] border-b border-[var(--border)] flex items-center justify-between font-mono text-xs">
               <span style={{ color: activeInstallation.accentColor }}>
-                DOSSIER // {activeInstallation.index} — {activeInstallation.title}
+                DOSSIER // {activeInstallation.index}: {activeInstallation.title}
               </span>
               <button
                 type="button"

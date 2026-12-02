@@ -99,7 +99,7 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
         particleCount: 50,
         spread: 60,
         origin: { y: 0.7 },
-        colors: [theme.geometry.shadow === 'none' ? '#ffffff' : '#6366f1', '#a855f7', '#38bdf8'],
+        colors: [theme.geometry.shadow === 'none' ? '#ffffff' : '#0284c7', '#22d3ee', '#38bdf8'],
         disableForReducedMotion: true,
       });
     }
@@ -268,7 +268,7 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
                     </button>
                   </div>
 
-                  {/* Modular Upgrades Builder (Always available — Remix & Extend Freely) */}
+                  {/* Modular Upgrades Builder (Always available: Remix & Extend Freely) */}
                   <div className="p-3 sm:p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-2.5">
                     <span className="font-bold font-mono text-[10px] sm:text-[11px] text-white/75 uppercase tracking-wider block">
                       Modular Remix &amp; Upgrade Freedom (Non-Compulsory)

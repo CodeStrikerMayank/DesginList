@@ -24,7 +24,7 @@ export const Sphere: React.FC<SphereProps> = ({
       <motion.div
         className="absolute rounded-full w-28 h-28 pointer-events-none"
         style={{
-          background: 'linear-gradient(135deg, #8B5CF6, #22D3EE, #F472B6)',
+          background: 'linear-gradient(135deg, #0284C7, #22D3EE, #10B981)',
           filter: 'blur(36px)',
           opacity: 0.65,
           scale: scale * 1.15,
@@ -40,9 +40,9 @@ export const Sphere: React.FC<SphereProps> = ({
           scaleY: squashY * scale,
           background: `
             radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 36%),
-            linear-gradient(135deg, #8B5CF6 0%, #22D3EE 50%, #F472B6 100%)
+            linear-gradient(135deg, #0284C7 0%, #22D3EE 55%, #10B981 100%)
           `,
-          boxShadow: '0 12px 32px rgba(139, 92, 246, 0.4), inset 0 -4px 8px rgba(0, 0, 0, 0.25)',
+          boxShadow: '0 12px 32px rgba(14, 165, 233, 0.35), inset 0 -4px 8px rgba(0, 0, 0, 0.25)',
           willChange: 'transform',
         }}
       >

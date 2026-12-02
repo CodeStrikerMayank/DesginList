@@ -8,6 +8,22 @@ export default {
   theme: {
     extend: {
       colors: {
+        canvas: 'var(--color-canvas)',
+        studio: {
+          surface: 'var(--color-surface)',
+          muted: 'var(--color-surface-muted)',
+          ink: 'var(--color-ink)',
+          secondary: 'var(--color-ink-secondary)',
+          subtle: 'var(--color-ink-muted)',
+          accent: 'var(--color-accent)',
+          accentHover: 'var(--color-accent-hover)',
+          accentSoft: 'var(--color-accent-soft)',
+          border: 'var(--color-border)',
+          borderStrong: 'var(--color-border-strong)',
+          success: 'var(--color-success)',
+          warning: 'var(--color-warning)',
+          danger: 'var(--color-danger)',
+        },
         theme: {
           bg: 'var(--bg)',
           surface: 'var(--surface)',

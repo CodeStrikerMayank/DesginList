@@ -67,7 +67,7 @@ export const CinematicScrollFilmShowcase: React.FC<CinematicScrollFilmShowcasePr
           setProgress(Math.round(((i + 0.5) / 6) * 100));
         }
       }}
-      className="w-full bg-[var(--bg)] text-[var(--text)] font-body border-t border-[var(--border)] p-6 sm:p-10 space-y-8 outline-none"
+      className="w-full bg-[var(--bg)] text-[var(--text)] font-body border-t border-[var(--border)] p-6 sm:p-10 space-y-8 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
     >
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border)] pb-4">
         <div className="flex items-center gap-3">

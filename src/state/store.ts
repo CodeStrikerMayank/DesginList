@@ -28,8 +28,78 @@ import {
 } from '@/data/motionPlaybook';
 
 const STORAGE_BUCKET_KEY = 'stylelab_saved_bucket_v1';
+const STORAGE_APP_THEME_KEY = 'designlist_app_theme_v1';
+const STORAGE_RECENT_KEY = 'designlist_recent_v1';
 const MAX_BUCKET_BYTES = 64 * 1024;
 const MAX_BUCKET_ITEMS = 50;
+
+export type AppThemeMode = 'auto' | 'light' | 'dark';
+export type ExploreSection = 'home' | 'styles' | 'blueprints' | 'palettes' | 'typography' | 'components';
+export type StudioSection = 'overview' | 'style' | 'colors' | 'typography' | 'layout' | 'shape' | 'motion';
+
+export function resolveEffectiveAppTheme(mode: AppThemeMode, stage: Stage): 'light' | 'dark' {
+  if (mode === 'light' || mode === 'dark') return mode;
+  return stage === 'mix' || stage === 'prototype' || stage === 'motion' ? 'dark' : 'light';
+}
+
+export function loadAppThemeFromStorage(): AppThemeMode {
+  if (typeof window === 'undefined') return 'auto';
+  try {
+    const saved = localStorage.getItem(STORAGE_APP_THEME_KEY);
+    if (saved === 'light' || saved === 'dark' || saved === 'auto') return saved;
+    return 'auto';
+  } catch {
+    return 'auto';
+  }
+}
+
+function loadRecentFromStorage(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(STORAGE_RECENT_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string').slice(0, 6) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRecentToStorage(ids: string[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(STORAGE_RECENT_KEY, JSON.stringify(ids.slice(0, 6)));
+  } catch {
+    // Ignore storage failures
+  }
+}
+
+function saveAppThemeToStorage(mode: AppThemeMode): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(STORAGE_APP_THEME_KEY, mode);
+  } catch {
+    // Ignore storage failures
+  }
+}
+
+function getInitialStageFromUrl(): Stage {
+  if (typeof window === 'undefined') return 'pick';
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const view = params.get('view');
+    if (view === 'studio' || view === 'mix') return 'mix';
+    if (view === 'motion') return 'motion';
+    if (view === 'compare') return 'compare';
+    if (view === 'export') return 'export';
+    if (view === 'docs') return 'docs';
+    if (view === 'explore' || view === 'pick') return 'pick';
+    // Direct deep links with ?s= or ?b= enter Studio directly
+    if (params.has('s') || params.has('b')) return 'mix';
+    return 'pick';
+  } catch {
+    return 'pick';
+  }
+}
 
 export function loadBucketFromStorage(): Theme[] {
   if (typeof window === 'undefined') return [];
@@ -88,6 +158,13 @@ export interface StyleLabState {
   theme: Theme;
   hoverPreviewTheme: Theme | null;
   stage: Stage;
+  appTheme: AppThemeMode;
+  exploreSection: ExploreSection;
+  exploreCategory: string;
+  selectedResourceId: string | null;
+  recentResourceIds: string[];
+  studioSection: StudioSection;
+  selectedMotionId: string | null;
   activeIndex: number;
   compareList: Theme[];
   bucket: Theme[];
@@ -101,6 +178,14 @@ export interface StyleLabState {
     density: 'compact' | 'balanced' | 'spacious';
     upgrades: string[];
   };
+
+  setAppTheme: (mode: AppThemeMode) => void;
+  toggleAppTheme: () => void;
+  setExploreSection: (section: ExploreSection) => void;
+  setExploreCategory: (category: string) => void;
+  setSelectedResourceId: (id: string | null) => void;
+  setStudioSection: (section: StudioSection) => void;
+  setSelectedMotionId: (id: string | null) => void;
 
   // Blueprint action
   setBlueprint: (blueprintId: string | null) => void;
@@ -148,7 +233,14 @@ export interface StyleLabState {
 export const useStore = create<StyleLabState>((set, get) => ({
   theme: INITIAL_THEME,
   hoverPreviewTheme: null,
-  stage: 'pick',
+  stage: getInitialStageFromUrl(),
+  appTheme: loadAppThemeFromStorage(),
+  exploreSection: 'home',
+  exploreCategory: 'All',
+  selectedResourceId: null,
+  recentResourceIds: loadRecentFromStorage(),
+  studioSection: 'style',
+  selectedMotionId: null,
   activeIndex: Math.max(0, INITIAL_STYLES.findIndex(s => s.id === INITIAL_THEME.styleId)),
   compareList: [INITIAL_THEME],
   bucket: loadBucketFromStorage(),
@@ -158,6 +250,33 @@ export const useStore = create<StyleLabState>((set, get) => ({
   motionProfile: getRecommendedMotionForStyle(INITIAL_THEME.styleId) ?? DEFAULT_MOTION_PROFILE,
   motionReplayKey: 1,
   modularBento: parseModularBentoFromUrl(),
+
+  setAppTheme: (mode) => {
+    saveAppThemeToStorage(mode);
+    set({ appTheme: mode });
+  },
+  toggleAppTheme: () => {
+    const effective = resolveEffectiveAppTheme(get().appTheme, get().stage);
+    const next: AppThemeMode = effective === 'light' ? 'dark' : 'light';
+    saveAppThemeToStorage(next);
+    set({ appTheme: next });
+  },
+  setExploreSection: (exploreSection) => set({ exploreSection }),
+  setExploreCategory: (exploreCategory) => set({ exploreCategory }),
+  setSelectedResourceId: (selectedResourceId) => {
+    if (!selectedResourceId) {
+      set({ selectedResourceId: null });
+      return;
+    }
+    const nextRecent = [
+      selectedResourceId,
+      ...get().recentResourceIds.filter((id) => id !== selectedResourceId),
+    ].slice(0, 6);
+    saveRecentToStorage(nextRecent);
+    set({ selectedResourceId, recentResourceIds: nextRecent });
+  },
+  setStudioSection: (studioSection) => set({ studioSection }),
+  setSelectedMotionId: (selectedMotionId) => set({ selectedMotionId }),
 
   setModularBento: (patch) => {
     set(state => {

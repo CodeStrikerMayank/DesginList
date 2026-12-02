@@ -205,29 +205,32 @@ export const AddDesignModal: React.FC<AddDesignModalProps> = ({ isOpen, onClose 
 
       {/* Modal Dialog */}
       <motion.div 
+        role="dialog"
+        aria-modal="true"
+        aria-label="Add New Design"
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 20 }}
-        className="relative w-full max-w-5xl max-h-[92vh] flex flex-col bg-[#12141c] border border-white/15 rounded-3xl shadow-2xl overflow-hidden z-10 text-white"
+        className="relative w-full max-w-5xl max-h-[92vh] flex flex-col bg-[var(--color-surface)] border border-[var(--color-border-strong)] rounded-3xl shadow-2xl overflow-hidden z-10 text-[var(--color-ink)]"
       >
         {/* Top Header */}
-        <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between shrink-0 bg-[#161824]">
+        <div className="px-6 py-4 border-b border-[var(--color-border)] flex flex-wrap items-center justify-between gap-3 shrink-0 bg-[var(--color-surface-muted)]">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-500 to-violet-500 flex items-center justify-center text-white shadow-md">
+            <div className="w-8 h-8 rounded-xl bg-[var(--color-accent)] flex items-center justify-center text-white shadow-md">
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base font-bold tracking-tight">Add New Design</h3>
-              <p className="text-xs text-white/50">Easily create or import your own design style into StyleLab</p>
+              <h3 className="text-base font-bold tracking-tight text-[var(--color-ink)]">Add New Design</h3>
+              <p className="text-xs text-[var(--color-ink-secondary)]">Create or import your own design style into StyleLab</p>
             </div>
           </div>
 
           {/* Mode Switch Tabs */}
-          <div className="flex items-center gap-1 p-1 rounded-full bg-white/5 border border-white/10 text-xs">
+          <div className="flex items-center gap-1 p-1 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] text-xs">
             <button
               onClick={() => setActiveTab('visual')}
               className={`flex items-center gap-1.5 px-3 py-1 rounded-full font-medium transition-all ${
-                activeTab === 'visual' ? 'bg-white text-black font-bold' : 'text-white/60 hover:text-white'
+                activeTab === 'visual' ? 'bg-[var(--color-accent)] text-white font-bold' : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
               }`}
             >
               <Sliders className="w-3.5 h-3.5" />
@@ -236,7 +239,7 @@ export const AddDesignModal: React.FC<AddDesignModalProps> = ({ isOpen, onClose 
             <button
               onClick={() => setActiveTab('json')}
               className={`flex items-center gap-1.5 px-3 py-1 rounded-full font-medium transition-all ${
-                activeTab === 'json' ? 'bg-white text-black font-bold' : 'text-white/60 hover:text-white'
+                activeTab === 'json' ? 'bg-[var(--color-accent)] text-white font-bold' : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
               }`}
             >
               <Code className="w-3.5 h-3.5" />
@@ -246,7 +249,8 @@ export const AddDesignModal: React.FC<AddDesignModalProps> = ({ isOpen, onClose 
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-full hover:bg-white/10 text-white/50 hover:text-white transition-colors"
+            aria-label="Close modal"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-full hover:bg-[var(--color-border)]/50 text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
           >
             <X className="w-5 h-5" />
           </button>
@@ -261,7 +265,7 @@ export const AddDesignModal: React.FC<AddDesignModalProps> = ({ isOpen, onClose 
                 {/* Style Name & Tagline */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-white/70 uppercase tracking-wider">
+                    <label className="text-[11px] font-bold text-[var(--color-ink-secondary)] uppercase tracking-wider">
                       Design Name *
                     </label>
                     <input
@@ -270,12 +274,12 @@ export const AddDesignModal: React.FC<AddDesignModalProps> = ({ isOpen, onClose 
                       value={name}
                       onChange={e => setName(e.target.value)}
                       placeholder="e.g. Solarpunk Utopia"
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white placeholder-white/30 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                      className="w-full bg-[var(--color-surface-muted)] border border-[var(--color-border-strong)] rounded-xl px-3 py-2 text-[var(--color-ink)] placeholder-[var(--color-ink-muted)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-white/70 uppercase tracking-wider">
+                    <label className="text-[11px] font-bold text-[var(--color-ink-secondary)] uppercase tracking-wider">
                       Category
                     </label>
                     {isCustomCategory ? (
@@ -285,12 +289,12 @@ export const AddDesignModal: React.FC<AddDesignModalProps> = ({ isOpen, onClose 
                           value={customCategoryInput}
                           onChange={e => setCustomCategoryInput(e.target.value)}
                           placeholder="New category..."
-                          className="flex-1 bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white placeholder-white/30 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                          className="flex-1 bg-[var(--color-surface-muted)] border border-[var(--color-border-strong)] rounded-xl px-3 py-2 text-[var(--color-ink)] placeholder-[var(--color-ink-muted)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
                         />
                         <button
                           type="button"
                           onClick={() => setIsCustomCategory(false)}
-                          className="px-2.5 py-1 bg-white/10 rounded-xl hover:bg-white/15 text-white/70 text-[10px]"
+                          className="px-2.5 py-1 bg-[var(--color-surface-muted)] border border-[var(--color-border)] rounded-xl hover:bg-[var(--color-border)]/50 text-[var(--color-ink-secondary)] text-[10px]"
                         >
                           Select
                         </button>
@@ -306,7 +310,7 @@ export const AddDesignModal: React.FC<AddDesignModalProps> = ({ isOpen, onClose 
                               setCategory(e.target.value);
                             }
                           }}
-                          className="flex-1 bg-[#161824] border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                          className="flex-1 bg-[var(--color-surface-muted)] border border-[var(--color-border-strong)] rounded-xl px-3 py-2 text-[var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
                         >
                           {existingCategories.map(cat => (
                             <option key={cat} value={cat}>{cat}</option>
@@ -319,7 +323,7 @@ export const AddDesignModal: React.FC<AddDesignModalProps> = ({ isOpen, onClose 
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-white/70 uppercase tracking-wider">
+                  <label className="text-[11px] font-bold text-[var(--color-ink-secondary)] uppercase tracking-wider">
                     Tagline
                   </label>
                   <input
@@ -327,14 +331,14 @@ export const AddDesignModal: React.FC<AddDesignModalProps> = ({ isOpen, onClose 
                     value={tagline}
                     onChange={e => setTagline(e.target.value)}
                     placeholder="e.g. High-tech ecology and warm brass aesthetics."
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white placeholder-white/30 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="w-full bg-[var(--color-surface-muted)] border border-[var(--color-border-strong)] rounded-xl px-3 py-2 text-[var(--color-ink)] placeholder-[var(--color-ink-muted)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
                   />
                 </div>
 
                 {/* Personality Archetype */}
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold text-white/70 uppercase tracking-wider flex items-center gap-1.5">
-                    <Layers className="w-3.5 h-3.5 text-indigo-400" />
+                  <label className="text-[11px] font-bold text-[var(--color-ink-secondary)] uppercase tracking-wider flex items-center gap-1.5">
+                    <Layers className="w-3.5 h-3.5 text-[var(--color-accent-ink)]" />
                     <span>Structural Personality Archetype</span>
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -343,14 +347,14 @@ export const AddDesignModal: React.FC<AddDesignModalProps> = ({ isOpen, onClose 
                         type="button"
                         key={arch.id}
                         onClick={() => setVariant(arch.id)}
-                        className={`p-2 rounded-xl text-left border transition-all ${
+                        className={`p-2 rounded-xl text-left border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)] ${
                           variant === arch.id
-                            ? 'bg-indigo-600/20 border-indigo-500 text-white shadow-sm'
-                            : 'bg-white/5 border-white/5 text-white/60 hover:text-white hover:bg-white/10'
+                            ? 'bg-[var(--color-accent-soft)] border-[var(--color-accent)] text-[var(--color-ink)] shadow-sm'
+                            : 'bg-[var(--color-surface-muted)] border-[var(--color-border)] text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
                         }`}
                       >
-                        <div className="font-bold text-xs">{arch.label}</div>
-                        <div className="text-[10px] text-white/40 truncate">{arch.desc}</div>
+                        <div className="font-bold text-xs text-[var(--color-ink)]">{arch.label}</div>
+                        <div className="text-[10px] text-[var(--color-ink-muted)] truncate">{arch.desc}</div>
                       </button>
                     ))}
                   </div>
@@ -359,14 +363,14 @@ export const AddDesignModal: React.FC<AddDesignModalProps> = ({ isOpen, onClose 
                 {/* Default Palette & Font Pair */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                   <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-white/70 uppercase tracking-wider flex items-center gap-1.5">
-                      <Palette className="w-3.5 h-3.5 text-emerald-400" />
+                    <label className="text-[11px] font-bold text-[var(--color-ink-secondary)] uppercase tracking-wider flex items-center gap-1.5">
+                      <Palette className="w-3.5 h-3.5 text-[var(--color-accent-ink)]" />
                       <span>Default Color Palette</span>
                     </label>
                     <select
                       value={paletteId}
                       onChange={e => setPaletteId(e.target.value)}
-                      className="w-full bg-[#161824] border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                      className="w-full bg-[var(--color-surface-muted)] border border-[var(--color-border-strong)] rounded-xl px-3 py-2 text-[var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
                     >
                       {PALETTES.map(p => (
                         <option key={p.id} value={p.id}>{p.name}</option>
@@ -375,14 +379,14 @@ export const AddDesignModal: React.FC<AddDesignModalProps> = ({ isOpen, onClose 
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-white/70 uppercase tracking-wider flex items-center gap-1.5">
-                      <Type className="w-3.5 h-3.5 text-violet-400" />
+                    <label className="text-[11px] font-bold text-[var(--color-ink-secondary)] uppercase tracking-wider flex items-center gap-1.5">
+                      <Type className="w-3.5 h-3.5 text-[var(--color-accent-ink)]" />
                       <span>Default Font Pair</span>
                     </label>
                     <select
                       value={fontId}
                       onChange={e => setFontId(e.target.value)}
-                      className="w-full bg-[#161824] border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                      className="w-full bg-[var(--color-surface-muted)] border border-[var(--color-border-strong)] rounded-xl px-3 py-2 text-[var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
                     >
                       {FONT_PAIRS.map(f => (
                         <option key={f.id} value={f.id}>{f.name}</option>
@@ -392,73 +396,78 @@ export const AddDesignModal: React.FC<AddDesignModalProps> = ({ isOpen, onClose 
                 </div>
 
                 {/* Geometry Quick Controls */}
-                <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-3">
-                  <div className="text-[11px] font-bold text-white/70 uppercase tracking-wider flex items-center justify-between">
+                <div className="p-3.5 rounded-2xl bg-[var(--color-surface-muted)] border border-[var(--color-border)] space-y-3">
+                  <div className="text-[11px] font-bold text-[var(--color-ink-secondary)] uppercase tracking-wider flex items-center justify-between">
                     <span className="flex items-center gap-1.5">
-                      <Maximize2 className="w-3.5 h-3.5 text-amber-400" />
+                      <Maximize2 className="w-3.5 h-3.5 text-[var(--color-accent-ink)]" />
                       <span>Default Geometry & Surface</span>
                     </span>
-                    <span className="font-mono text-[10px] text-white/50">Radius: {radius}px · Gap: {gap}px</span>
+                    <span className="font-mono text-[10px] text-[var(--color-ink-muted)]">Radius: {radius}px · Gap: {gap}px</span>
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                     <div>
-                      <div className="text-[10px] text-white/50 pb-1">Radius ({radius}px)</div>
+                      <div className="text-[10px] text-[var(--color-ink-muted)] pb-1">Radius ({radius}px)</div>
                       <input
                         type="range"
+                        aria-label="Border radius"
                         min={0}
                         max={36}
                         step={2}
                         value={radius}
                         onChange={e => setRadius(parseInt(e.target.value, 10))}
-                        className="w-full accent-indigo-500 h-1 bg-white/20 rounded"
+                        className="w-full accent-[var(--color-accent)] h-1 bg-[var(--color-border)] rounded"
                       />
                     </div>
 
                     <div>
-                      <div className="text-[10px] text-white/50 pb-1">Gap ({gap}px)</div>
+                      <div className="text-[10px] text-[var(--color-ink-muted)] pb-1">Gap ({gap}px)</div>
                       <input
                         type="range"
+                        aria-label="Grid gap"
                         min={8}
                         max={32}
                         step={2}
                         value={gap}
                         onChange={e => setGap(parseInt(e.target.value, 10))}
-                        className="w-full accent-indigo-500 h-1 bg-white/20 rounded"
+                        className="w-full accent-[var(--color-accent)] h-1 bg-[var(--color-border)] rounded"
                       />
                     </div>
 
                     <div>
-                      <div className="text-[10px] text-white/50 pb-1">Border ({borderWidth}px)</div>
+                      <div className="text-[10px] text-[var(--color-ink-muted)] pb-1">Border ({borderWidth}px)</div>
                       <input
                         type="range"
+                        aria-label="Border width"
                         min={0}
                         max={3}
                         value={borderWidth}
                         onChange={e => setBorderWidth(parseInt(e.target.value, 10))}
-                        className="w-full accent-indigo-500 h-1 bg-white/20 rounded"
+                        className="w-full accent-[var(--color-accent)] h-1 bg-[var(--color-border)] rounded"
                       />
                     </div>
 
                     <div>
-                      <div className="text-[10px] text-white/50 pb-1">Blur ({blur}px)</div>
+                      <div className="text-[10px] text-[var(--color-ink-muted)] pb-1">Blur ({blur}px)</div>
                       <input
                         type="range"
+                        aria-label="Backdrop blur"
                         min={0}
                         max={24}
                         step={2}
                         value={blur}
                         onChange={e => setBlur(parseInt(e.target.value, 10))}
-                        className="w-full accent-indigo-500 h-1 bg-white/20 rounded"
+                        className="w-full accent-[var(--color-accent)] h-1 bg-[var(--color-border)] rounded"
                       />
                     </div>
 
                     <div>
-                      <div className="text-[10px] text-white/50 pb-1">Shadow</div>
+                      <div className="text-[10px] text-[var(--color-ink-muted)] pb-1">Shadow</div>
                       <select
+                        aria-label="Shadow preset"
                         value={shadow}
                         onChange={e => setShadow(e.target.value as any)}
-                        className="w-full bg-[#161824] border border-white/10 rounded-lg px-2 py-1 text-xs text-white"
+                        className="w-full bg-[var(--color-surface)] border border-[var(--color-border-strong)] rounded-lg px-2 py-1 text-xs text-[var(--color-ink)]"
                       >
                         <option value="none">None</option>
                         <option value="soft">Soft</option>
@@ -472,7 +481,7 @@ export const AddDesignModal: React.FC<AddDesignModalProps> = ({ isOpen, onClose 
                 {/* Rules & Best For */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-white/70 uppercase tracking-wider">
+                    <label className="text-[11px] font-bold text-[var(--color-ink-secondary)] uppercase tracking-wider">
                       Signature Rules (1 per line)
                     </label>
                     <textarea
@@ -480,12 +489,12 @@ export const AddDesignModal: React.FC<AddDesignModalProps> = ({ isOpen, onClose 
                       value={rules}
                       onChange={e => setRules(e.target.value)}
                       placeholder="High whitespace&#10;Consistent borders"
-                      className="w-full bg-white/5 border border-white/10 rounded-xl p-2 text-white placeholder-white/30 focus:outline-none focus:ring-1 focus:ring-indigo-500 font-mono text-[11px]"
+                      className="w-full bg-[var(--color-surface-muted)] border border-[var(--color-border-strong)] rounded-xl p-2 text-[var(--color-ink)] placeholder-[var(--color-ink-muted)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)] font-mono text-[11px]"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-white/70 uppercase tracking-wider">
+                    <label className="text-[11px] font-bold text-[var(--color-ink-secondary)] uppercase tracking-wider">
                       Best For (comma-separated)
                     </label>
                     <textarea
@@ -493,28 +502,28 @@ export const AddDesignModal: React.FC<AddDesignModalProps> = ({ isOpen, onClose 
                       value={bestFor}
                       onChange={e => setBestFor(e.target.value)}
                       placeholder="SaaS, Portfolios, Studios"
-                      className="w-full bg-white/5 border border-white/10 rounded-xl p-2 text-white placeholder-white/30 focus:outline-none focus:ring-1 focus:ring-indigo-500 font-mono text-[11px]"
+                      className="w-full bg-[var(--color-surface-muted)] border border-[var(--color-border-strong)] rounded-xl p-2 text-[var(--color-ink)] placeholder-[var(--color-ink-muted)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)] font-mono text-[11px]"
                     />
                   </div>
                 </div>
 
                 {/* Optional Custom CSS */}
                 <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-white/70 uppercase tracking-wider flex items-center justify-between">
+                  <label className="text-[11px] font-bold text-[var(--color-ink-secondary)] uppercase tracking-wider flex items-center justify-between">
                     <span>Optional Custom CSS Rules</span>
-                    <span className="text-[10px] font-normal text-white/40">Power user override</span>
+                    <span className="text-[10px] font-normal text-[var(--color-ink-muted)]">Power user override</span>
                   </label>
                   <textarea
                     rows={2}
                     value={customCss}
                     onChange={e => setCustomCss(e.target.value)}
                     placeholder="[data-style='...'] .card { border-style: dashed; }"
-                    className="w-full bg-white/5 border border-white/10 rounded-xl p-2 text-white placeholder-white/30 focus:outline-none focus:ring-1 focus:ring-indigo-500 font-mono text-[11px]"
+                    className="w-full bg-[var(--color-surface-muted)] border border-[var(--color-border-strong)] rounded-xl p-2 text-[var(--color-ink)] placeholder-[var(--color-ink-muted)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)] font-mono text-[11px]"
                   />
                 </div>
 
                 {visualError && (
-                  <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs text-rose-200">
+                  <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs text-[var(--color-danger)]">
                     {visualError}
                   </div>
                 )}
@@ -524,13 +533,13 @@ export const AddDesignModal: React.FC<AddDesignModalProps> = ({ isOpen, onClose 
                   <button
                     type="button"
                     onClick={onClose}
-                    className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-white/70 hover:text-white transition-all font-semibold"
+                    className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--color-surface-muted)] hover:bg-[var(--color-border)]/60 border border-[var(--color-border)] text-[var(--color-ink)] transition-colors font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-6 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition-all shadow-lg shadow-indigo-600/30 flex items-center gap-1.5"
+                    className="min-h-[44px] px-6 py-2 rounded-xl bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white font-bold transition-colors shadow-md flex items-center gap-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
                   >
                     <Check className="w-4 h-4" />
                     <span>Create & Save Design</span>
@@ -540,10 +549,10 @@ export const AddDesignModal: React.FC<AddDesignModalProps> = ({ isOpen, onClose 
 
               {/* Right Column: Live Mini Preview (5 cols) */}
               <div className="lg:col-span-5 flex flex-col items-center">
-                <div className="w-full text-center pb-2 text-[11px] font-mono text-white/50 uppercase tracking-wider">
+                <div className="w-full text-center pb-2 text-[11px] font-mono text-[var(--color-ink-muted)] uppercase tracking-wider">
                   Live Real-Time Preview
                 </div>
-                <div className="w-full h-[460px] rounded-2xl overflow-hidden border border-white/15 shadow-xl relative bg-black/40">
+                <div className="w-full h-[460px] rounded-2xl overflow-hidden border border-[var(--color-border-strong)] shadow-xl relative bg-[var(--color-surface-muted)]">
                   <ThemeScope
                     theme={previewTheme}
                     styleOverride={previewStyleDef}
@@ -571,24 +580,24 @@ export const AddDesignModal: React.FC<AddDesignModalProps> = ({ isOpen, onClose 
           ) : (
             /* JSON Import / Export Tab */
             <div className="space-y-4 max-w-3xl mx-auto py-2">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h4 className="font-bold text-sm">Paste or Upload StyleDef JSON</h4>
-                  <p className="text-xs text-white/50">Import single design or array of designs</p>
+                  <h4 className="font-bold text-sm text-[var(--color-ink)]">Paste or Upload StyleDef JSON</h4>
+                  <p className="text-xs text-[var(--color-ink-secondary)]">Import single design or array of designs</p>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={loadExampleTemplate}
-                    className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-white/80 hover:text-white text-xs font-semibold border border-white/10 transition-all"
+                    className="px-3 py-1.5 rounded-xl bg-[var(--color-surface-muted)] hover:bg-[var(--color-border)]/60 text-[var(--color-ink)] text-xs font-semibold border border-[var(--color-border)] transition-all"
                   >
                     Load Sample Template
                   </button>
                   <button
                     type="button"
                     onClick={handleExportAll}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 border border-indigo-500/30 text-xs font-semibold transition-all"
+                    className="min-h-[44px] flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--color-accent-soft)] text-[var(--color-accent-ink)] border border-[var(--color-accent)]/30 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Export All Designs</span>
@@ -601,12 +610,12 @@ export const AddDesignModal: React.FC<AddDesignModalProps> = ({ isOpen, onClose 
                 value={jsonInput}
                 onChange={e => setJsonInput(e.target.value)}
                 placeholder='{\n  "name": "My Style",\n  "category": "Futuristic",\n  "tagline": "...",\n  "defaults": {\n    "paletteId": "bento-midnight",\n    "fontId": "inter-modern",\n    "geometry": { "radius": 16, "gap": 16, "borderWidth": 1, "shadow": "soft", "blur": 0 }\n  }\n}'
-                className="w-full bg-[#0e1017] border border-white/10 rounded-2xl p-4 font-mono text-xs text-indigo-100 placeholder-white/20 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full bg-[var(--color-surface-muted)] border border-[var(--color-border-strong)] rounded-2xl p-4 font-mono text-xs text-[var(--color-ink)] placeholder-[var(--color-ink-muted)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
               />
 
               {jsonMessage && (
                 <div className={`p-3 rounded-xl text-xs font-mono ${
-                  jsonMessage.type === 'success' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
+                  jsonMessage.type === 'success' ? 'bg-emerald-500/15 text-[var(--color-success)] border border-emerald-500/30' : 'bg-rose-500/15 text-[var(--color-danger)] border border-rose-500/30'
                 }`}>
                   {jsonMessage.text}
                 </div>
@@ -616,14 +625,14 @@ export const AddDesignModal: React.FC<AddDesignModalProps> = ({ isOpen, onClose 
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-white/70 hover:text-white text-xs font-semibold transition-all"
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--color-surface-muted)] hover:bg-[var(--color-border)]/60 border border-[var(--color-border)] text-[var(--color-ink)] text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
                 >
                   Close
                 </button>
                 <button
                   type="button"
                   onClick={handleImportJson}
-                  className="flex items-center gap-1.5 px-6 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-all shadow-lg shadow-indigo-600/30"
+                  className="min-h-[44px] flex items-center gap-1.5 px-6 py-2 rounded-xl bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white text-xs font-bold transition-colors shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
                 >
                   <Upload className="w-3.5 h-3.5" />
                   <span>Import Design(s)</span>

@@ -249,7 +249,7 @@ export const Specimen: React.FC<SpecimenProps> = ({
                 <input
                   type="text"
                   defaultValue="Neo-Dashboard 2026"
-                  className="input-themed w-full px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
+                  className="input-themed w-full px-3 py-2 text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
                 />
               </div>
 
@@ -258,7 +258,7 @@ export const Specimen: React.FC<SpecimenProps> = ({
                   Theme Preset Mode
                 </label>
                 <div className="relative">
-                  <select className="input-themed w-full px-3 py-2 text-xs appearance-none focus:outline-none focus:ring-1 focus:ring-[var(--accent)]">
+                  <select className="input-themed w-full px-3 py-2 text-xs appearance-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]">
                     <option>High Precision (SaaS)</option>
                     <option>Experimental (Motion)</option>
                     <option>Editorial (Publication)</option>

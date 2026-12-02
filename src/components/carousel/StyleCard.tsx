@@ -43,7 +43,7 @@ export const StyleCard: React.FC<StyleCardProps> = ({
     }
   }, [styleDef.defaults.fontId, distance]);
 
-  // 3D Tilt Motion Values — all hooks called unconditionally at top level
+  // 3D Tilt Motion Values: all hooks called unconditionally at top level
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
@@ -59,7 +59,7 @@ export const StyleCard: React.FC<StyleCardProps> = ({
   const lightX = useMotionValue(50);
   const lightY = useMotionValue(50);
 
-  // Build the radial gradient string from lightX/lightY — called unconditionally
+  // Build the radial gradient string from lightX/lightY, called unconditionally
   const cursorLightBg = useTransform(
     [lightX, lightY],
     ([lx, ly]: number[]) =>
