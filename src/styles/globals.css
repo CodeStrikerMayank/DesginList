@@ -212,6 +212,20 @@
   align-items: stretch !important;
 }
 
+[data-preview-viewport='mobile'] h1 {
+  font-size: clamp(1.75rem, 5vw, 2.25rem) !important;
+  line-height: 1.15 !important;
+}
+
+[data-preview-viewport='mobile'] h2 {
+  font-size: clamp(1.35rem, 4.2vw, 1.75rem) !important;
+  line-height: 1.2 !important;
+}
+
+[data-preview-viewport='mobile'] .theme-scope > div {
+  padding: 1.25rem !important;
+}
+
 [data-preview-viewport='tablet'] [class*='lg:grid-cols-'],
 [data-preview-viewport='tablet'] [class*='xl:grid-cols-'] {
   grid-template-columns: minmax(0, 1fr) !important;

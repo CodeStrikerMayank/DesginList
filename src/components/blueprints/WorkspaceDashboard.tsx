@@ -214,13 +214,13 @@ export const WorkspaceDashboard: React.FC<WorkspaceDashboardProps> = ({ compact 
                   <div
                     key={task.id}
                     onClick={() => toggleTask(task.id)}
-                    className={`card p-4 transition-all flex items-start justify-between gap-4 cursor-pointer select-none hover:border-[var(--accent)] ${
+                    className={`card p-4 transition-all flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2.5 sm:gap-4 cursor-pointer select-none hover:border-[var(--accent)] ${
                       isDone ? 'opacity-50 line-through' : ''
                     } ${task.overdue ? 'border-[var(--danger)] bg-[var(--danger)]/5' : ''}`}
                   >
-                    <div className="flex items-start gap-3">
+                    <div className="flex items-start gap-3 min-w-0">
                       <button 
-                        className="mt-0.5 text-[var(--accent)] hover:opacity-80 transition-opacity"
+                        className="mt-0.5 shrink-0 text-[var(--accent)] hover:opacity-80 transition-opacity"
                         aria-label={isDone ? 'Mark task incomplete' : 'Mark task complete'}
                       >
                         {isDone ? (
@@ -229,11 +229,11 @@ export const WorkspaceDashboard: React.FC<WorkspaceDashboardProps> = ({ compact 
                           <Circle className="w-4 h-4" />
                         )}
                       </button>
-                      <div className="space-y-1">
-                        <div className="font-bold text-sm leading-tight text-[var(--text)]">
+                      <div className="space-y-1 min-w-0">
+                        <div className="font-bold text-sm leading-snug text-[var(--text)]">
                           {task.title}
                         </div>
-                        <div className="flex items-center gap-3 text-xs text-[var(--muted)] font-mono">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--muted)] font-mono">
                           <span>{task.project}</span>
                           <span>·</span>
                           <span>Assigned: {task.assignee}</span>
@@ -241,7 +241,7 @@ export const WorkspaceDashboard: React.FC<WorkspaceDashboardProps> = ({ compact 
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="pl-7 sm:pl-0 flex items-center gap-2 shrink-0">
                       {task.overdue ? (
                         <span className="badge-themed px-2 py-0.5 text-[10px] font-mono font-bold bg-[var(--danger)] text-white">
                           OVERDUE
@@ -260,19 +260,19 @@ export const WorkspaceDashboard: React.FC<WorkspaceDashboardProps> = ({ compact 
           )}
 
           {/* Quick Resume Recommendation */}
-          <div className="p-4 rounded-[var(--radius)] bg-[var(--surface2)] border border-[var(--border)] flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
+          <div className="p-4 rounded-[var(--radius)] bg-[var(--surface2)] border border-[var(--border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex items-start sm:items-center gap-3 min-w-0">
               <div className="w-8 h-8 rounded-[calc(var(--radius)-4px)] bg-[var(--accent)] text-white flex items-center justify-center shrink-0">
                 <ArrowUpRight className="w-4 h-4" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <div className="font-bold text-xs">Resume Recommendation</div>
-                <div className="text-[11px] text-[var(--muted)]">
+                <div className="text-[11px] text-[var(--muted)] leading-relaxed">
                   Continue editing Core Engine v2 PR #412 before code freeze.
                 </div>
               </div>
             </div>
-            <button className="btn-secondary py-1.5 px-3 text-xs shrink-0">
+            <button className="btn-secondary py-1.5 px-3 text-xs shrink-0 self-start sm:self-center">
               Open Branch
             </button>
           </div>

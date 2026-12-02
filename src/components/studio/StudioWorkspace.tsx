@@ -118,7 +118,7 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({ onOpenAddDesig
 
   const viewportWidth =
     viewport === 'mobile'
-      ? 'min(375px, 100%)'
+      ? 'min(412px, 100%)'
       : viewport === 'tablet'
       ? 'min(768px, 100%)'
       : '100%';
@@ -929,12 +929,29 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({ onOpenAddDesig
 
         {/* Center Preview Canvas */}
         <section aria-label="Design preview canvas" className="lg:col-span-7 min-w-0">
-          <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface-muted)] p-3 sm:p-5 overflow-x-auto flex justify-center">
+          <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface-muted)] p-3 sm:p-6 overflow-x-auto flex justify-center">
             <div
               data-preview-viewport={viewport}
-              style={{ width: viewportWidth }}
-              className="max-w-full rounded-[12px] overflow-x-auto overflow-y-hidden border border-[var(--color-border-strong)] bg-[var(--color-surface)] transition-[width] duration-200"
+              style={{
+                width: viewportWidth,
+                boxShadow: viewport === 'mobile' ? 'var(--color-shadow-float)' : undefined,
+              }}
+              className={`max-w-full overflow-x-auto overflow-y-hidden bg-[var(--color-surface)] transition-[width,border-radius] duration-200 ${
+                viewport === 'mobile'
+                  ? 'rounded-[28px] border-2 border-[var(--color-border-strong)]'
+                  : 'rounded-[12px] border border-[var(--color-border-strong)]'
+              }`}
             >
+              {viewport === 'mobile' && (
+                <div
+                  aria-hidden="true"
+                  className="px-5 py-2 border-b border-[var(--color-border)] bg-[var(--color-surface)] flex items-center justify-between text-[11px] font-mono text-[var(--color-ink-muted)] select-none"
+                >
+                  <span>9:41</span>
+                  <span className="w-16 h-1.5 rounded-full bg-[var(--color-border-strong)]" />
+                  <span>412px</span>
+                </div>
+              )}
               <ThemeScope theme={activeTheme} className="w-full bg-[var(--bg)] text-[var(--text)]">
                 <BlueprintRenderer blueprintId={blueprintId} />
               </ThemeScope>

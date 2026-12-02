@@ -26,7 +26,7 @@ export const PrototypeStage: React.FC = () => {
 
   const viewportWidth = 
     viewport === 'mobile' 
-      ? 'min(385px, 100%)' 
+      ? 'min(412px, 100%)' 
       : viewport === 'tablet' 
       ? 'min(780px, 100%)' 
       : '100%';
@@ -148,8 +148,25 @@ export const PrototypeStage: React.FC = () => {
             duration: 0.5,
             ease: [0.22, 1, 0.36, 1],
           }}
-          className="mx-auto max-w-full rounded-[16px] overflow-hidden border border-[var(--color-border-strong)] bg-[var(--color-surface)]"
+          style={{
+            boxShadow: viewport === 'mobile' ? 'var(--color-shadow-float)' : undefined,
+          }}
+          className={`mx-auto max-w-full overflow-hidden bg-[var(--color-surface)] ${
+            viewport === 'mobile'
+              ? 'rounded-[28px] border-2 border-[var(--color-border-strong)]'
+              : 'rounded-[16px] border border-[var(--color-border-strong)]'
+          }`}
         >
+          {viewport === 'mobile' && (
+            <div
+              aria-hidden="true"
+              className="px-5 py-2 border-b border-[var(--color-border)] bg-[var(--color-surface)] flex items-center justify-between text-[11px] font-mono text-[var(--color-ink-muted)] select-none"
+            >
+              <span>9:41</span>
+              <span className="w-16 h-1.5 rounded-full bg-[var(--color-border-strong)]" />
+              <span>Mobile 412px</span>
+            </div>
+          )}
           <ThemeScope theme={theme} className="w-full min-h-[85vh]">
             <AnimatePresence mode="wait">
               <motion.div
